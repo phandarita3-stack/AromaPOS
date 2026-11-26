@@ -11,7 +11,8 @@ import {
   Snowflake, 
   Droplet,
   Coffee,
-  Info
+  Info,
+  Star
 } from 'lucide-react';
 
 const SIZES = [
