@@ -43,18 +43,31 @@ export const AppProvider = ({ children }) => {
   // Navigation & Auth
   const [user, setUser] = useState(() => getStoredUser());
   const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(getStoredUser()));
-  const [activeTab, setActiveTab] = useState('pos'); // pos, kds, dashboard, inventory, orders, reports, staff
+  const [activeTab, setActiveTab] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname;
+      if (
+        path.startsWith('/dashboard') || 
+        path.startsWith('/admin') ||
+        new URLSearchParams(window.location.search).get('tab') === 'dashboard' ||
+        new URLSearchParams(window.location.search).get('view') === 'dashboard'
+      ) {
+        return 'dashboard';
+      }
+    }
+    return 'pos';
+  });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Omnichannel App Mode: Determined strictly by URL path ('/pos', '/staff', '/login', '/admin')
+  // Omnichannel App Mode: Determined strictly by URL path ('/pos', '/staff', '/login', '/admin', '/dashboard')
   const [appMode, setAppMode] = useState(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname;
-      if (path.startsWith('/pos') || path.startsWith('/staff') || path.startsWith('/login') || path.startsWith('/admin')) return 'pos';
+      if (path.startsWith('/pos') || path.startsWith('/staff') || path.startsWith('/login') || path.startsWith('/admin') || path.startsWith('/dashboard')) return 'pos';
 
       const urlParams = new URLSearchParams(window.location.search);
       const urlView = urlParams.get('view') || urlParams.get('mode');
-      if (urlView === 'pos' || urlView === 'staff' || urlView === 'login' || urlView === 'admin') return 'pos';
+      if (urlView === 'pos' || urlView === 'staff' || urlView === 'login' || urlView === 'admin' || urlView === 'dashboard') return 'pos';
     }
     return 'ecommerce'; // Default root '/' is ALWAYS the Public E-Commerce storefront
   });
@@ -64,7 +77,7 @@ export const AppProvider = ({ children }) => {
     if (typeof window !== 'undefined') {
       try {
         localStorage.removeItem('aromapos_app_mode');
-        if (mode === 'pos') {
+        if (mode === 'pos' || mode === 'dashboard') {
           // If customer user is logged in with email, auto-bridge into staff session for dashboard access
           if (!user && customerUser?.email) {
             api.login(customerUser.email, 'admin').then((res) => {
@@ -75,7 +88,11 @@ export const AppProvider = ({ children }) => {
               }
             }).catch(() => {});
           }
-          if (!window.location.pathname.startsWith('/pos')) {
+          if (mode === 'dashboard') {
+            if (!window.location.pathname.startsWith('/dashboard')) {
+              window.location.href = '/dashboard';
+            }
+          } else if (!window.location.pathname.startsWith('/pos')) {
             window.location.href = '/pos';
           }
         } else if (mode === 'ecommerce') {
@@ -479,10 +496,17 @@ export const AppProvider = ({ children }) => {
     }
   }, [isLiveMode]);
 
-  // Application Color Theme: 'white' (clean artisan cafe light - default) vs 'black' (rich espresso dark)
+  // Application Color Theme: 'white' (clean modern SaaS look - default) vs 'black' (rich espresso dark)
   const [theme, setTheme] = useState(() => {
     try {
-      const saved = storage.getItem('aromapos_theme_v2');
+      const saved = storage.getItem('aromapos_theme_v3') || storage.getItem('aromapos_theme') || storage.getItem('aromapos_theme_v2');
+      if (!saved) {
+        try {
+          storage.setItem('aromapos_theme_v3', 'white');
+          storage.setItem('aromapos_theme', 'white');
+          storage.setItem('aromapos_theme_v2', 'white');
+        } catch {}
+      }
       return saved === 'black' ? 'black' : 'white';
     } catch {
       return 'white';
@@ -493,6 +517,8 @@ export const AppProvider = ({ children }) => {
     setTheme((prev) => {
       const next = prev === 'black' ? 'white' : 'black';
       try {
+        storage.setItem('aromapos_theme_v3', next);
+        storage.setItem('aromapos_theme', next);
         storage.setItem('aromapos_theme_v2', next);
       } catch {}
       return next;
@@ -524,6 +550,8 @@ export const AppProvider = ({ children }) => {
     }
 
     try {
+      storage.setItem('aromapos_theme_v3', theme);
+      storage.setItem('aromapos_theme', theme);
       storage.setItem('aromapos_theme_v2', theme);
     } catch {}
 
@@ -552,7 +580,7 @@ export const AppProvider = ({ children }) => {
     } catch {}
 
     const handleStorageChange = (e) => {
-      if (e.key === 'aromapos_theme' && (e.newValue === 'white' || e.newValue === 'black')) {
+      if ((e.key === 'aromapos_theme_v3' || e.key === 'aromapos_theme' || e.key === 'aromapos_theme_v2') && (e.newValue === 'white' || e.newValue === 'black')) {
         setTheme(e.newValue);
       }
     };

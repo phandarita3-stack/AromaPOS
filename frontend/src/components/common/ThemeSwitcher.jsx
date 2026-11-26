@@ -60,7 +60,7 @@ export const ThemeSwitcher = ({
           isSmall ? 'px-2 py-1 text-xs' : 'px-3 py-1.5 text-sm'
         } ${
           isWhite
-            ? 'bg-amber-100/80 hover:bg-amber-200/80 border-amber-300 text-amber-900'
+            ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
             : 'bg-stone-900 hover:bg-stone-850 border-stone-800 text-stone-300 hover:text-amber-400'
         } ${className}`}
         title={
@@ -72,9 +72,9 @@ export const ThemeSwitcher = ({
       >
         {isWhite ? (
           <>
-            <Sun className={`${isSmall ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-amber-600 animate-spin-slow`} />
+            <Sun className={`${isSmall ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-amber-500`} />
             {showLabels && (
-              <span className="font-bold text-[11px]">
+              <span className="font-bold text-[11px] text-slate-800">
                 {isKhmer ? 'ពណ៌ស' : 'White'}
               </span>
             )}
@@ -99,7 +99,11 @@ export const ThemeSwitcher = ({
 
   return (
     <div
-      className={`inline-flex items-center bg-stone-950/90 p-0.5 rounded-xl border border-stone-800 shadow-inner backdrop-blur-xs select-none ${className}`}
+      className={`inline-flex items-center p-0.5 rounded-xl border select-none transition-all duration-200 ${
+        isWhite
+          ? 'bg-slate-100/90 border-slate-200/90 shadow-inner'
+          : 'bg-stone-950/90 border-stone-800 shadow-inner'
+      } backdrop-blur-xs ${className}`}
       role="group"
       aria-label="Color theme selection"
     >
@@ -110,10 +114,10 @@ export const ThemeSwitcher = ({
         className={`${padding} rounded-lg font-semibold transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
           !isWhite
             ? 'bg-amber-600 text-stone-950 font-bold shadow-sm shadow-amber-950/50'
-            : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60'
+            : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
         }`}
         aria-pressed={!isWhite}
-        title={isKhmer ? 'ម៉ូដពណ៌ខ្មៅ (Current Luxury Black Theme)' : 'Black Theme'}
+        title={isKhmer ? 'ម៉ូដពណ៌ខ្មៅ (Dark Espresso Theme)' : 'Black Theme'}
       >
         <Moon className={iconSize} />
         {showLabels && (
@@ -129,13 +133,13 @@ export const ThemeSwitcher = ({
         onClick={() => handleSelect('white')}
         className={`${padding} rounded-lg font-semibold transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
           isWhite
-            ? 'bg-amber-600 text-stone-950 font-bold shadow-sm shadow-amber-950/50'
+            ? 'bg-white text-slate-900 font-bold shadow-xs border border-slate-200/80 ring-1 ring-slate-950/5'
             : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60'
         }`}
         aria-pressed={isWhite}
-        title={isKhmer ? 'ម៉ូដពណ៌ស (Crisp White / Light Cafe Theme)' : 'White Theme'}
+        title={isKhmer ? 'ម៉ូដពណ៌សស្អាត (Clean White SaaS Theme)' : 'White SaaS Theme'}
       >
-        <Sun className={iconSize} />
+        <Sun className={`${iconSize} ${isWhite ? 'text-amber-500' : ''}`} />
         {showLabels && (
           <span className="tracking-wide">
             {isKhmer ? 'ស' : 'White'}

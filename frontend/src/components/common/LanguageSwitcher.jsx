@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useApp } from '../../context/AppContext';
 import { CambodiaFlag, UKFlag } from './FlagIcons';
 import { Type, Check, ChevronDown, Sparkles } from 'lucide-react';
 
@@ -16,6 +17,8 @@ export const LanguageSwitcher = ({
 }) => {
   const { language, setLanguage, isKhmer, khmerFont, setKhmerFont, availableKhmerFonts } = useLanguage();
   const [isFontMenuOpen, setIsFontMenuOpen] = useState(false);
+  const { theme } = useApp() || {};
+  const isWhite = theme === 'white';
   const menuRef = useRef(null);
 
   const isSmall = size === 'sm';
@@ -38,7 +41,11 @@ export const LanguageSwitcher = ({
   return (
     <div className={`relative inline-flex items-center gap-1.5 ${className}`} ref={menuRef}>
       <div 
-        className="inline-flex items-center bg-stone-950/90 p-0.5 rounded-xl border border-stone-800 shadow-inner backdrop-blur-xs select-none"
+        className={`inline-flex items-center p-0.5 rounded-xl border select-none transition-all duration-200 ${
+          isWhite
+            ? 'bg-slate-100/90 border-slate-200/90 shadow-inner'
+            : 'bg-stone-950/90 border-stone-800 shadow-inner'
+        } backdrop-blur-xs`}
         role="group"
         aria-label="Language selection"
       >
@@ -48,7 +55,11 @@ export const LanguageSwitcher = ({
           onClick={() => setLanguage('en')}
           className={`${padding} rounded-lg font-semibold transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
             language === 'en'
-              ? 'bg-amber-600 text-stone-950 font-bold shadow-sm shadow-amber-950/50'
+              ? isWhite
+                ? 'bg-white text-slate-900 font-bold shadow-xs border border-slate-200/80 ring-1 ring-slate-950/5'
+                : 'bg-amber-600 text-stone-950 font-bold shadow-sm shadow-amber-950/50'
+              : isWhite
+              ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
               : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60'
           } ${buttonClassName}`}
           aria-pressed={language === 'en'}
@@ -64,7 +75,11 @@ export const LanguageSwitcher = ({
           onClick={() => setLanguage('km')}
           className={`${padding} rounded-lg font-semibold transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
             language === 'km'
-              ? 'bg-amber-600 text-stone-950 font-bold shadow-sm shadow-amber-950/50'
+              ? isWhite
+                ? 'bg-white text-slate-900 font-bold shadow-xs border border-slate-200/80 ring-1 ring-slate-950/5'
+                : 'bg-amber-600 text-stone-950 font-bold shadow-sm shadow-amber-950/50'
+              : isWhite
+              ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
               : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60'
           } ${buttonClassName}`}
           aria-pressed={language === 'km'}

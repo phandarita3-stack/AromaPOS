@@ -476,6 +476,26 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
           {/* Right Action Controls */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Direct Link to Store Dashboard */}
+            <a
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-xs transition cursor-pointer shadow-sm hover:scale-[1.02]"
+              title="Open Live Management Dashboard & POS"
+            >
+              <LayoutDashboard className="w-3.5 h-3.5 text-amber-400" />
+              <span className="hidden md:inline">{isKhmer ? 'ផ្ទាំងគ្រប់គ្រង' : 'Dashboard'}</span>
+            </a>
+
+            {/* Direct Link to Mobile App UI UX Design (3 Screens) */}
+            <a
+              href="/app"
+              className="hidden sm:inline-flex items-center gap-1.5 py-1.5 px-3 rounded-2xl bg-[#C67C4E]/15 hover:bg-[#C67C4E]/25 border border-[#C67C4E]/40 text-[#C67C4E] font-bold text-xs transition cursor-pointer shadow-sm hover:scale-[1.02]"
+              title="View 3-Screen Coffee Shop App UI UX Design"
+            >
+              <Coffee className="w-3.5 h-3.5" />
+              <span>App UI Design</span>
+            </a>
+
             {/* Theme Switcher (White / Black Layout Option) */}
             <ThemeSwitcher size="sm" variant="pill" />
 
@@ -1087,6 +1107,12 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                       {isKhmer ? (product.categoryKm || product.category) : product.category}
                     </span>
 
+                    {/* Star Rating Badge (from UI UX Mockup) */}
+                    <div className="absolute bottom-2 sm:bottom-3 left-2 sm:left-3 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-bold text-amber-300 flex items-center gap-1 shadow-md">
+                      <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                      <span>{product.rating || '4.5'}</span>
+                    </div>
+
                     {/* Stock status badges */}
                     {isOutOfStock ? (
                       <span className="absolute top-2 sm:top-3 right-2 sm:right-3 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black bg-stone-100 dark:bg-stone-900/90 text-stone-500 dark:text-stone-400 border border-stone-300 dark:border-stone-700 backdrop-blur-md">
@@ -1105,8 +1131,11 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                       <h4 className="font-bold text-xs sm:text-base text-stone-900 dark:text-stone-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition leading-snug line-clamp-1 sm:line-clamp-none">
                         {isKhmer ? (product.nameKm || product.name) : product.name}
                       </h4>
+                      <p className="text-[10px] sm:text-[11px] text-stone-500 dark:text-stone-400 font-medium truncate mt-0.5">
+                        {product.subtitle || (isKhmer ? 'កាហ្វេឈ្ងុយពិសេស' : 'with Chocolate')}
+                      </p>
                       {isKhmer && product.nameKm && product.nameKm !== product.name && (
-                        <p className="text-[10px] sm:text-[11px] text-stone-500 dark:text-stone-400 font-medium truncate">{product.name}</p>
+                        <p className="text-[10px] text-stone-400 font-medium truncate">{product.name}</p>
                       )}
                       {product.description && (
                         <p className="hidden sm:block text-xs text-stone-600 dark:text-stone-400 mt-2 line-clamp-2 leading-relaxed font-normal">
@@ -2039,6 +2068,21 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
           </div>
         </div>
       )}
+      {/* Floating Coffee Shop App UI UX Design Launcher Pill */}
+      <div className="fixed bottom-6 right-6 z-35 hidden md:block">
+        <a
+          href="/app"
+          className="group relative overflow-hidden py-3 px-5 rounded-full bg-[#C67C4E] hover:bg-[#b06a3e] active:scale-95 text-white font-bold text-xs flex items-center gap-2.5 shadow-2xl shadow-amber-950/50 border border-white/20 transition-all hover:scale-105"
+          title="Open Coffee Shop App UI UX Design (3 Screens)"
+        >
+          <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+            <Coffee className="w-3.5 h-3.5 text-white" />
+          </div>
+          <span>App UI Design (3 Screens)</span>
+          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+        </a>
+      </div>
+
       {/* Floating Sticky Bottom Cart Pill for Mobile Phones */}
       {totalCartCount > 0 && (
         <div className="sm:hidden fixed bottom-4 left-4 right-4 z-40 animate-bounce-subtle">

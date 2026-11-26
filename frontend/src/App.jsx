@@ -26,10 +26,11 @@ import { EmergencyAlarmModal } from './components/common/EmergencyAlarmModal';
 import { PublicEcommerceHome } from './components/ecommerce/PublicEcommerceHome';
 import { SlideshowFooterManagement } from './components/ecommerce/SlideshowFooterManagement';
 
-export const AppContent = ({ forcePos = false }) => {
+export const AppContent = ({ forcePos = false, initialTab = null }) => {
   const { 
     isAuthenticated, 
     activeTab, 
+    setActiveTab,
     isScreenLocked, 
     isZReportOpen, 
     setIsZReportOpen,
@@ -56,6 +57,15 @@ export const AppContent = ({ forcePos = false }) => {
 
   const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
 
+  // Sync initial tab if explicitly provided or navigated to /dashboard
+  React.useEffect(() => {
+    if (initialTab && setActiveTab) {
+      setActiveTab(initialTab);
+    } else if (typeof window !== 'undefined' && window.location.pathname.startsWith('/dashboard') && setActiveTab) {
+      setActiveTab('dashboard');
+    }
+  }, [initialTab, setActiveTab]);
+
   // Check if current window was opened as a dedicated Customer Facing Display (Dual Screen)
   const isCustomerRoute = typeof window !== 'undefined' && 
     new URLSearchParams(window.location.search).get('view') === 'customer';
@@ -64,17 +74,20 @@ export const AppContent = ({ forcePos = false }) => {
     return <CustomerDisplay standalone={true} />;
   }
 
-  // POS is ONLY shown when explicitly requested from the URL (/pos, /staff, /login, /admin, ?mode=pos, ?view=pos) or forcePos prop
+  // POS / Dashboard is shown when explicitly requested from the URL (/pos, /staff, /login, /admin, /dashboard, ?mode=pos, ?view=pos, ?view=dashboard) or forcePos prop
   const isPosFromUrl = typeof window !== 'undefined' && (
     window.location.pathname.startsWith('/pos') || 
     window.location.pathname.startsWith('/staff') || 
     window.location.pathname.startsWith('/login') || 
     window.location.pathname.startsWith('/admin') || 
+    window.location.pathname.startsWith('/dashboard') || 
     new URLSearchParams(window.location.search).get('view') === 'pos' || 
     new URLSearchParams(window.location.search).get('view') === 'staff' || 
+    new URLSearchParams(window.location.search).get('view') === 'dashboard' || 
     new URLSearchParams(window.location.search).get('mode') === 'pos' || 
     new URLSearchParams(window.location.search).get('mode') === 'staff' ||
-    new URLSearchParams(window.location.search).get('mode') === 'admin'
+    new URLSearchParams(window.location.search).get('mode') === 'admin' ||
+    new URLSearchParams(window.location.search).get('mode') === 'dashboard'
   );
 
   const isPosExplicit = Boolean(forcePos || isPosFromUrl);

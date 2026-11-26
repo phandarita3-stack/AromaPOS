@@ -356,7 +356,7 @@ export const CustomerAccountModal = ({
                         });
                       }
                     } catch (e) {}
-                    if (changeAppMode) changeAppMode('pos');
+                    if (changeAppMode) changeAppMode('dashboard');
                     onClose();
                   }}
                   className="py-1.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm active:scale-95"

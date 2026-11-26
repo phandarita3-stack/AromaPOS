@@ -39,13 +39,21 @@ export default function RootLayout({ children }) {
             __html: `
               (function() {
                 try {
-                  var t = localStorage.getItem('aromapos_theme');
-                  if (t === 'white') {
-                    document.documentElement.classList.add('theme-white');
-                    document.documentElement.setAttribute('data-theme', 'white');
-                  } else {
+                  // White theme is the primary, clean SaaS look
+                  var t = localStorage.getItem('aromapos_theme_v3') || localStorage.getItem('aromapos_theme') || localStorage.getItem('aromapos_theme_v2');
+                  if (t === 'black') {
                     document.documentElement.classList.add('theme-black');
+                    document.documentElement.classList.remove('theme-white');
                     document.documentElement.setAttribute('data-theme', 'black');
+                  } else {
+                    document.documentElement.classList.add('theme-white');
+                    document.documentElement.classList.remove('theme-black');
+                    document.documentElement.setAttribute('data-theme', 'white');
+                    if (!localStorage.getItem('aromapos_theme_v3')) {
+                      localStorage.setItem('aromapos_theme_v3', 'white');
+                      localStorage.setItem('aromapos_theme', 'white');
+                      localStorage.setItem('aromapos_theme_v2', 'white');
+                    }
                   }
                 } catch (e) {}
               })();
