@@ -4,6 +4,33 @@
   --font-sans: var(--font-khmer-active, "Kantumruy Pro"), "Noto Sans Khmer", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-heading: var(--font-khmer-active, "Kantumruy Pro"), "Outfit", "Noto Sans Khmer", system-ui, -apple-system, sans-serif;
   --font-khmer: var(--font-khmer-active, "Kantumruy Pro"), "Noto Sans Khmer", "Koh Santepheap", sans-serif;
+
+  /* Emerald & Mint Cafe & Fintech Palette Override */
+  --color-amber-50: #ecfdf5;
+  --color-amber-100: #d1fae5;
+  --color-amber-200: #a7f3d0;
+  --color-amber-300: #6ee7b7;
+  --color-amber-400: #34d399;
+  --color-amber-500: #10b981;
+  --color-amber-600: #059669;
+  --color-amber-700: #047857;
+  --color-amber-800: #065f46;
+  --color-amber-900: #064e3b;
+  --color-amber-950: #022c22;
+
+  /* Rich Deep Oceanic Slate Dark Mode Palette Override */
+  --color-stone-950: #070d18;
+  --color-stone-900: #0b1322;
+  --color-stone-850: #101a2e;
+  --color-stone-800: #16223b;
+  --color-stone-700: #1e3052;
+  --color-stone-600: #334d7a;
+  --color-stone-500: #64748b;
+  --color-stone-400: #94a3b8;
+  --color-stone-300: #cbd5e1;
+  --color-stone-200: #e2e8f0;
+  --color-stone-100: #f1f5f9;
+  --color-stone-50: #f8fafc;
 }
 
 @layer base {
@@ -50,34 +77,36 @@
   }
 }
 
-/* Custom Scrollbar */
+/* Custom Scrollbar - Emerald & Slate */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(30, 27, 24, 0.6);
+  background: rgba(11, 19, 34, 0.75);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(180, 130, 80, 0.35);
+  background: rgba(16, 185, 129, 0.35);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(217, 119, 6, 0.6);
+  background: rgba(52, 211, 153, 0.65);
 }
 
-/* Glassmorphism utility */
+/* Glassmorphism utility - Oceanic Emerald */
 .glass-panel {
-  background: rgba(38, 33, 29, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(245, 158, 11, 0.12);
+  background: rgba(11, 19, 34, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(52, 211, 153, 0.15);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }
 
 .glass-card {
-  background: rgba(44, 38, 33, 0.6);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* Universal Print Styling for Receipts, Shift Slips & 1-Page A4 Reports */
@@ -243,24 +272,28 @@
   animation: border-glow-pulse 3s ease-in-out infinite alternate;
 }
 
-/* Modern POS UX/UI Enhancements */
+/* Modern POS UX/UI Enhancements - Emerald Glassmorphism */
 .pos-card-hover {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .pos-card-hover:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(245, 158, 11, 0.25);
+  box-shadow: 0 16px 32px -6px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(16, 185, 129, 0.35);
 }
 .pos-card-hover:active {
   transform: scale(0.98);
 }
 
 .glow-amber {
-  box-shadow: 0 0 20px -3px rgba(245, 158, 11, 0.3);
+  box-shadow: 0 0 24px -2px rgba(16, 185, 129, 0.35);
 }
 
 .glow-emerald {
-  box-shadow: 0 0 20px -3px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 24px -2px rgba(16, 185, 129, 0.45);
+}
+
+.glow-mint {
+  box-shadow: 0 0 24px -2px rgba(52, 211, 153, 0.45);
 }
 
 /* Keyboard Shortcut Badge */
@@ -273,54 +306,64 @@
   font-weight: 700;
   padding: 1px 5px;
   border-radius: 6px;
-  background: rgba(44, 38, 33, 0.85);
-  color: #a8a29e;
+  background: rgba(16, 26, 46, 0.85);
+  color: #94a3b8;
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 /* Modern Pill & Tab Navigation */
 .segmented-tab-container {
-  background: rgba(18, 16, 14, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(11, 19, 34, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   padding: 4px;
 }
 
 .segmented-tab-active {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #1c1917;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
   font-weight: 800;
-  box-shadow: 0 4px 14px -2px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 16px -2px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .segmented-tab-inactive {
-  color: #a8a29e;
+  color: #94a3b8;
   transition: all 0.15s ease;
 }
 .segmented-tab-inactive:hover {
-  color: #f5f5f4;
-  background: rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.06);
 }
 
-/* Modern KPI Metric Card */
+/* Modern KPI Metric Card - Frosted Emerald Glass */
 .modern-kpi-card {
   position: relative;
-  background: linear-gradient(180deg, rgba(32, 28, 25, 0.85) 0%, rgba(24, 21, 18, 0.95) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 20px;
-  padding: 16px 18px;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(180deg, rgba(16, 26, 46, 0.85) 0%, rgba(10, 18, 32, 0.95) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 18px 20px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.modern-kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.4), transparent);
 }
 .modern-kpi-card:hover {
-  border-color: rgba(245, 158, 11, 0.3);
+  border-color: rgba(16, 185, 129, 0.35);
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.6), 0 0 16px -2px rgba(245, 158, 11, 0.15);
+  box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.6), 0 0 20px -2px rgba(16, 185, 129, 0.2);
 }
 
 /* Modern Table Row */
@@ -328,7 +371,7 @@
   transition: background-color 0.15s ease;
 }
 .modern-table-row:hover {
-  background-color: rgba(255, 255, 255, 0.035);
+  background-color: rgba(16, 185, 129, 0.05);
 }
 
 /* Quick Restock Action Button Chip */
@@ -340,19 +383,19 @@
   font-weight: 800;
   font-size: 11px;
   padding: 6px 12px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.25) 100%);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #fbbf24;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.25) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
   transition: all 0.15s ease;
   cursor: pointer;
 }
 .quick-restock-chip:hover {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #1c1917;
-  border-color: #f59e0b;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border-color: #10b981;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
 }
 .quick-restock-chip:active {
   transform: scale(0.96);
@@ -438,11 +481,11 @@ html.theme-white button[class*="from-amber-"] .text-stone-950 {
 /* High contrast accent colors on white background */
 html.theme-white .text-amber-400,
 html.theme-white .text-amber-300 {
-  color: #d97706 !important;
+  color: #059669 !important;
 }
 html.theme-white .text-amber-200,
 html.theme-white .text-amber-100 {
-  color: #b45309 !important;
+  color: #047857 !important;
 }
 html.theme-white .text-emerald-400,
 html.theme-white .text-emerald-300 {
@@ -511,8 +554,8 @@ html.theme-white textarea::placeholder {
 html.theme-white input:focus,
 html.theme-white textarea:focus,
 html.theme-white select:focus {
-  border-color: #f59e0b !important;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
 }
 
 /* Light Theme Scrollbars */
@@ -564,8 +607,8 @@ html.theme-white .modern-kpi-card {
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important;
 }
 html.theme-white .modern-kpi-card:hover {
-  border-color: #f59e0b !important;
-  box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.08), 0 0 16px -2px rgba(245, 158, 11, 0.12) !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.08), 0 0 16px -2px rgba(16, 185, 129, 0.15) !important;
 }
 
 /* Light Theme Table Row Hover */
@@ -588,17 +631,17 @@ html.theme-white .pos-card-hover {
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.03) !important;
 }
 html.theme-white .pos-card-hover:hover {
-  border-color: #f59e0b !important;
-  box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(245, 158, 11, 0.35) !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(16, 185, 129, 0.35) !important;
   transform: translateY(-2px) !important;
 }
 
 /* Clean SaaS Glow Effects */
 html.theme-white .glow-amber {
-  box-shadow: 0 4px 14px -2px rgba(245, 158, 11, 0.25) !important;
+  box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.25) !important;
 }
 html.theme-white .glow-emerald {
-  box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.25) !important;
+  box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.3) !important;
 }
 
 /* Modals & Dropdown menus */

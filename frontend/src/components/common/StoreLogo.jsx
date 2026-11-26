@@ -12,30 +12,30 @@ export const PRESET_LOGOS = [
       <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className={sizeClass}>
         {!monochrome ? (
           <>
-            <circle cx="50" cy="50" r="48" fill="url(#grad-cup-bg)" stroke="#f59e0b" strokeWidth="2.5" />
+            <circle cx="50" cy="50" r="48" fill="url(#grad-cup-bg)" stroke="#10b981" strokeWidth="2.5" />
             <defs>
               <linearGradient id="grad-cup-bg" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#451a03" />
-                <stop offset="50%" stopColor="#78350f" />
-                <stop offset="100%" stopColor="#1c1917" />
+                <stop offset="0%" stopColor="#064e3b" />
+                <stop offset="50%" stopColor="#065f46" />
+                <stop offset="100%" stopColor="#070d18" />
               </linearGradient>
               <linearGradient id="grad-cup-gold" x1="0" y1="0" x2="100" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#fbbf24" />
-                <stop offset="100%" stopColor="#d97706" />
+                <stop offset="0%" stopColor="#34d399" />
+                <stop offset="100%" stopColor="#059669" />
               </linearGradient>
             </defs>
             {/* Steam Swirls */}
-            <path d="M40 32C37 25 43 20 40 14" stroke="#fcd34d" strokeWidth="3" strokeLinecap="round" opacity="0.85" />
-            <path d="M50 30C47 21 53 16 50 10" stroke="#fbbf24" strokeWidth="3.5" strokeLinecap="round" />
-            <path d="M60 32C57 25 63 20 60 14" stroke="#fcd34d" strokeWidth="3" strokeLinecap="round" opacity="0.85" />
+            <path d="M40 32C37 25 43 20 40 14" stroke="#a7f3d0" strokeWidth="3" strokeLinecap="round" opacity="0.85" />
+            <path d="M50 30C47 21 53 16 50 10" stroke="#34d399" strokeWidth="3.5" strokeLinecap="round" />
+            <path d="M60 32C57 25 63 20 60 14" stroke="#a7f3d0" strokeWidth="3" strokeLinecap="round" opacity="0.85" />
             {/* Cup Body */}
             <path d="M26 40H74V60C74 72 63 78 50 78C37 78 26 72 26 60V40Z" fill="url(#grad-cup-gold)" />
             {/* Cup Rim */}
-            <rect x="23" y="37" width="54" height="6" rx="3" fill="#fef3c7" />
+            <rect x="23" y="37" width="54" height="6" rx="3" fill="#ecfdf5" />
             {/* Cup Handle */}
-            <path d="M72 44C81 44 85 50 85 56C85 62 80 66 72 66" stroke="#fbbf24" strokeWidth="5" strokeLinecap="round" />
+            <path d="M72 44C81 44 85 50 85 56C85 62 80 66 72 66" stroke="#34d399" strokeWidth="5" strokeLinecap="round" />
             {/* Coffee Saucer */}
-            <path d="M20 83C32 87 68 87 80 83" stroke="#f59e0b" strokeWidth="4" strokeLinecap="round" />
+            <path d="M20 83C32 87 68 87 80 83" stroke="#10b981" strokeWidth="4" strokeLinecap="round" />
             {/* Coffee Bean Accent */}
             <ellipse cx="50" cy="56" rx="5" ry="7" fill="#78350f" />
             <path d="M50 49C48 53 52 59 50 63" stroke="#fef3c7" strokeWidth="1.5" strokeLinecap="round" />

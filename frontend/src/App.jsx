@@ -52,8 +52,11 @@ export const AppContent = ({ forcePos = false, initialTab = null }) => {
     setFaceEnrollTarget,
     user,
     appMode,
-    changeAppMode
+    changeAppMode,
+    theme
   } = useApp();
+
+  const isWhite = theme === 'white';
 
   const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
 
@@ -118,7 +121,7 @@ export const AppContent = ({ forcePos = false, initialTab = null }) => {
   const isFocusingPos = isPosFocusMode && activeTab === 'pos';
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-white text-slate-900 font-sans">
+    <div className={`flex h-screen w-screen overflow-hidden font-sans ${isWhite ? 'bg-white text-slate-900' : 'bg-[#080d1a] text-slate-100'}`}>
       {/* Persistent Left Sidebar (Hidden when in Focus POS Mode) */}
       {!isFocusingPos && <Sidebar />}
 

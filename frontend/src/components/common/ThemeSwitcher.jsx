@@ -61,18 +61,18 @@ export const ThemeSwitcher = ({
         } ${
           isWhite
             ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
-            : 'bg-stone-900 hover:bg-stone-850 border-stone-800 text-stone-300 hover:text-amber-400'
+            : 'bg-[#0e1728] hover:bg-slate-800 border-slate-800 text-slate-300 hover:text-emerald-400'
         } ${className}`}
         title={
           isWhite
-            ? (isKhmer ? 'ប្ដូរទៅម៉ូដពណ៌ខ្មៅ (Switch to Black Theme)' : 'Switch to Black Theme')
-            : (isKhmer ? 'ប្ដូរទៅម៉ូដពណ៌ស (Switch to White Theme)' : 'Switch to White Theme')
+            ? (isKhmer ? 'ប្ដូរទៅម៉ូដពណ៌ខ្មៅ (Switch to Emerald Dark Theme)' : 'Switch to Emerald Dark Theme')
+            : (isKhmer ? 'ប្ដូរទៅម៉ូដពណ៌ស (Switch to Emerald White Theme)' : 'Switch to Emerald White Theme')
         }
         aria-label="Toggle Black and White Color Theme"
       >
         {isWhite ? (
           <>
-            <Sun className={`${isSmall ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-amber-500`} />
+            <Sun className={`${isSmall ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-emerald-500`} />
             {showLabels && (
               <span className="font-bold text-[11px] text-slate-800">
                 {isKhmer ? 'ពណ៌ស' : 'White'}
@@ -81,7 +81,7 @@ export const ThemeSwitcher = ({
           </>
         ) : (
           <>
-            <Moon className={`${isSmall ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-amber-400`} />
+            <Moon className={`${isSmall ? 'w-3.5 h-3.5' : 'w-4 h-4'} text-emerald-400`} />
             {showLabels && (
               <span className="font-bold text-[11px]">
                 {isKhmer ? 'ពណ៌ខ្មៅ' : 'Black'}
@@ -102,7 +102,7 @@ export const ThemeSwitcher = ({
       className={`inline-flex items-center p-0.5 rounded-xl border select-none transition-all duration-200 ${
         isWhite
           ? 'bg-slate-100/90 border-slate-200/90 shadow-inner'
-          : 'bg-stone-950/90 border-stone-800 shadow-inner'
+          : 'bg-[#0e1728]/90 border-slate-800 shadow-inner'
       } backdrop-blur-xs ${className}`}
       role="group"
       aria-label="Color theme selection"
@@ -113,16 +113,16 @@ export const ThemeSwitcher = ({
         onClick={() => handleSelect('black')}
         className={`${padding} rounded-lg font-semibold transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
           !isWhite
-            ? 'bg-amber-600 text-stone-950 font-bold shadow-sm shadow-amber-950/50'
+            ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold shadow-sm shadow-emerald-500/30'
             : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/60'
         }`}
         aria-pressed={!isWhite}
-        title={isKhmer ? 'ម៉ូដពណ៌ខ្មៅ (Dark Espresso Theme)' : 'Black Theme'}
+        title={isKhmer ? 'ម៉ូដពណ៌ខ្មៅ (Emerald Glass Dark Theme)' : 'Emerald Dark Theme'}
       >
-        <Moon className={iconSize} />
+        <Moon className={`${iconSize} ${!isWhite ? 'text-white' : ''}`} />
         {showLabels && (
           <span className="tracking-wide">
-            {isKhmer ? 'ខ្មៅ' : 'Black'}
+            {isKhmer ? 'ខ្មៅ' : 'Dark'}
           </span>
         )}
       </button>
@@ -134,15 +134,15 @@ export const ThemeSwitcher = ({
         className={`${padding} rounded-lg font-semibold transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
           isWhite
             ? 'bg-white text-slate-900 font-bold shadow-xs border border-slate-200/80 ring-1 ring-slate-950/5'
-            : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60'
+            : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
         }`}
         aria-pressed={isWhite}
-        title={isKhmer ? 'ម៉ូដពណ៌សស្អាត (Clean White SaaS Theme)' : 'White SaaS Theme'}
+        title={isKhmer ? 'ម៉ូដពណ៌សស្អាត (Clean Emerald SaaS Theme)' : 'Emerald Light Theme'}
       >
-        <Sun className={`${iconSize} ${isWhite ? 'text-amber-500' : ''}`} />
+        <Sun className={`${iconSize} ${isWhite ? 'text-emerald-500' : ''}`} />
         {showLabels && (
           <span className="tracking-wide">
-            {isKhmer ? 'ស' : 'White'}
+            {isKhmer ? 'ស' : 'Light'}
           </span>
         )}
       </button>
