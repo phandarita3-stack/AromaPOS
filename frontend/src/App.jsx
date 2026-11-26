@@ -118,7 +118,7 @@ export const AppContent = ({ forcePos = false, initialTab = null }) => {
   const isFocusingPos = isPosFocusMode && activeTab === 'pos';
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-stone-950 text-stone-100 font-sans">
+    <div className="flex h-screen w-screen overflow-hidden bg-white text-slate-900 font-sans">
       {/* Persistent Left Sidebar (Hidden when in Focus POS Mode) */}
       {!isFocusingPos && <Sidebar />}
 
@@ -150,7 +150,7 @@ export const AppContent = ({ forcePos = false, initialTab = null }) => {
       {/* In-App Customer Display Live Preview Slide-Over / Modal */}
       {isCustomerPreviewOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="bg-stone-900 border border-stone-800 rounded-3xl w-full max-w-5xl h-[85vh] shadow-2xl overflow-hidden flex flex-col">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-5xl h-[85vh] shadow-2xl overflow-hidden flex flex-col">
             <CustomerDisplay onClose={() => setIsCustomerPreviewOpen(false)} />
           </div>
         </div>

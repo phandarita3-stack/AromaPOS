@@ -455,20 +455,20 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             <button
               type="button"
               onClick={() => setIsTrackerOpen(true)}
-              className="px-3.5 py-1.5 rounded-xl font-bold text-xs text-stone-300 hover:text-white hover:bg-stone-800/80 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl font-bold text-xs text-stone-700 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-stone-800/80 transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Clock className="w-3.5 h-3.5 text-amber-500" />
               <span>{isKhmer ? 'តាមដានការកុម្ម៉ង់' : 'Track Order'}</span>
             </button>
             <a 
               href="#roastery" 
-              className="px-3.5 py-1.5 rounded-xl font-bold text-xs text-stone-300 hover:text-white hover:bg-stone-800/80 transition-all cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl font-bold text-xs text-stone-700 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-stone-800/80 transition-all cursor-pointer"
             >
               {isKhmer ? 'រោងកាហ្វេ' : 'Roastery'}
             </a>
             <a 
               href="#locations" 
-              className="px-3.5 py-1.5 rounded-xl font-bold text-xs text-stone-300 hover:text-white hover:bg-stone-800/80 transition-all cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl font-bold text-xs text-stone-700 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-stone-800/80 transition-all cursor-pointer"
             >
               {isKhmer ? 'សាខាហាង' : 'Locations'}
             </a>
@@ -628,38 +628,38 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
       {/* Mobile Drawer Menu (Clean & Modern Glass Dropdown) */}
       {isMobileNavOpen && (
-        <div className="lg:hidden bg-stone-950/95 backdrop-blur-xl border-b border-stone-800/80 p-5 space-y-4 font-bold text-xs text-stone-300 shadow-2xl animate-fade-in">
-          <div className="grid grid-cols-2 gap-2 text-stone-300">
+        <div className="lg:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200/80 p-5 space-y-4 font-bold text-xs text-slate-700 shadow-xl animate-fade-in">
+          <div className="grid grid-cols-2 gap-2 text-slate-700">
             <a 
               href="#menu" 
               onClick={() => setIsMobileNavOpen(false)} 
-              className="p-3 rounded-xl bg-stone-900/80 border border-stone-800/80 hover:text-amber-400 hover:border-amber-500/40 transition flex items-center gap-2"
+              className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
             >
-              <Coffee className="w-4 h-4 text-amber-400" />
+              <Coffee className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'ម៉ឺនុយកាហ្វេ' : 'Explore Menu'}</span>
             </a>
             <a 
               href="#promos" 
               onClick={() => setIsMobileNavOpen(false)} 
-              className="p-3 rounded-xl bg-stone-900/80 border border-stone-800/80 hover:text-amber-400 hover:border-amber-500/40 transition flex items-center gap-2"
+              className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
             >
-              <Tag className="w-4 h-4 text-amber-400" />
+              <Tag className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'ប្រូម៉ូសិន' : 'Offers'}</span>
             </a>
             <a 
               href="#roastery" 
               onClick={() => setIsMobileNavOpen(false)} 
-              className="p-3 rounded-xl bg-stone-900/80 border border-stone-800/80 hover:text-amber-400 hover:border-amber-500/40 transition flex items-center gap-2"
+              className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
             >
-              <Sparkles className="w-4 h-4 text-amber-400" />
+              <Sparkles className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'រោងកាហ្វេ' : 'Our Roastery'}</span>
             </a>
             <a 
               href="#locations" 
               onClick={() => setIsMobileNavOpen(false)} 
-              className="p-3 rounded-xl bg-stone-900/80 border border-stone-800/80 hover:text-amber-400 hover:border-amber-500/40 transition flex items-center gap-2"
+              className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
             >
-              <Store className="w-4 h-4 text-amber-400" />
+              <Store className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'សាខាហាង' : 'Locations'}</span>
             </a>
           </div>
@@ -673,7 +673,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 setAuthModalPrompt(isKhmer ? 'ចូលគណនីជាមួយ Google / Gmail ដើម្បីទទួលបាន ១០០ ពិន្ទុ & ត្រាកាហ្វេ!' : 'Sign in with Google / Gmail to earn 100 points & rewards!');
                 setIsAuthModalOpen(true);
               }}
-              className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-stone-900 via-stone-850 to-stone-900 border border-stone-800 hover:border-blue-500/50 text-white flex items-center justify-between font-bold text-xs shadow-md transition cursor-pointer"
+              className="w-full py-3 px-4 rounded-2xl bg-white border border-slate-200 hover:border-blue-500/50 text-slate-800 flex items-center justify-between font-bold text-xs shadow-sm hover:shadow transition cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <div className="flex items-center -space-x-1">
@@ -682,7 +682,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 </div>
                 <span>{isKhmer ? 'ចូលជាមួយ Google / Gmail' : 'Sign In with Google / Gmail'}</span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/30">
+              <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                 +100 Pts
               </span>
             </button>
@@ -693,18 +693,18 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 setIsMobileNavOpen(false);
                 setIsAccountModalOpen(true);
               }}
-              className="w-full py-3 px-4 rounded-2xl bg-stone-900 border border-amber-500/30 text-white flex items-center justify-between font-bold text-xs shadow-md transition cursor-pointer"
+              className="w-full py-3 px-4 rounded-2xl bg-white border border-amber-200 text-slate-800 flex items-center justify-between font-bold text-xs shadow-sm transition cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-full bg-amber-500 text-stone-950 font-black text-xs flex items-center justify-center">
+                <div className="w-6 h-6 rounded-full bg-amber-500 text-white font-black text-xs flex items-center justify-center">
                   {(customerUser.name || 'U').charAt(0).toUpperCase()}
                 </div>
                 <div className="text-left">
-                  <p className="font-bold text-white leading-tight">{customerUser.name}</p>
-                  <p className="text-[10px] text-stone-400 font-mono">{customerUser.email || customerUser.phone}</p>
+                  <p className="font-bold text-slate-900 leading-tight">{customerUser.name}</p>
+                  <p className="text-[10px] text-slate-500 font-mono">{customerUser.email || customerUser.phone}</p>
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-bold text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/30">
+              <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                 ⭐ {customerUser.points || 0} Pts
               </span>
             </button>
@@ -716,22 +716,22 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               setIsMobileNavOpen(false);
               setIsTrackerOpen(true);
             }}
-            className="w-full text-left py-3 px-4 rounded-2xl bg-stone-900 border border-stone-800 hover:border-amber-500/40 text-stone-200 hover:text-amber-400 flex items-center justify-between transition cursor-pointer"
+            className="w-full text-left py-3 px-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-amber-300 text-slate-700 hover:text-amber-800 flex items-center justify-between transition cursor-pointer"
           >
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-amber-400" />
+              <Clock className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'តាមដានការកុម្ម៉ង់ផ្ទាល់' : 'Live Order Tracking'}</span>
             </div>
-            <ChevronRight className="w-4 h-4 text-stone-500" />
+            <ChevronRight className="w-4 h-4 text-slate-400" />
           </button>
 
-          <div className="pt-3 border-t border-stone-800/80 flex items-center justify-between">
-            <span className="text-stone-400">{isKhmer ? 'រចនាបទ:' : 'Theme:'}</span>
+          <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+            <span className="text-slate-600">{isKhmer ? 'រចនាបទ:' : 'Theme:'}</span>
             <ThemeSwitcher size="sm" variant="pill" />
           </div>
 
-          <div className="pt-3 border-t border-stone-800/80 flex items-center justify-between">
-            <span className="text-stone-400">{isKhmer ? 'ប្តូរភាសា:' : 'Language:'}</span>
+          <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+            <span className="text-slate-600">{isKhmer ? 'ប្តូរភាសា:' : 'Language:'}</span>
             <LanguageSwitcher />
           </div>
         </div>
@@ -864,42 +864,42 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       {/* ─────────────────────────────────────────────────────────────
           4. PROMOTIONS CAROUSEL
       ────────────────────────────────────────────────────────────── */}
-      <section id="promos" className="py-8 px-4 sm:px-8 border-y border-stone-850 bg-stone-950/50">
+      <section id="promos" className="py-8 px-4 sm:px-8 border-y border-stone-200/80 bg-stone-50/80">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Promo 1 */}
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-950/40 to-stone-900 border border-amber-800/40 flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
+            <div className="p-4 rounded-2xl bg-white border border-amber-200/80 shadow-xs flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 flex items-center justify-center shrink-0">
                 <Tag className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] font-bold uppercase text-amber-400 font-mono">Promo Code: AROMA20</span>
-                <h4 className="font-black text-sm text-stone-100">{isKhmer ? 'បញ្ចុះតម្លៃ ២០% លើកដំបូង' : '20% Off First Online Order'}</h4>
-                <p className="text-[11px] text-stone-400">Use code at checkout for any specialty coffee</p>
+                <span className="text-[10px] font-bold uppercase text-amber-700 font-mono">Promo Code: AROMA20</span>
+                <h4 className="font-black text-sm text-stone-900">{isKhmer ? 'បញ្ចុះតម្លៃ ២០% លើកដំបូង' : '20% Off First Online Order'}</h4>
+                <p className="text-[11px] text-stone-500">Use code at checkout for any specialty coffee</p>
               </div>
             </div>
 
             {/* Promo 2 */}
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-950/40 to-stone-900 border border-emerald-800/40 flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-xs flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 flex items-center justify-center shrink-0">
                 <Bike className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] font-bold uppercase text-emerald-400 font-mono">Orders $10+</span>
-                <h4 className="font-black text-sm text-stone-100">{isKhmer ? 'ដឹកជញ្ជូនឥតគិតថ្លៃនៅភ្នំពេញ' : 'Free Delivery in Phnom Penh'}</h4>
-                <p className="text-[11px] text-stone-400">Automatically applied on orders over $10.00</p>
+                <span className="text-[10px] font-bold uppercase text-emerald-700 font-mono">Orders $10+</span>
+                <h4 className="font-black text-sm text-stone-900">{isKhmer ? 'ដឹកជញ្ជូនឥតគិតថ្លៃនៅភ្នំពេញ' : 'Free Delivery in Phnom Penh'}</h4>
+                <p className="text-[11px] text-stone-500">Automatically applied on orders over $10.00</p>
               </div>
             </div>
 
             {/* Promo 3 */}
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-rose-950/40 to-stone-900 border border-rose-800/40 flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center shrink-0">
+            <div className="p-4 rounded-2xl bg-white border border-rose-200/80 shadow-xs flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-600 flex items-center justify-center shrink-0">
                 <Sparkles className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] font-bold uppercase text-rose-400 font-mono">Every Tuesday</span>
-                <h4 className="font-black text-sm text-stone-100">{isKhmer ? 'ដូរកាហ្វេទឹកដោះគោ Oat ឥតគិតថ្លៃ' : 'Free Oatly Oat Milk Upgrade'}</h4>
-                <p className="text-[11px] text-stone-400">Enjoy creamy plant-based goodness on us</p>
+                <span className="text-[10px] font-bold uppercase text-rose-700 font-mono">Every Tuesday</span>
+                <h4 className="font-black text-sm text-stone-900">{isKhmer ? 'ដូរកាហ្វេទឹកដោះគោ Oat ឥតគិតថ្លៃ' : 'Free Oatly Oat Milk Upgrade'}</h4>
+                <p className="text-[11px] text-stone-500">Enjoy creamy plant-based goodness on us</p>
               </div>
             </div>
           </div>
@@ -913,24 +913,24 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-500 flex items-center gap-1.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-600 flex items-center gap-1.5">
               <Coffee className="w-4 h-4" />
               <span>{isKhmer ? 'ម៉ឺនុយកាហ្វេ & នំប៉័ង' : 'Artisan Handcrafted Menu'}</span>
             </span>
-            <h3 className="text-2xl sm:text-4xl font-black text-white tracking-tight mt-1">
+            <h3 className="text-2xl sm:text-4xl font-black text-stone-900 tracking-tight mt-1">
               {isKhmer ? 'ជ្រើសរើសភេសជ្ជៈដែលអ្នកចូលចិត្ត' : 'Choose Your Daily Brew'}
             </h3>
           </div>
 
           {/* Search Box */}
           <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isKhmer ? 'ស្វែងរកកាហ្វេ, នំ, ឬរសជាតិ...' : 'Search drinks, bakery, roasts...'}
-              className="w-full bg-stone-900 border border-stone-800 rounded-2xl pl-10 pr-4 py-2 text-xs text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-500"
+              className="w-full bg-white border border-stone-200 rounded-2xl pl-10 pr-4 py-2 text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-500 shadow-xs"
             />
           </div>
         </div>
@@ -938,16 +938,16 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
         {/* ─────────────────────────────────────────────────────────────
             TUBE COFFEE ORDER FULFILLMENT SWITCHER (DELIVERY VS PICK-UP)
         ────────────────────────────────────────────────────────────── */}
-        <div className="mb-8 p-4 sm:p-5 rounded-3xl bg-stone-900/90 border border-stone-800 shadow-2xl backdrop-blur-md">
+        <div className="mb-8 p-4 sm:p-5 rounded-3xl bg-white border border-stone-200/80 shadow-md">
           {/* Segmented 2-Way Tab Switcher */}
-          <div className="grid grid-cols-2 p-1.5 rounded-2xl bg-stone-950 border border-stone-800/80 max-w-md mx-auto">
+          <div className="grid grid-cols-2 p-1.5 rounded-2xl bg-stone-100 border border-stone-200/80 max-w-md mx-auto">
             <button
               type="button"
               onClick={() => setFulfillmentMode('DELIVERY')}
               className={`py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
                 fulfillmentMode === 'DELIVERY'
-                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 shadow-lg shadow-amber-950/40'
-                  : 'text-stone-400 hover:text-white'
+                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 shadow-md shadow-amber-500/20'
+                  : 'text-stone-600 hover:text-stone-900'
               }`}
             >
               <Bike className="w-4 h-4" />
@@ -959,8 +959,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               onClick={() => setFulfillmentMode('PICKUP')}
               className={`py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
                 fulfillmentMode === 'PICKUP'
-                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 shadow-lg shadow-amber-950/40'
-                  : 'text-stone-400 hover:text-white'
+                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 shadow-md shadow-amber-500/20'
+                  : 'text-stone-600 hover:text-stone-900'
               }`}
             >
               <Store className="w-4 h-4" />
@@ -969,19 +969,19 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
           </div>
 
           {/* Fulfillment Sub-Detail Strip */}
-          <div className="mt-4 pt-3 border-t border-stone-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <div className="mt-4 pt-3 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
             {fulfillmentMode === 'DELIVERY' ? (
               <>
-                <div className="flex items-center gap-3 text-stone-300 w-full sm:w-auto">
-                  <div className="w-9 h-9 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                <div className="flex items-center gap-3 text-stone-700 w-full sm:w-auto">
+                  <div className="w-9 h-9 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 shrink-0">
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div className="overflow-hidden">
-                    <p className="font-bold text-white truncate max-w-md">
-                      {isKhmer ? 'ដឹកជញ្ជូនទៅកាន់:' : 'Delivering to:'} <span className="text-amber-400">{currentDeliveryAddress}</span>
+                    <p className="font-bold text-stone-900 truncate max-w-md">
+                      {isKhmer ? 'ដឹកជញ្ជូនទៅកាន់:' : 'Delivering to:'} <span className="text-amber-700">{currentDeliveryAddress}</span>
                     </p>
-                    <p className="text-[11px] text-stone-400 flex items-center gap-1.5 mt-0.5">
-                      <Clock className="w-3 h-3 text-emerald-400" />
+                    <p className="text-[11px] text-stone-500 flex items-center gap-1.5 mt-0.5">
+                      <Clock className="w-3 h-3 text-emerald-600" />
                       <span>{isKhmer ? 'រយៈពេលដឹក: ~២០-៣០ នាទី • ដឹកឥតគិតថ្លៃសម្រាប់ការកុម្ម៉ង់ចាប់ពី $១០ ឡើង' : 'Est. Delivery: ~20-30 mins • Free delivery on orders > $10'}</span>
                     </p>
                   </div>
@@ -993,25 +993,25 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                     setAddressInputText(currentDeliveryAddress);
                     setIsAddressModalOpen(true);
                   }}
-                  className="py-2 px-3.5 rounded-xl bg-stone-950 hover:bg-stone-850 border border-stone-750 text-amber-300 hover:text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                  className="py-2 px-3.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-amber-800 hover:text-stone-900 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                  <MapPin className="w-3.5 h-3.5 text-amber-600" />
                   <span>{isKhmer ? 'ប្តូរអាសយដ្ឋាន' : 'Change Address'}</span>
                 </button>
               </>
             ) : (
               <>
-                <div className="flex items-center gap-3 text-stone-300 w-full sm:w-auto">
-                  <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                <div className="flex items-center gap-3 text-stone-700 w-full sm:w-auto">
+                  <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 shrink-0">
                     <Store className="w-4 h-4" />
                   </div>
                   <div className="overflow-hidden">
-                    <p className="font-bold text-white truncate max-w-md">
-                      {isKhmer ? 'ទៅយកនៅសាខា:' : 'Pick up at:'} <span className="text-amber-400">{activeBranch?.nameKm || activeBranch?.name}</span>
+                    <p className="font-bold text-stone-900 truncate max-w-md">
+                      {isKhmer ? 'ទៅយកនៅសាខា:' : 'Pick up at:'} <span className="text-amber-700">{activeBranch?.nameKm || activeBranch?.name}</span>
                     </p>
-                    <p className="text-[11px] text-stone-400 flex items-center gap-1.5 mt-0.5">
-                      <Sparkles className="w-3 h-3 text-amber-400" />
-                      <span>{activeBranch?.address} • <strong className="text-emerald-400">{isKhmer ? 'ឆុងរួចរាល់ក្នុង ~១០ នាទី (មិនបាច់តម្រង់ជួរ)' : 'Ready in ~10 mins (Skip queue)'}</strong></span>
+                    <p className="text-[11px] text-stone-500 flex items-center gap-1.5 mt-0.5">
+                      <Sparkles className="w-3 h-3 text-amber-600" />
+                      <span>{activeBranch?.address} • <strong className="text-emerald-700">{isKhmer ? 'ឆុងរួចរាល់ក្នុង ~១០ នាទី (មិនបាច់តម្រង់ជួរ)' : 'Ready in ~10 mins (Skip queue)'}</strong></span>
                     </p>
                   </div>
                 </div>
@@ -1019,9 +1019,9 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 <button
                   type="button"
                   onClick={() => setIsBranchModalOpen(true)}
-                  className="py-2 px-3.5 rounded-xl bg-stone-950 hover:bg-stone-850 border border-stone-750 text-amber-300 hover:text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                  className="py-2 px-3.5 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-amber-800 hover:text-stone-900 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
                 >
-                  <Store className="w-3.5 h-3.5 text-amber-400" />
+                  <Store className="w-3.5 h-3.5 text-amber-600" />
                   <span>{isKhmer ? 'ប្តូរសាខា' : 'Change Branch'}</span>
                 </button>
               </>
@@ -1045,14 +1045,14 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`py-2 px-4 rounded-2xl font-bold text-xs whitespace-nowrap flex items-center gap-2 transition cursor-pointer shrink-0 ${
                   isSelected
-                    ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-950/30 font-black'
-                    : 'bg-stone-900 border border-stone-800 text-stone-400 hover:text-stone-200 hover:border-stone-700'
+                    ? 'bg-amber-500 text-stone-950 shadow-md shadow-amber-500/20 font-black'
+                    : 'bg-white border border-stone-200 text-stone-700 hover:text-stone-950 hover:border-amber-400 shadow-xs'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{isKhmer ? cat.nameKm : cat.name}</span>
                 <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                  isSelected ? 'bg-stone-950 text-amber-400 font-bold' : 'bg-stone-800 text-stone-400'
+                  isSelected ? 'bg-stone-950 text-amber-400 font-bold' : 'bg-stone-100 text-stone-600'
                 }`}>
                   {count}
                 </span>
@@ -1185,31 +1185,31 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       {/* ─────────────────────────────────────────────────────────────
           6. OUR ROASTERY & PHILOSOPHY
       ────────────────────────────────────────────────────────────── */}
-      <section id="roastery" className="py-16 px-4 sm:px-8 bg-stone-900/60 border-t border-stone-850">
+      <section id="roastery" className="py-16 px-4 sm:px-8 bg-stone-50/80 border-t border-stone-200/80">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-5">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-500 flex items-center gap-1.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-600 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" />
               <span>{isKhmer ? 'រឿងរ៉ាវរោងកាហ្វេ' : 'The Roasting Philosophy'}</span>
             </span>
-            <h3 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+            <h3 className="text-2xl sm:text-4xl font-black text-stone-900 tracking-tight leading-tight">
               {isKhmer 
                 ? 'ពីចំការកាហ្វេរហូតដល់កែវរបស់អ្នក' 
                 : 'From Farm to Your Cup, Handcrafted with Passion.'}
             </h3>
-            <p className="text-xs sm:text-sm text-stone-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
               {isKhmer
                 ? 'យើងជ្រើសរើសតែគ្រាប់កាហ្វេ Arabica លំដាប់ថ្នាក់ Specialty ដែលដាំដុះលើដីភ្នំខ្ពស់ៗពីប្រទេសអេត្យូពី កូឡុំប៊ី និងខេត្តមណ្ឌលគិរី។ គ្រាប់កាហ្វេទាំងអស់ត្រូវបានលីងក្នុងរោងចក្រផ្ទាល់ខ្លួននៅភ្នំពេញក្នុងបរិមាណតិចតួច (Micro-Batch) ដើម្បីផ្តល់នូវក្លិនឈ្ងុយ និងរសជាតិផ្អែមធម្មជាតិនៃផ្លែឈើ។'
                 : 'At Aroma Coffee Roastery, every batch of coffee is meticulously roasted in our BKK1 flagship roastery using eco-friendly fluid-bed roasters. We partner directly with organic coffee farmers to ensure direct trade, equitable wages, and exceptional bean profiles.'}
             </p>
             <div className="grid grid-cols-2 gap-4 pt-2">
-              <div className="p-3.5 rounded-2xl bg-stone-950 border border-stone-800">
-                <p className="font-black text-sm text-amber-400">Ethically Sourced</p>
-                <p className="text-[11px] text-stone-400 mt-0.5">100% Direct Trade with Farmers</p>
+              <div className="p-3.5 rounded-2xl bg-white border border-stone-200 shadow-xs">
+                <p className="font-black text-sm text-amber-600">Ethically Sourced</p>
+                <p className="text-[11px] text-stone-500 mt-0.5">100% Direct Trade with Farmers</p>
               </div>
-              <div className="p-3.5 rounded-2xl bg-stone-950 border border-stone-800">
-                <p className="font-black text-sm text-emerald-400">Fresh Roasted</p>
-                <p className="text-[11px] text-stone-400 mt-0.5">Micro-batch roasted within 48 hours</p>
+              <div className="p-3.5 rounded-2xl bg-white border border-stone-200 shadow-xs">
+                <p className="font-black text-sm text-emerald-600">Fresh Roasted</p>
+                <p className="text-[11px] text-stone-500 mt-0.5">Micro-batch roasted within 48 hours</p>
               </div>
             </div>
           </div>
@@ -1218,7 +1218,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             <img
               src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80"
               alt="Coffee Roastery Machine"
-              className="rounded-3xl border border-stone-800 shadow-2xl object-cover w-full h-80 sm:h-96"
+              className="rounded-3xl border border-stone-200 shadow-xl object-cover w-full h-80 sm:h-96"
             />
           </div>
         </div>
@@ -1229,45 +1229,45 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       ────────────────────────────────────────────────────────────── */}
       <section id="locations" className="py-16 px-4 sm:px-8 max-w-7xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-amber-500">
+          <span className="text-xs font-bold uppercase tracking-wider text-amber-600">
             {isKhmer ? 'សាខាហាងរបស់យើង' : 'Visit Our Roasteries'}
           </span>
-          <h3 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
+          <h3 className="text-2xl sm:text-4xl font-black text-stone-900 tracking-tight">
             {isKhmer ? 'ទីតាំងហាង Aroma Coffee នៅភ្នំពេញ' : 'Store Locations & Open Hours'}
           </h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-3xl bg-stone-900 border border-stone-850 space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+          <div className="p-6 rounded-3xl bg-white border border-stone-200/80 shadow-xs space-y-3">
+            <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
               <Store className="w-5 h-5" />
             </div>
-            <h4 className="font-black text-base text-white">{storeName} Flagship</h4>
-            <p className="text-xs text-stone-400">{storeAddress}</p>
-            <div className="pt-2 text-xs font-mono space-y-1 text-stone-300">
-              <p className="text-emerald-400 font-bold">Open Daily: 6:30 AM - 9:00 PM</p>
-              <p className="text-stone-400">Tel: {storePhone}</p>
+            <h4 className="font-black text-base text-stone-900">{storeName} Flagship</h4>
+            <p className="text-xs text-stone-600">{storeAddress}</p>
+            <div className="pt-2 text-xs font-mono space-y-1 text-stone-700">
+              <p className="text-emerald-700 font-bold">Open Daily: 6:30 AM - 9:00 PM</p>
+              <p className="text-stone-500">Tel: {storePhone}</p>
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-stone-900 border border-stone-850 space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+          <div className="p-6 rounded-3xl bg-white border border-stone-200/80 shadow-xs space-y-3">
+            <div className="w-10 h-10 rounded-2xl bg-cyan-50 border border-cyan-200 flex items-center justify-center text-cyan-600">
               <Store className="w-5 h-5" />
             </div>
-            <h4 className="font-black text-base text-white">Riverside Café</h4>
-            <p className="text-xs text-stone-400">#118, Preah Sisowath Quay, Daun Penh, Phnom Penh</p>
-            <div className="pt-2 text-xs font-mono space-y-1 text-stone-300">
-              <p className="text-emerald-400 font-bold">Open Daily: 7:00 AM - 10:00 PM</p>
-              <p className="text-stone-400">Tel: +855 23 999 882</p>
+            <h4 className="font-black text-base text-stone-900">Riverside Café</h4>
+            <p className="text-xs text-stone-600">#118, Preah Sisowath Quay, Daun Penh, Phnom Penh</p>
+            <div className="pt-2 text-xs font-mono space-y-1 text-stone-700">
+              <p className="text-emerald-700 font-bold">Open Daily: 7:00 AM - 10:00 PM</p>
+              <p className="text-stone-500">Tel: +855 23 999 882</p>
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-stone-900 border border-stone-850 space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+          <div className="p-6 rounded-3xl bg-white border border-stone-200/80 shadow-xs space-y-3">
+            <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
               <Store className="w-5 h-5" />
             </div>
-            <h4 className="font-black text-base text-white">TK Avenue Roastery</h4>
-            <p className="text-xs text-stone-400">TK Avenue Mall, Street 315, Tuol Kork, Phnom Penh</p>
+            <h4 className="font-black text-base text-stone-900">TK Avenue Roastery</h4>
+            <p className="text-xs text-stone-600">TK Avenue Mall, Street 315, Tuol Kork, Phnom Penh</p>
             <div className="pt-2 text-xs font-mono space-y-1 text-stone-300">
               <p className="text-emerald-400 font-bold">Open Daily: 7:00 AM - 8:30 PM</p>
               <p className="text-stone-400">Tel: +855 23 999 883</p>
@@ -1279,7 +1279,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       {/* ─────────────────────────────────────────────────────────────
           8. DYNAMIC SLIDESHOW FOOTER & LIVE MARQUEE SHOWCASE
       ────────────────────────────────────────────────────────────── */}
-      <section className="pt-16 pb-6 px-4 sm:px-8 bg-stone-950 border-t border-stone-850">
+      <section className="pt-16 pb-6 px-4 sm:px-8 bg-white border-t border-slate-200">
         <div className="max-w-7xl mx-auto space-y-12">
           
           {/* 8A. DYNAMIC ROASTERY & MOMENTS SLIDESHOW (Only rendered when dynamic slides exist) */}
@@ -1287,25 +1287,25 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-amber-400 font-mono flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
+                  <span className="text-[10px] font-bold tracking-widest uppercase text-amber-700 font-mono flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                     <span>{isKhmer ? 'វិចិត្រសាល & សកម្មភាពផ្ទាល់' : 'Artisan Highlights & Story'}</span>
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight mt-0.5">
+                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
                     {isKhmer ? 'បទពិសោធន៍កាហ្វេសិល្បៈរបស់ Aroma' : 'The Aroma Coffee Roastery Experience'}
                   </h3>
                 </div>
 
                 {/* Slide Counter & Playback Indicator */}
                 <div className="hidden sm:flex items-center gap-3">
-                  <span className="text-xs font-mono font-bold text-amber-400 bg-amber-500/10 px-3 py-1 rounded-xl border border-amber-500/20">
+                  <span className="text-xs font-mono font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-xl border border-amber-200">
                     0{footerSlideIndex + 1} / 0{footerSlides.length}
                   </span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={handlePrevFooterSlide}
-                      className="p-2 rounded-xl bg-stone-900 hover:bg-amber-500 hover:text-stone-950 border border-stone-800 text-stone-300 transition cursor-pointer shadow-sm"
+                      className="p-2 rounded-xl bg-slate-100 hover:bg-amber-500 hover:text-white border border-slate-200 text-slate-700 transition cursor-pointer shadow-xs"
                       title="Previous Slide"
                     >
                       <ChevronLeft className="w-4 h-4" />
@@ -1313,7 +1313,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                     <button
                       type="button"
                       onClick={handleNextFooterSlide}
-                      className="p-2 rounded-xl bg-stone-900 hover:bg-amber-500 hover:text-stone-950 border border-stone-800 text-stone-300 transition cursor-pointer shadow-sm"
+                      className="p-2 rounded-xl bg-slate-100 hover:bg-amber-500 hover:text-white border border-slate-200 text-slate-700 transition cursor-pointer shadow-xs"
                       title="Next Slide"
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -1324,7 +1324,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
               {/* Main Interactive Slide Display */}
               <div 
-                className="relative w-full h-[360px] sm:h-[420px] md:h-[480px] rounded-3xl overflow-hidden border border-stone-800/90 shadow-2xl group select-none"
+                className="relative w-full h-[360px] sm:h-[420px] md:h-[480px] rounded-3xl overflow-hidden border border-slate-200 shadow-xl group select-none"
                 onMouseEnter={() => setIsFooterSlideHovered(true)}
                 onMouseLeave={() => setIsFooterSlideHovered(false)}
               >
@@ -1342,8 +1342,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                       className="w-full h-full object-cover transform scale-100 group-hover:scale-105 transition-transform duration-1000"
                     />
                     {/* Luxury Cinematic Gradient Overlays */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/60 to-transparent" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/75 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/75 to-transparent" />
                   </div>
                 ))}
 
@@ -1356,7 +1356,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                       <span>{footerSlides[footerSlideIndex]?.badge}</span>
                     </span>
 
-                    <span className="sm:hidden text-xs font-mono font-bold text-amber-300 bg-stone-950/80 px-2.5 py-1 rounded-xl border border-stone-800">
+                    <span className="sm:hidden text-xs font-mono font-bold text-amber-300 bg-slate-950/80 px-2.5 py-1 rounded-xl border border-slate-800">
                       0{footerSlideIndex + 1} / 0{footerSlides.length}
                     </span>
                   </div>
@@ -1369,7 +1369,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                     <h4 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
                       {footerSlides[footerSlideIndex]?.title}
                     </h4>
-                    <p className="text-xs sm:text-sm md:text-base text-stone-300 font-medium leading-relaxed max-w-xl">
+                    <p className="text-xs sm:text-sm md:text-base text-slate-200 font-medium leading-relaxed max-w-xl">
                       {footerSlides[footerSlideIndex]?.description}
                     </p>
 
@@ -1399,7 +1399,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                   <button
                     type="button"
                     onClick={handlePrevFooterSlide}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-2xl bg-stone-950/70 hover:bg-amber-500 text-stone-200 hover:text-stone-950 border border-stone-700/80 backdrop-blur-md flex items-center justify-center transition cursor-pointer opacity-0 group-hover:opacity-100 shadow-xl"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-2xl bg-slate-950/70 hover:bg-amber-500 text-slate-200 hover:text-white border border-slate-700/80 backdrop-blur-md flex items-center justify-center transition cursor-pointer opacity-0 group-hover:opacity-100 shadow-xl"
                     title="Previous"
                   >
                     <ChevronLeft className="w-5 h-5" />
@@ -1407,7 +1407,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                   <button
                     type="button"
                     onClick={handleNextFooterSlide}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-2xl bg-stone-950/70 hover:bg-amber-500 text-stone-200 hover:text-stone-950 border border-stone-700/80 backdrop-blur-md flex items-center justify-center transition cursor-pointer opacity-0 group-hover:opacity-100 shadow-xl"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-2xl bg-slate-950/70 hover:bg-amber-500 text-slate-200 hover:text-white border border-slate-700/80 backdrop-blur-md flex items-center justify-center transition cursor-pointer opacity-0 group-hover:opacity-100 shadow-xl"
                     title="Next"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -1423,7 +1423,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                         className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                           dotIdx === footerSlideIndex 
                             ? 'w-8 bg-amber-500 shadow-md shadow-amber-500/50' 
-                            : 'w-2 bg-stone-600 hover:bg-stone-400'
+                            : 'w-2 bg-slate-400 hover:bg-slate-200'
                         }`}
                         title={`Slide ${dotIdx + 1}`}
                       />
@@ -1435,25 +1435,25 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
           )}
 
           {/* 8B. DYNAMIC INFINITE MARQUEE TICKER TAPE */}
-          <div className="overflow-hidden rounded-2xl bg-stone-900/60 border border-stone-850 py-3 relative select-none">
-            <div className="flex items-center gap-8 whitespace-nowrap animate-marquee font-mono text-xs text-stone-300 font-bold">
+          <div className="overflow-hidden rounded-2xl bg-slate-50 border border-slate-200 py-3 relative select-none">
+            <div className="flex items-center gap-8 whitespace-nowrap animate-marquee font-mono text-xs text-slate-700 font-bold">
               {(appFooterConfig?.tickerItems && appFooterConfig.tickerItems.length > 0
                 ? appFooterConfig.tickerItems
                 : [
-                    { id: '1', icon: '☕', text: 'Fresh Micro-Batch Roasted Daily in BKK1', textKm: 'កាហ្វេលីងថ្មីៗប្រចាំថ្ងៃនៅបឹងកេងកង ១', color: 'text-amber-400' },
-                    { id: '2', icon: '🛵', text: '20-30m Express Phnom Penh Delivery', textKm: 'ដឹកជញ្ជូនរហ័ស ២០-៣០ នាទីក្នុងភ្នំពេញ', color: 'text-emerald-400' },
-                    { id: '3', icon: '⚡', text: 'Instant NBC Bakong KHQR Checkout', textKm: 'ទូទាត់ប្រាក់ភ្លាមៗតាមបាគង KHQR', color: 'text-sky-400' },
-                    { id: '4', icon: '🥐', text: 'French Normandy Butter Pastries Baked 6:30 AM', textKm: 'នំ Croissant ប័រធម្មជាតិដុតក្តៅៗ ៦:៣០ ព្រឹក', color: 'text-amber-300' },
-                    { id: '5', icon: '⭐', text: 'Earn 1 VIP Point per $1 with Aroma Club', textKm: 'សន្សំ ១ ពិន្ទុរាល់ចំណាយ ១ ដុល្លារ', color: 'text-purple-400' },
-                    { id: '6', icon: '🌾', text: '100% Single Origin Arabica Beans', textKm: 'គ្រាប់កាហ្វេអារ៉ាប៊ីកាគុណភាពខ្ពស់ 100%', color: 'text-emerald-300' }
+                    { id: '1', icon: '☕', text: 'Fresh Micro-Batch Roasted Daily in BKK1', textKm: 'កាហ្វេលីងថ្មីៗប្រចាំថ្ងៃនៅបឹងកេងកង ១', color: 'text-amber-700' },
+                    { id: '2', icon: '🛵', text: '20-30m Express Phnom Penh Delivery', textKm: 'ដឹកជញ្ជូនរហ័ស ២០-៣០ នាទីក្នុងភ្នំពេញ', color: 'text-emerald-700' },
+                    { id: '3', icon: '⚡', text: 'Instant NBC Bakong KHQR Checkout', textKm: 'ទូទាត់ប្រាក់ភ្លាមៗតាមបាគង KHQR', color: 'text-sky-700' },
+                    { id: '4', icon: '🥐', text: 'French Normandy Butter Pastries Baked 6:30 AM', textKm: 'នំ Croissant ប័រធម្មជាតិដុតក្តៅៗ ៦:៣០ ព្រឹក', color: 'text-amber-800' },
+                    { id: '5', icon: '⭐', text: 'Earn 1 VIP Point per $1 with Aroma Club', textKm: 'សន្សំ ១ ពិន្ទុរាល់ចំណាយ ១ ដុល្លារ', color: 'text-purple-700' },
+                    { id: '6', icon: '🌾', text: '100% Single Origin Arabica Beans', textKm: 'គ្រាប់កាហ្វេអារ៉ាប៊ីកាគុណភាពខ្ពស់ 100%', color: 'text-emerald-800' }
                   ]
               ).map((item, idx) => (
                 <React.Fragment key={item.id || idx}>
-                  <span className={`flex items-center gap-2 ${item.color || 'text-amber-400'}`}>
+                  <span className={`flex items-center gap-2 ${item.color || 'text-amber-700'}`}>
                     <span>{item.icon || '☕'}</span>
                     <span>{isKhmer ? (item.textKm || item.text) : item.text}</span>
                   </span>
-                  <span className="text-stone-600">•</span>
+                  <span className="text-slate-300">•</span>
                 </React.Fragment>
               ))}
             </div>
@@ -1464,33 +1464,33 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             {/* Column 1: Roastery Identity & Live Store Hours */}
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-stone-950 font-black shadow-lg shadow-amber-950/40 text-lg">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-white font-black shadow-md text-lg">
                   ☕
                 </div>
                 <div>
-                  <h4 className="font-black text-base text-white">{storeName}</h4>
-                  <p className="text-[11px] text-amber-400 font-medium">{storeNameKm} • {storeTagline}</p>
+                  <h4 className="font-black text-base text-slate-900">{storeName}</h4>
+                  <p className="text-[11px] text-amber-700 font-medium">{storeNameKm} • {storeTagline}</p>
                 </div>
               </div>
-              <p className="text-stone-400 leading-relaxed text-[11px]">
+              <p className="text-slate-600 leading-relaxed text-[11px]">
                 {isKhmer 
                   ? (appFooterConfig?.aboutKm || 'រោងម៉ាស៊ីនកាហ្វេសិល្បៈ និងហាងកាហ្វេពិសេសនៅរាជធានីភ្នំពេញ ផ្តល់ជូននូវរសជាតិកាហ្វេពិតៗ ឆុងស្រស់ៗ និងនំប៉័ងដុតរាល់ព្រឹក។')
                   : (appFooterConfig?.aboutEn || 'Specialty coffee roastery and artisan bakery in Phnom Penh, crafting direct farm-to-cup coffee and authentic French pastries.')}
               </p>
-              <div className="space-y-2 pt-1 text-stone-300">
+              <div className="space-y-2 pt-1 text-slate-700">
                 <div className="flex items-start gap-2">
-                  <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                  <span className="text-[11px]">{appFooterConfig?.contactAddress || storeAddress}</span>
+                  <MapPin className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span className="text-[11px] text-slate-600">{appFooterConfig?.contactAddress || storeAddress}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <a href={`tel:${appFooterConfig?.contactPhone || storePhone}`} className="text-[11px] hover:text-white transition font-mono">
+                  <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <a href={`tel:${appFooterConfig?.contactPhone || storePhone}`} className="text-[11px] text-slate-600 hover:text-amber-800 transition font-mono">
                     {appFooterConfig?.contactPhone || storePhone}
                   </a>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-sky-400 shrink-0" />
-                  <span className="text-[11px] font-mono text-emerald-400 font-bold">
+                  <Clock className="w-4 h-4 text-sky-600 shrink-0" />
+                  <span className="text-[11px] font-mono text-emerald-700 font-bold">
                     {isKhmer 
                       ? (appFooterConfig?.openingHoursKm || appFooterConfig?.openingHours || 'បើកជារៀងរាល់ថ្ងៃ: ៦:៣០ ព្រឹក - ៩:០០ យប់') 
                       : (appFooterConfig?.openingHours || 'Open Daily: 6:30 AM - 9:00 PM')}
@@ -1501,31 +1501,31 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
             {/* Column 2: Quick Links & Menu Categories */}
             <div className="space-y-3">
-              <h4 className="font-black text-sm text-white uppercase tracking-wider text-stone-200 border-b border-stone-850 pb-2">
+              <h4 className="font-black text-sm text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-2">
                 {isKhmer ? 'ម៉ឺនុយ & ឆានែល' : 'Menu & Channels'}
               </h4>
-              <ul className="space-y-2 text-stone-400 text-[11px] font-medium">
+              <ul className="space-y-2 text-slate-600 text-[11px] font-medium">
                 <li>
-                  <a href="#menu" className="hover:text-amber-400 transition flex items-center gap-1.5">
-                    <ChevronRight className="w-3 h-3 text-stone-600" />
+                  <a href="#menu" className="hover:text-amber-700 transition flex items-center gap-1.5">
+                    <ChevronRight className="w-3 h-3 text-slate-400" />
                     <span>Specialty Hot & Iced Coffee</span>
                   </a>
                 </li>
                 <li>
-                  <a href="#menu" className="hover:text-amber-400 transition flex items-center gap-1.5">
-                    <ChevronRight className="w-3 h-3 text-stone-600" />
+                  <a href="#menu" className="hover:text-amber-700 transition flex items-center gap-1.5">
+                    <ChevronRight className="w-3 h-3 text-slate-400" />
                     <span>Nitro Cold Brew & Drip Bar</span>
                   </a>
                 </li>
                 <li>
-                  <a href="#menu" className="hover:text-amber-400 transition flex items-center gap-1.5">
-                    <ChevronRight className="w-3 h-3 text-stone-600" />
+                  <a href="#menu" className="hover:text-amber-700 transition flex items-center gap-1.5">
+                    <ChevronRight className="w-3 h-3 text-slate-400" />
                     <span>French Butter Croissants & Pastries</span>
                   </a>
                 </li>
                 <li>
-                  <a href="#locations" className="hover:text-amber-400 transition flex items-center gap-1.5">
-                    <ChevronRight className="w-3 h-3 text-stone-600" />
+                  <a href="#locations" className="hover:text-amber-700 transition flex items-center gap-1.5">
+                    <ChevronRight className="w-3 h-3 text-slate-400" />
                     <span>Store Locations & Branches</span>
                   </a>
                 </li>
@@ -1533,10 +1533,10 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                   <button
                     type="button"
                     onClick={() => setIsTrackerOpen(true)}
-                    className="hover:text-amber-400 transition flex items-center gap-1.5 cursor-pointer text-left"
+                    className="hover:text-amber-700 transition flex items-center gap-1.5 cursor-pointer text-left"
                   >
-                    <ChevronRight className="w-3 h-3 text-amber-500" />
-                    <span className="text-amber-400 font-bold">{isKhmer ? 'តាមដានការកុម្ម៉ង់ផ្ទាល់' : 'Live Order Tracking'}</span>
+                    <ChevronRight className="w-3 h-3 text-amber-600" />
+                    <span className="text-amber-700 font-bold">{isKhmer ? 'តាមដានការកុម្ម៉ង់ផ្ទាល់' : 'Live Order Tracking'}</span>
                   </button>
                 </li>
                 {onSwitchToPos && (
@@ -1544,7 +1544,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                     <button
                       type="button"
                       onClick={onSwitchToPos}
-                      className="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-850 border border-stone-800 text-amber-400 hover:text-amber-300 transition flex items-center gap-2 cursor-pointer font-bold"
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-amber-800 hover:text-amber-900 transition flex items-center gap-2 cursor-pointer font-bold"
                     >
                       <Lock className="w-3.5 h-3.5" />
                       <span>{isKhmer ? 'ច្រកចូលបុគ្គលិក & POS' : 'Staff Terminal & POS'}</span>
@@ -1556,9 +1556,9 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
             {/* Column 3: Dynamic Cafe Reel / Instagram Photo Grid */}
             <div className="space-y-3">
-              <h4 className="font-black text-sm text-white uppercase tracking-wider text-stone-200 border-b border-stone-850 pb-2 flex items-center justify-between">
+              <h4 className="font-black text-sm text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-2 flex items-center justify-between">
                 <span>{isKhmer ? 'វិចិត្រសាលកាហ្វេ' : 'Roastery Moments'}</span>
-                <span className="text-[10px] text-amber-400 lowercase font-mono">
+                <span className="text-[10px] text-amber-700 lowercase font-mono">
                   {appFooterConfig?.socialHandle || '@aromacoffeepnh'}
                 </span>
               </h4>
@@ -1573,38 +1573,38 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 ].map((photo) => (
                   <div 
                     key={photo.id}
-                    className="relative aspect-square rounded-xl overflow-hidden group/pic border border-stone-800 bg-stone-900"
+                    className="relative aspect-square rounded-xl overflow-hidden group/pic border border-slate-200 bg-slate-100 shadow-xs"
                   >
                     <img 
                       src={photo.url} 
                       alt={photo.label}
                       className="w-full h-full object-cover group-hover/pic:scale-115 transition-transform duration-500" 
                     />
-                    <div className="absolute inset-0 bg-stone-950/40 opacity-0 group-hover/pic:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-bold">
-                      <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
+                    <div className="absolute inset-0 bg-slate-950/30 opacity-0 group-hover/pic:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-bold">
+                      <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
                     </div>
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] text-stone-500">
+              <p className="text-[10px] text-slate-500">
                 Tag #AromaCoffeeRoastery to be featured on our official channel.
               </p>
             </div>
 
             {/* Column 4: Aroma Coffee Club VIP Newsletter */}
             <div className="space-y-3">
-              <h4 className="font-black text-sm text-white uppercase tracking-wider text-stone-200 border-b border-stone-850 pb-2">
+              <h4 className="font-black text-sm text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-2">
                 {isKhmer ? 'សមាជិក AROMA VIP CLUB' : 'Join Coffee Club'}
               </h4>
-              <p className="text-[11px] text-stone-400 leading-relaxed">
+              <p className="text-[11px] text-slate-600 leading-relaxed">
                 {isKhmer 
                   ? 'ចុះឈ្មោះដើម្បីទទួលបាន 50 ពិន្ទុភ្លាមៗ ព្រមទាំងការជូនដំណឹងអំពីប្រូម៉ូសិន និងគ្រាប់កាហ្វេពិសេសថ្មីៗ។' 
                   : 'Subscribe for 50 bonus reward points, exclusive secret menu tastings, and member flash drops.'}
               </p>
 
               {isSubscribedNewsletter ? (
-                <div className="p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>{isKhmer ? 'អរគុណ! អ្នកបានចូលជាសមាជិក VIP រួចរាល់។' : 'Successfully subscribed! 50 bonus points claimed.'}</span>
                 </div>
               ) : (
@@ -1616,17 +1616,17 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                       onChange={(e) => setNewsletterEmail(e.target.value)}
                       placeholder="your.email@gmail.com"
                       required
-                      className="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-stone-900 border border-stone-800 text-white placeholder-stone-500 text-xs focus:outline-none focus:border-amber-500 transition"
+                      className="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:border-amber-500 transition shadow-xs"
                     />
                     <button
                       type="submit"
-                      className="absolute right-1.5 top-1.5 p-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold transition cursor-pointer"
+                      className="absolute right-1.5 top-1.5 p-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-white font-bold transition cursor-pointer"
                       title="Subscribe"
                     >
                       <Send className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <span className="text-[10px] text-stone-500 block">
+                  <span className="text-[10px] text-slate-500 block">
                     No spam ever. 1-click unsubscribe anytime.
                   </span>
                 </form>
@@ -1634,23 +1634,23 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
               {/* Supported Payment Badges */}
               <div className="pt-2">
-                <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block mb-1.5">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
                   Accepted Payments
                 </span>
                 <div className="flex items-center flex-wrap gap-1.5">
-                  <span className="px-2 py-0.5 rounded-md bg-rose-950/80 text-rose-300 border border-rose-800 font-mono text-[9px] font-black">
+                  <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-mono text-[9px] font-black">
                     Bakong KHQR
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-blue-950/80 text-blue-300 border border-blue-800 font-mono text-[9px] font-bold">
+                  <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 font-mono text-[9px] font-bold">
                     ABA PAY
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-950/80 text-emerald-300 border border-emerald-800 font-mono text-[9px] font-bold">
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[9px] font-bold">
                     WING
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-stone-900 text-stone-300 border border-stone-800 font-mono text-[9px] font-bold">
+                  <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-mono text-[9px] font-bold">
                     VISA / MC
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-amber-950/80 text-amber-300 border border-amber-800 font-mono text-[9px] font-bold">
+                  <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-mono text-[9px] font-bold">
                     Cash (COD)
                   </span>
                 </div>
@@ -1659,24 +1659,24 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
           </div>
 
           {/* Bottom Copyright & Back to Top Strip */}
-          <div className="pt-6 border-t border-stone-850 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-stone-500">
+          <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
             <p className="text-center sm:text-left">
               © {new Date().getFullYear()} {storeName} ({storeNameKm}). All Rights Reserved. Phnom Penh, Cambodia.
             </p>
 
             <div className="flex items-center gap-4">
-              <a href="/privacy" className="hover:text-amber-400 underline underline-offset-2 transition cursor-pointer">
+              <a href="/privacy" className="hover:text-amber-700 underline underline-offset-2 transition cursor-pointer">
                 {isKhmer ? 'គោលការណ៍ឯកជនភាព' : 'Privacy Policy'}
               </a>
               <span>•</span>
-              <a href="/terms" className="hover:text-amber-400 underline underline-offset-2 transition cursor-pointer">
+              <a href="/terms" className="hover:text-amber-700 underline underline-offset-2 transition cursor-pointer">
                 {isKhmer ? 'លក្ខខណ្ឌប្រើប្រាស់' : 'Terms of Service'}
               </a>
               <span>•</span>
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="flex items-center gap-1 text-stone-400 hover:text-amber-400 transition cursor-pointer font-bold"
+                className="flex items-center gap-1 text-slate-500 hover:text-amber-700 transition cursor-pointer font-bold"
               >
                 <span>{isKhmer ? 'ត្រឡប់ទៅលើ' : 'Back to Top'}</span>
                 <ArrowUp className="w-3.5 h-3.5" />
@@ -1864,21 +1864,21 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
           9. TUBE COFFEE STORE BRANCH SELECTOR MODAL
       ────────────────────────────────────────────────────────────── */}
       {isBranchModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in font-sans">
           <div 
-            className="relative w-full max-w-lg bg-stone-900 border border-stone-800 rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5"
+            className="relative w-full max-w-lg bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
                   <Store className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-lg text-white">
+                  <h3 className="font-black text-lg text-slate-900">
                     {isKhmer ? 'ជ្រើសរើសសាខា Tube Coffee' : 'Select Tube Coffee Outlet'}
                   </h3>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-slate-500">
                     {isKhmer ? 'ទៅយកកាហ្វេភ្លាមៗ មិនបាច់រង់ចាំតម្រង់ជួរ' : 'Pick up quickly without waiting in line'}
                   </p>
                 </div>
@@ -1886,7 +1886,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               <button
                 type="button"
                 onClick={() => setIsBranchModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1905,42 +1905,42 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                     }}
                     className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                       isSelected
-                        ? 'bg-amber-950/40 border-amber-500 ring-2 ring-amber-500/20 shadow-lg'
-                        : 'bg-stone-950/70 border-stone-800 hover:border-stone-700 hover:bg-stone-950'
+                        ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400/20 shadow-sm'
+                        : 'bg-slate-50/70 border-slate-200 hover:border-slate-300 hover:bg-white'
                     }`}
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <h4 className="font-bold text-sm text-white">
+                        <h4 className="font-bold text-sm text-slate-900">
                           {isKhmer ? b.nameKm : b.name}
                         </h4>
                         {isSelected && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
                             Active
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-stone-400 flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                      <p className="text-xs text-slate-600 flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                         <span>{b.address}</span>
                       </p>
-                      <p className="text-[11px] text-stone-500 flex items-center gap-2">
+                      <p className="text-[11px] text-slate-500 flex items-center gap-2">
                         <span>🕒 {b.hours}</span>
                         <span>•</span>
-                        <span className="text-emerald-400 font-bold">⚡ Ready in {b.readyTime}</span>
+                        <span className="text-emerald-700 font-bold">⚡ Ready in {b.readyTime}</span>
                       </p>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-xs font-mono font-bold text-amber-400 block">
+                      <span className="text-xs font-mono font-bold text-amber-700 block">
                         {b.distance}
                       </span>
                       <button
                         type="button"
                         className={`mt-2 py-1.5 px-3 rounded-xl text-xs font-bold transition ${
                           isSelected
-                            ? 'bg-amber-500 text-stone-950'
-                            : 'bg-stone-800 text-stone-300 hover:bg-stone-700'
+                            ? 'bg-amber-500 text-white shadow-xs'
+                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                         }`}
                       >
                         {isSelected ? '✓ Selected' : 'Choose'}
@@ -1958,21 +1958,21 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
           10. TUBE COFFEE DELIVERY ADDRESS CHANGER MODAL
       ────────────────────────────────────────────────────────────── */}
       {isAddressModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in font-sans">
           <div 
-            className="relative w-full max-w-lg bg-stone-900 border border-stone-800 rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5"
+            className="relative w-full max-w-lg bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-lg text-white">
+                  <h3 className="font-black text-lg text-slate-900">
                     {isKhmer ? 'ប្តូរទីតាំងដឹកជញ្ជូន' : 'Set Delivery Address'}
                   </h3>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-slate-500">
                     {isKhmer ? 'ដឹកជញ្ជូនរហ័សទូទាំងរាជធានីភ្នំពេញ' : 'Fast door-to-door courier across Phnom Penh'}
                   </p>
                 </div>
@@ -1980,7 +1980,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               <button
                 type="button"
                 onClick={() => setIsAddressModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1991,7 +1991,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               type="button"
               onClick={handleUseLiveGps}
               disabled={isLocatingGps}
-              className="w-full py-3 px-4 rounded-2xl bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-600/60 text-emerald-300 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-sm active:scale-95"
+              className="w-full py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-xs active:scale-95"
             >
               <LocateFixed className={`w-4 h-4 ${isLocatingGps ? 'animate-spin' : ''}`} />
               <span>
@@ -2003,7 +2003,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
             {/* Quick District Pills */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-stone-300">
+              <label className="text-xs font-bold text-slate-700">
                 {isKhmer ? 'ជ្រើសរើសខណ្ឌ/សង្កាត់:' : 'Select District / Sangkat:'}
               </label>
               <div className="flex flex-wrap gap-2">
@@ -2019,8 +2019,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                     }}
                     className={`py-1.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer ${
                       selectedDistrictFilter === d
-                        ? 'bg-amber-500 text-stone-950 font-black'
-                        : 'bg-stone-950 text-stone-400 hover:text-stone-200 border border-stone-800'
+                        ? 'bg-amber-500 text-white font-black shadow-xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
                     }`}
                   >
                     {d}
@@ -2031,7 +2031,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
             {/* Custom Street Address Input */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-stone-300">
+              <label className="text-xs font-bold text-slate-700">
                 {isKhmer ? 'ឬបញ្ចូលអាសយដ្ឋានលម្អិត:' : 'Or enter exact street/building details:'}
               </label>
               <input
@@ -2039,7 +2039,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 value={addressInputText}
                 onChange={(e) => setAddressInputText(e.target.value)}
                 placeholder="e.g. #45, St. 288, Sangkat Boeng Keng Kang 1, Phnom Penh"
-                className="w-full bg-stone-950 border border-stone-800 rounded-2xl px-4 py-2.5 text-xs text-stone-100 placeholder-stone-600 focus:outline-none focus:border-amber-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white"
               />
             </div>
 
@@ -2047,7 +2047,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               <button
                 type="button"
                 onClick={() => setIsAddressModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-xs"
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
               >
                 {isKhmer ? 'បោះបង់' : 'Cancel'}
               </button>
@@ -2060,7 +2060,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                   setFulfillmentMode('DELIVERY');
                   setIsAddressModalOpen(false);
                 }}
-                className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-black text-xs"
+                className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow-xs"
               >
                 {isKhmer ? 'រក្សាទុក' : 'Save Address'}
               </button>

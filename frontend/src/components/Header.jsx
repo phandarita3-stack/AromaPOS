@@ -106,28 +106,28 @@ export const Header = ({ onOpenAddProduct }) => {
   const { icon: TabIcon, title, subtitle } = getTabInfo();
 
   return (
-    <header className="h-16 bg-stone-950/95 backdrop-blur-xl border-b border-stone-850 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 select-none">
+    <header className="h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 select-none text-slate-900 shadow-xs">
       {/* Left: Mobile Drawer Toggle + Clear Tab Title & Subtitle */}
       <div className="flex items-center gap-3 min-w-0 pr-4">
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="lg:hidden p-2 rounded-xl bg-stone-900 border border-stone-800 text-stone-300 hover:text-amber-400 hover:bg-stone-850 transition cursor-pointer shrink-0"
+          className="lg:hidden p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-200/80 transition cursor-pointer shrink-0"
           title="Open Navigation Menu"
           aria-label="Toggle navigation drawer"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shadow-sm shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 shadow-xs shrink-0">
           <TabIcon className="w-4 h-4 stroke-[2.2]" />
         </div>
 
         <div className="min-w-0">
-          <h1 className="text-sm sm:text-base font-black text-white tracking-tight truncate leading-tight">
+          <h1 className="text-sm sm:text-base font-black text-slate-900 tracking-tight truncate leading-tight">
             {title}
           </h1>
-          <p className="text-xs text-stone-400 font-medium truncate hidden sm:block">
+          <p className="text-xs text-slate-500 font-medium truncate hidden sm:block">
             {subtitle}
           </p>
         </div>
@@ -140,10 +140,10 @@ export const Header = ({ onOpenAddProduct }) => {
           <button
             type="button"
             onClick={() => setIsPosFocusMode(!isPosFocusMode)}
-            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-900 hover:bg-stone-850 text-stone-300 hover:text-amber-400 border border-stone-800 transition cursor-pointer"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-amber-700 border border-slate-200 transition cursor-pointer"
             title="Toggle Full POS Screen Mode"
           >
-            <Layers className="w-3.5 h-3.5 text-amber-500" />
+            <Layers className="w-3.5 h-3.5 text-amber-600" />
             <span>{isKhmer ? 'អេក្រង់ពេញ' : 'Focus'}</span>
           </button>
         )}
@@ -154,23 +154,23 @@ export const Header = ({ onOpenAddProduct }) => {
           onClick={() => openShiftModal(activeShift ? 'ACTIVE' : 'OPEN')}
           className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer ${
             activeShift
-              ? 'bg-emerald-950/40 hover:bg-emerald-900/40 text-emerald-300 border-emerald-600/40 shadow-sm'
-              : 'bg-amber-950/40 hover:bg-amber-900/40 text-amber-300 border-amber-600/40'
+              ? 'bg-emerald-50 hover:bg-emerald-100/70 text-emerald-800 border-emerald-200 shadow-xs'
+              : 'bg-amber-50 hover:bg-amber-100/70 text-amber-800 border-amber-200'
           }`}
           title={activeShift ? 'Active Register Shift' : 'Click to Open Shift'}
         >
           {activeShift ? (
             <>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               <span className="hidden md:inline font-sans">{activeShift.staffName || 'Active'}</span>
-              <span className="hidden md:inline text-stone-500">•</span>
-              <span className="font-mono text-emerald-400 font-black">
+              <span className="hidden md:inline text-slate-400">•</span>
+              <span className="font-mono text-emerald-700 font-black">
                 ${(activeShift.expectedCash || (activeShift.startingFloat + (activeShift.cashSales || 0))).toFixed(2)}
               </span>
             </>
           ) : (
             <>
-              <Lock className="w-3 h-3 text-amber-400" />
+              <Lock className="w-3 h-3 text-amber-600" />
               <span className="font-sans">{isKhmer ? 'បើកវេន' : 'Open Shift'}</span>
             </>
           )}
@@ -181,16 +181,16 @@ export const Header = ({ onOpenAddProduct }) => {
           <button
             type="button"
             onClick={openCustomerDisplayWindow}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-l-xl bg-stone-900 hover:bg-stone-850 text-stone-300 hover:text-amber-400 border border-stone-800 transition text-xs font-semibold cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-l-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-amber-700 border border-slate-200 transition text-xs font-semibold cursor-pointer"
             title="Open Customer Facing Display window"
           >
-            <Tv className="w-3.5 h-3.5 text-amber-400" />
+            <Tv className="w-3.5 h-3.5 text-amber-600" />
             <span className="hidden md:inline">{isKhmer ? 'អេក្រង់អតិថិជន' : 'Customer Display'}</span>
           </button>
           <button
             type="button"
             onClick={() => setIsCustomerPreviewOpen(true)}
-            className="px-2 py-1.5 rounded-r-xl bg-stone-900 hover:bg-stone-850 text-stone-400 hover:text-amber-400 border-y border-r border-stone-800 transition text-xs cursor-pointer"
+            className="px-2 py-1.5 rounded-r-xl bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-amber-700 border-y border-r border-slate-200 transition text-xs cursor-pointer"
             title="Preview customer screen"
           >
             <Monitor className="w-3.5 h-3.5" />
@@ -198,8 +198,8 @@ export const Header = ({ onOpenAddProduct }) => {
         </div>
 
         {/* Digital Monospace Clock */}
-        <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-stone-900/70 border border-stone-800 text-stone-300 text-xs font-mono">
-          <Clock className="w-3.5 h-3.5 text-amber-400" />
+        <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-mono">
+          <Clock className="w-3.5 h-3.5 text-amber-600" />
           <span>{currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
         </div>
 

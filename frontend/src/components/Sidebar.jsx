@@ -183,7 +183,7 @@ export const Sidebar = () => {
 
       <aside 
         className={`
-          fixed inset-y-0 left-0 z-50 bg-stone-950 border-r border-stone-850 flex flex-col justify-between shrink-0 h-screen select-none transition-all duration-300 ease-in-out font-sans
+          fixed inset-y-0 left-0 z-50 bg-white border-r border-slate-200/80 flex flex-col justify-between shrink-0 h-screen select-none transition-all duration-300 ease-in-out font-sans text-slate-700 shadow-xs
           lg:static lg:h-screen lg:z-30 lg:translate-x-0
           ${isMobileMenuOpen ? 'translate-x-0 w-72 shadow-2xl' : '-translate-x-full lg:translate-x-0'}
           ${isCollapsed ? 'lg:w-20' : 'lg:w-64'}
@@ -192,7 +192,7 @@ export const Sidebar = () => {
         {/* Top Header & Brand Bar */}
         <div className="flex flex-col min-h-0">
           {isCollapsed ? (
-            <div className="p-3 border-b border-stone-850 flex flex-col items-center gap-3 shrink-0">
+            <div className="p-3 border-b border-slate-100 flex flex-col items-center gap-3 shrink-0">
               <div 
                 onClick={() => setIsStoreSettingsOpen(true)}
                 className="cursor-pointer hover:scale-105 transition"
@@ -203,14 +203,14 @@ export const Sidebar = () => {
               <button
                 type="button"
                 onClick={toggleCollapse}
-                className="w-8 h-8 rounded-xl bg-stone-900 hover:bg-stone-850 border border-stone-800 text-stone-400 hover:text-amber-400 flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-600 hover:text-amber-700 flex items-center justify-center transition cursor-pointer"
                 title="Expand Sidebar"
               >
                 <PanelLeftOpen className="w-4 h-4" />
               </button>
             </div>
           ) : (
-            <div className="p-4 border-b border-stone-850 flex items-center justify-between shrink-0">
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between shrink-0">
               <div 
                 onClick={() => setIsStoreSettingsOpen(true)}
                 className="flex items-center gap-3 overflow-hidden cursor-pointer group"
@@ -218,10 +218,10 @@ export const Sidebar = () => {
               >
                 <StoreLogo size="md" />
                 <div className="overflow-hidden">
-                  <span className="font-black text-base tracking-tight text-white group-hover:text-amber-400 transition truncate block leading-tight">
+                  <span className="font-black text-base tracking-tight text-slate-900 group-hover:text-amber-700 transition truncate block leading-tight">
                     {storeInfo?.name || 'Aroma POS'}
                   </span>
-                  <p className="text-[10px] text-amber-400/90 font-bold tracking-wider uppercase truncate mt-0.5">
+                  <p className="text-[10px] text-amber-700 font-bold tracking-wider uppercase truncate mt-0.5">
                     {isKhmer ? (storeInfo?.taglineKhmer || 'ហាងកាហ្វេ Artisan Roastery') : (storeInfo?.tagline || 'Artisan Roastery')}
                   </p>
                 </div>
@@ -231,7 +231,7 @@ export const Sidebar = () => {
                 <button
                   type="button"
                   onClick={toggleCollapse}
-                  className="hidden lg:flex w-7 h-7 rounded-xl bg-stone-900 hover:bg-stone-850 border border-stone-800 text-stone-400 hover:text-amber-400 items-center justify-center transition cursor-pointer shrink-0"
+                  className="hidden lg:flex w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-600 hover:text-amber-700 items-center justify-center transition cursor-pointer shrink-0"
                   title="Collapse Sidebar"
                 >
                   <PanelLeftClose className="w-4 h-4" />
@@ -239,7 +239,7 @@ export const Sidebar = () => {
                 <button
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="lg:hidden p-1.5 rounded-xl bg-stone-900 hover:bg-stone-850 border border-stone-800 text-stone-400 hover:text-rose-400 flex items-center justify-center transition cursor-pointer shrink-0"
+                  className="lg:hidden p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-600 hover:text-rose-600 flex items-center justify-center transition cursor-pointer shrink-0"
                   aria-label="Close navigation"
                 >
                   <X className="w-5 h-5" />
@@ -255,14 +255,14 @@ export const Sidebar = () => {
                 <button
                   type="button"
                   onClick={() => changeAppMode('ecommerce')}
-                  className="w-full py-2 px-3 rounded-2xl bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/25 text-amber-300 font-bold text-xs flex items-center justify-between transition cursor-pointer group shadow-sm"
+                  className="w-full py-2 px-3 rounded-2xl bg-amber-50 hover:bg-amber-100/70 border border-amber-200 text-amber-900 font-bold text-xs flex items-center justify-between transition cursor-pointer group shadow-xs"
                   title="Switch to Online E-Commerce Storefront"
                 >
                   <div className="flex items-center gap-2">
-                    <Globe className="w-4 h-4 text-amber-400 group-hover:rotate-12 transition-transform" />
+                    <Globe className="w-4 h-4 text-amber-600 group-hover:rotate-12 transition-transform" />
                     <span>{isKhmer ? 'ហាងអនឡាញ' : 'Online Storefront'}</span>
                   </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-amber-400/70" />
+                  <ChevronRight className="w-3.5 h-3.5 text-amber-700" />
                 </button>
               </div>
             ) : (
@@ -270,7 +270,7 @@ export const Sidebar = () => {
                 <button
                   type="button"
                   onClick={() => changeAppMode('ecommerce')}
-                  className="w-9 h-9 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-400 flex items-center justify-center transition cursor-pointer"
+                  className="w-9 h-9 rounded-xl bg-amber-50 hover:bg-amber-100/70 border border-amber-200 text-amber-800 flex items-center justify-center transition cursor-pointer shadow-xs"
                   title="Switch to Online E-Commerce Storefront"
                 >
                   <Globe className="w-4 h-4" />
@@ -291,12 +291,12 @@ export const Sidebar = () => {
                 <div key={section.id} className="space-y-1">
                   {!isCollapsed ? (
                     <div className="px-2 pb-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 font-mono">
                         {isKhmer ? section.titleKm : section.title}
                       </span>
                     </div>
                   ) : (
-                    <div className="my-2 border-t border-stone-850 w-6 mx-auto" />
+                    <div className="my-2 border-t border-slate-200 w-6 mx-auto" />
                   )}
 
                   <div className={`space-y-1 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
@@ -317,15 +317,15 @@ export const Sidebar = () => {
                               isCollapsed ? 'justify-center p-3' : 'justify-between px-3 py-2.5'
                             } rounded-2xl font-bold text-xs transition-all duration-150 cursor-pointer ${
                               isActive
-                                ? 'bg-amber-500 text-stone-950 shadow-md shadow-amber-950/40 font-black'
-                                : 'text-stone-400 hover:text-white hover:bg-stone-900'
+                                ? 'bg-amber-500 text-white shadow-md shadow-amber-500/30 font-black'
+                                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                             }`}
                             title={isCollapsed ? itemLabel : undefined}
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <Icon
                                 className={`w-4 h-4 shrink-0 transition-transform ${
-                                  isActive ? 'text-stone-950 stroke-[2.5]' : 'text-stone-400 group-hover:text-amber-400'
+                                  isActive ? 'text-white stroke-[2.5]' : 'text-slate-600 group-hover:text-amber-700'
                                 }`}
                               />
                               {!isCollapsed && (
@@ -338,8 +338,8 @@ export const Sidebar = () => {
                                 <span
                                   className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold shrink-0 ${
                                     isActive 
-                                      ? 'bg-stone-950 text-amber-400' 
-                                      : (item.badgeColor || 'bg-stone-800 text-stone-300')
+                                      ? 'bg-amber-600 text-white' 
+                                      : (item.badgeColor || 'bg-slate-100 text-slate-700 border border-slate-200')
                                   }`}
                                 >
                                   {item.badge}
@@ -347,17 +347,17 @@ export const Sidebar = () => {
                               )
                             ) : (
                               item.badge !== null && (
-                                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-stone-950" />
+                                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white" />
                               )
                             )}
                           </button>
 
                           {/* Collapsed Tooltip */}
                           {isCollapsed && (
-                            <div className="opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 bg-stone-900 border border-stone-800 text-stone-100 text-xs font-bold rounded-xl shadow-2xl whitespace-nowrap z-50 flex items-center gap-2">
+                            <div className="opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-1.5 bg-slate-900 border border-slate-800 text-white text-xs font-bold rounded-xl shadow-2xl whitespace-nowrap z-50 flex items-center gap-2">
                               <span>{itemLabel}</span>
                               {item.badge !== null && (
-                                <span className="text-[10px] px-1.5 py-0.2 rounded-full font-mono bg-amber-500 text-stone-950 font-black">
+                                <span className="text-[10px] px-1.5 py-0.2 rounded-full font-mono bg-amber-500 text-white font-black">
                                   {item.badge}
                                 </span>
                               )}
@@ -374,9 +374,9 @@ export const Sidebar = () => {
         </div>
 
         {/* Bottom Clean Unified Operator & Station Card */}
-        <div className={`p-3 border-t border-stone-850 bg-stone-950 shrink-0 ${isCollapsed ? 'flex flex-col items-center gap-2' : 'space-y-2.5'}`}>
+        <div className={`p-3 border-t border-slate-100 bg-slate-50/80 shrink-0 ${isCollapsed ? 'flex flex-col items-center gap-2' : 'space-y-2.5'}`}>
           {!isCollapsed ? (
-            <div className="p-2.5 rounded-2xl bg-stone-900/60 border border-stone-850 flex items-center justify-between gap-3">
+            <div className="p-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-between gap-3">
               <div 
                 onClick={() => setIsProfileModalOpen(true)}
                 className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
@@ -384,13 +384,13 @@ export const Sidebar = () => {
               >
                 <div className="relative shrink-0">
                   <UserAvatar user={user} size="sm" shape="rounded-xl" showBadge />
-                  <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-stone-950" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-white" />
                 </div>
                 <div className="min-w-0 text-left">
-                  <p className="text-xs font-bold text-white group-hover:text-amber-400 transition truncate leading-tight">
+                  <p className="text-xs font-bold text-slate-900 group-hover:text-amber-700 transition truncate leading-tight">
                     {user?.name || 'Administrator'}
                   </p>
-                  <span className="text-[9px] font-black uppercase text-amber-400 font-mono tracking-wider">
+                  <span className="text-[9px] font-black uppercase text-amber-700 font-mono tracking-wider">
                     {user?.role || 'OWNER'}
                   </span>
                 </div>
@@ -403,8 +403,8 @@ export const Sidebar = () => {
                   onClick={toggleSound}
                   className={`p-1.5 rounded-xl border text-xs transition cursor-pointer ${
                     isSoundOn 
-                      ? 'bg-amber-500/15 border-amber-500/30 text-amber-400 hover:bg-amber-500/25' 
-                      : 'bg-stone-850 border-stone-800 text-stone-500 hover:text-stone-300'
+                      ? 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100/70' 
+                      : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
                   }`}
                   title={isSoundOn ? 'Audio Sound Active' : 'Audio Sound Muted'}
                 >
@@ -413,7 +413,7 @@ export const Sidebar = () => {
                 <button
                   type="button"
                   onClick={lockScreen}
-                  className="p-1.5 rounded-xl bg-stone-850 hover:bg-stone-800 border border-stone-800 text-stone-400 hover:text-amber-400 transition cursor-pointer"
+                  className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-600 hover:text-amber-700 transition cursor-pointer"
                   title="Lock Station PIN"
                 >
                   <Lock className="w-3.5 h-3.5" />
@@ -421,7 +421,7 @@ export const Sidebar = () => {
                 <button
                   type="button"
                   onClick={logout}
-                  className="p-1.5 rounded-xl bg-stone-850 hover:bg-stone-800 border border-stone-800 text-stone-400 hover:text-rose-400 transition cursor-pointer"
+                  className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-600 hover:text-rose-600 transition cursor-pointer"
                   title={isKhmer ? 'ចាកចេញ' : 'Sign Out'}
                 >
                   <LogOut className="w-3.5 h-3.5" />
