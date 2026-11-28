@@ -885,37 +885,37 @@ export const FaceScannerModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl animate-fade-in select-none">
-      <div className="bg-stone-900 border border-stone-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col relative">
+      <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col relative">
         {/* Shutter Flash Animation Overlay */}
         {shutterFlash && (
           <div className="absolute inset-0 bg-white z-50 pointer-events-none animate-fade-out duration-200" />
         )}
 
         {/* Top Header */}
-        <div className="p-5 border-b border-stone-800 flex items-center justify-between bg-stone-950/80">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/90">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-cyan-950/70 border border-cyan-500/50 flex items-center justify-center text-cyan-400 shadow-lg shadow-cyan-950/50">
+            <div className="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 shadow-xs">
               <ScanFace className="w-5 h-5 animate-pulse" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-extrabold text-stone-100 tracking-tight">
+                <h3 className="text-base font-extrabold text-slate-900 tracking-tight">
                   {mode === 'ENROLL'
                     ? (isKhmer ? 'ចុះឈ្មោះស្កេនមុខ Face ID' : 'Enroll Biometric Face ID')
                     : mode === 'OVERRIDE'
                     ? (isKhmer ? 'ការអនុញ្ញាតដោយស្កេនមុខ (Manager)' : 'Manager Biometric Override')
                     : (isKhmer ? 'ស្កេនមុខចូលប្រព័ន្ធ (Face ID)' : 'Real Optical Face ID Login')}
                 </h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800 flex items-center gap-1.5">
-                  <span className={`w-1.5 h-1.5 rounded-full ${cameraActive ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`}></span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 flex items-center gap-1.5 font-semibold">
+                  <span className={`w-1.5 h-1.5 rounded-full ${cameraActive ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`}></span>
                   <span>{scanStep === 'REVIEW' ? (isKhmer ? 'ពិនិត្យរូបភាព' : 'Review Photo') : cameraActive ? (isKhmer ? 'កាមេរ៉ាផ្ទាល់' : 'Live Camera') : (isKhmer ? 'កាមេរ៉ា' : 'Webcam')}</span>
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 flex items-center gap-1">
-                  <Sparkles className="w-2.5 h-2.5 text-emerald-400 animate-pulse" />
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 font-semibold">
+                  <Sparkles className="w-2.5 h-2.5 text-emerald-600 animate-pulse" />
                   <span>{isKhmer ? 'បើកស្វ័យប្រវត្តិ (Auto-Open)' : 'Auto-Open'}</span>
                 </span>
               </div>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 {mode === 'ENROLL'
                   ? (isExistingStaff
                       ? (isKhmer ? `ស្កេនផ្ទៃមុខសម្រាប់៖ ${currentTarget?.name} (${currentTarget?.role}) · មុខមួយបានតែមួយគណនី` : `Enrolling real face biometrics for: ${currentTarget?.name} (${currentTarget?.role}) · 1-Face = 1-Account`)
@@ -927,7 +927,7 @@ export const FaceScannerModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-100 flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -935,15 +935,15 @@ export const FaceScannerModal = ({
 
         {/* If enrolling and account doesn't exist yet */}
         {mode === 'ENROLL' && !isExistingStaff ? (
-          <div className="p-8 text-center space-y-4 bg-stone-950/70">
-            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400 shadow-lg">
+          <div className="p-8 text-center space-y-4 bg-slate-50/90">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto text-emerald-600 shadow-xs">
               <ScanFace className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-base font-extrabold text-stone-100">
+              <h3 className="text-base font-extrabold text-slate-900">
                 {isKhmer ? 'ទាមទារគណនីដែលបានបង្កើតរួចរាល់' : 'Pre-Created Account Required'}
               </h3>
-              <p className="text-xs text-stone-400 max-w-sm mx-auto leading-relaxed">
+              <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
                 {isKhmer 
                   ? 'សម្រាប់ការ save ផ្ទៃមុខ Face ID ទាល់តែគណនីបុគ្គលិកត្រូវបានបង្កើតរួចរាល់ក្នុងប្រព័ន្ធជាមុនសិន។ សូមចូលទៅកាន់ Staff Management ដើម្បីបង្កើតគណនី រួចចុចប៊ូតុង [ 📷 ស្កេនមុខ Face ID ]។' 
                   : 'Face ID biometric enrollment is only available for accounts that have already been created in the system. Please create the staff account first in Staff Management, then click [ 📷 Enroll Face ID ].'}
@@ -952,7 +952,7 @@ export const FaceScannerModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-extrabold text-xs shadow-lg transition cursor-pointer"
+              className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition cursor-pointer"
             >
               {isKhmer ? 'យល់ព្រម / ត្រឡប់ក្រោយ' : 'Understood / Go Back'}
             </button>
@@ -960,9 +960,9 @@ export const FaceScannerModal = ({
         ) : (
           <>
             {/* Biometric Viewport & Live Stream Area */}
-            <div className="p-6 flex flex-col items-center justify-center space-y-4 bg-stone-950/60">
+            <div className="p-6 flex flex-col items-center justify-center space-y-4 bg-slate-50">
           {/* Circular / Rounded Viewport Reticle */}
-          <div className="relative w-68 h-68 rounded-3xl overflow-hidden border-2 border-stone-800 bg-stone-950 shadow-2xl flex items-center justify-center group ring-2 ring-cyan-500/30">
+          <div className="relative w-68 h-68 rounded-3xl overflow-hidden border-2 border-slate-200 bg-slate-50 shadow-2xl flex items-center justify-center group ring-2 ring-cyan-500/30">
             {/* Real HTML5 Video Camera Feed */}
             <video
               ref={videoRef}
@@ -979,7 +979,7 @@ export const FaceScannerModal = ({
 
             {/* Frozen Review & Saving Snapshot Frame */}
             {(scanStep === 'REVIEW' || scanStep === 'SAVING') && capturedPhoto && (
-              <div className="absolute inset-0 bg-stone-950 flex items-center justify-center z-15">
+              <div className="absolute inset-0 bg-slate-50 flex items-center justify-center z-15">
                 <img
                   src={capturedPhoto}
                   alt="Captured Biometric Face"
@@ -995,20 +995,20 @@ export const FaceScannerModal = ({
 
                 {/* Review status badge */}
                 {scanStep === 'REVIEW' && (
-                  <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/70 text-emerald-300 text-[10px] font-mono font-bold flex items-center gap-1.5 shadow-lg">
-                    <Check className="w-3 h-3 text-emerald-400 stroke-[3]" />
+                  <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-emerald-600/95 border border-emerald-400 text-white text-[10px] font-mono font-bold flex items-center gap-1.5 shadow-lg">
+                    <Check className="w-3 h-3 text-white stroke-[3]" />
                     <span>{isKhmer ? 'បានថតរួចរាល់ • គុណភាពល្អ' : `Vector Ready • ${livenessScore || 98.4}% Match`}</span>
                   </div>
                 )}
 
                 {/* Saving loader overlay */}
                 {scanStep === 'SAVING' && (
-                  <div className="absolute inset-0 bg-stone-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-3 z-30 animate-fade-in">
-                    <Loader2 className="w-10 h-10 text-cyan-400 animate-spin" />
-                    <span className="text-xs font-bold text-stone-100 text-center">
+                  <div className="absolute inset-0 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-3 z-30 animate-fade-in">
+                    <Loader2 className="w-10 h-10 text-sky-600 animate-spin" />
+                    <span className="text-xs font-bold text-slate-900 text-center">
                       {isKhmer ? 'កំពុងរក្សាទុក Face ID ទៅកាន់ Server Vault...' : 'Saving Face ID to Server Vault...'}
                     </span>
-                    <span className="text-[10px] text-cyan-400/80 font-mono">AES-256 Biometric Vector</span>
+                    <span className="text-[10px] text-sky-700 font-mono">AES-256 Biometric Vector</span>
                   </div>
                 )}
               </div>
@@ -1016,40 +1016,40 @@ export const FaceScannerModal = ({
 
             {/* Fallback Viewport (When camera is loading or permission denied) */}
             {!cameraActive && scanStep !== 'REVIEW' && scanStep !== 'SAVING' && scanStep !== 'MATCHED' && (
-              <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-stone-950">
+              <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-slate-50">
                 {cameraLoading ? (
                   <div className="flex flex-col items-center gap-3">
-                    <RefreshCw className="w-8 h-8 text-cyan-400 animate-spin" />
-                    <span className="text-xs text-stone-300 font-medium">
+                    <RefreshCw className="w-8 h-8 text-sky-600 animate-spin" />
+                    <span className="text-xs text-slate-700 font-medium">
                       {isKhmer ? 'កំពុងបើកកាមេរ៉ា Webcam...' : 'Connecting to live camera...'}
                     </span>
                   </div>
                 ) : cameraError ? (
                   <div className="flex flex-col items-center gap-2 p-2">
-                    <div className="w-10 h-10 rounded-xl bg-rose-950/80 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
                       <VideoOff className="w-5 h-5" />
                     </div>
-                    <span className="text-xs font-bold text-rose-300 max-w-[240px] leading-tight text-center">
+                    <span className="text-xs font-bold text-rose-700 max-w-[240px] leading-tight text-center">
                       {cameraError}
                     </span>
                     {isPermissionDenied ? (
-                      <div className="p-2.5 rounded-xl bg-stone-900 border border-stone-800 text-[10px] text-stone-300 space-y-1 text-left w-full max-w-[250px]">
-                        <p className="font-bold text-amber-400 flex items-center gap-1">
+                      <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-[10px] text-slate-700 space-y-1 text-left w-full max-w-[250px]">
+                        <p className="font-bold text-emerald-700 flex items-center gap-1">
                           <span>🔒</span>
                           <span>{isKhmer ? 'របៀបបើកកាមេរ៉ាក្នុង Chrome:' : 'How to allow in Chrome:'}</span>
                         </p>
-                        <p className="text-stone-300">
+                        <p className="text-slate-700">
                           {isKhmer ? '1. ចុចរូបសោ 🔒 ឬកាមេរ៉ា 📹 ខាងឆ្វេង URL' : '1. Click lock 🔒 or camera icon in URL bar'}
                         </p>
-                        <p className="text-stone-300">
+                        <p className="text-slate-700">
                           {isKhmer ? '2. កន្លែង Camera ជ្រើសរើសយក «Allow»' : '2. Toggle Camera to "Allow"'}
                         </p>
-                        <p className="text-stone-300">
+                        <p className="text-slate-700">
                           {isKhmer ? '3. ចុច «ព្យាយាមម្ដងទៀត» ខាងក្រោម' : '3. Click Retry Camera button below'}
                         </p>
                       </div>
                     ) : (
-                      <span className="text-[10px] text-stone-400 max-w-[220px] leading-snug">
+                      <span className="text-[10px] text-slate-500 max-w-[220px] leading-snug">
                         {isKhmer 
                           ? 'សូមពិនិត្យមើលការតភ្ជាប់កាមេរ៉ា ឬផ្ទុករូបថតផ្ទាល់:' 
                           : 'Check webcam connection or upload a photo directly:'}
@@ -1059,13 +1059,13 @@ export const FaceScannerModal = ({
                       <button
                         type="button"
                         onClick={() => startCamera(selectedDeviceId)}
-                        className="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-cyan-400 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border border-stone-700 shadow"
+                        className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-sky-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border border-slate-200 shadow-xs"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span>{isKhmer ? 'ព្យាយាមម្ដងទៀត' : 'Retry'}</span>
                       </button>
-                      <label className="px-3 py-1.5 rounded-lg bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-600/70 text-cyan-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow">
-                        <Upload className="w-3.5 h-3.5 text-cyan-400" />
+                      <label className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 border border-sky-600 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs">
+                        <Upload className="w-3.5 h-3.5 text-white" />
                         <span>{isKhmer ? 'ផ្ទុករូបថត' : 'Upload Photo'}</span>
                         <input
                           type="file"
@@ -1078,8 +1078,8 @@ export const FaceScannerModal = ({
                   </div>
                 ) : (
                   <div className="flex flex-col items-center gap-2">
-                    <Camera className="w-8 h-8 text-stone-600" />
-                    <span className="text-xs text-stone-500">Camera Idle</span>
+                    <Camera className="w-8 h-8 text-slate-400" />
+                    <span className="text-xs text-slate-400">Camera Idle</span>
                   </div>
                 )}
               </div>
@@ -1110,8 +1110,8 @@ export const FaceScannerModal = ({
 
                 {/* Live Liveness Badge (ISO/IEC 30107 Anti-Spoofing Standard) */}
                 {faceDetected && (
-                  <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/70 text-emerald-300 text-[10px] font-mono font-bold flex items-center gap-1.5 shadow-xl backdrop-blur-md whitespace-nowrap">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                  <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-emerald-600/95 border border-emerald-400 text-white text-[10px] font-mono font-bold flex items-center gap-1.5 shadow-xl backdrop-blur-md whitespace-nowrap">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
                     <span>ISO/IEC 30107 Live Human: {livenessScore || 98.6}%</span>
                   </div>
                 )}
@@ -1120,32 +1120,32 @@ export const FaceScannerModal = ({
 
             {/* Match / Saved Confirmation Card */}
             {scanStep === 'MATCHED' && (
-              <div className="absolute inset-0 bg-emerald-950/95 backdrop-blur-md flex flex-col items-center justify-center p-4 text-emerald-300 animate-fade-in z-20">
+              <div className="absolute inset-0 bg-emerald-50/95 backdrop-blur-md flex flex-col items-center justify-center p-4 text-emerald-800 animate-fade-in z-20">
                 {capturedPhoto ? (
                   <div className="relative mb-3">
                     <img
                       src={capturedPhoto}
                       alt="Captured Face"
-                      className="w-24 h-24 rounded-full object-cover ring-4 ring-emerald-400 shadow-2xl"
+                      className="w-24 h-24 rounded-full object-cover ring-4 ring-emerald-500 shadow-lg"
                     />
-                    <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-emerald-500 text-stone-950 flex items-center justify-center font-bold text-xs shadow-md">
+                    <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-md">
                       ✓
                     </div>
                   </div>
                 ) : (
-                  <CheckCircle2 className="w-16 h-16 text-emerald-400 animate-scale-in mb-2" />
+                  <CheckCircle2 className="w-16 h-16 text-emerald-600 animate-scale-in mb-2" />
                 )}
-                <span className="font-extrabold text-sm text-stone-100">
+                <span className="font-extrabold text-sm text-slate-900">
                   {mode === 'ENROLL' ? (isKhmer ? 'បានរក្សាទុក Face ID ជោគជ័យ!' : 'Face ID Saved & Enrolled!') : (isKhmer ? 'ផ្ទៀងផ្ទាត់ជោគជ័យ' : 'Identity Verified')}
                 </span>
-                <span className="text-xs font-mono font-bold text-emerald-300 mt-0.5">
+                <span className="text-xs font-mono font-bold text-emerald-700 mt-0.5">
                   {matchedStaff?.name || currentTarget?.name || 'Staff Member'}
                 </span>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-400/80 mt-0.5">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-600 mt-0.5">
                   {matchedStaff?.role || currentTarget?.role || 'Staff'}
                 </span>
-                <span className="text-[11px] font-mono font-bold text-emerald-300 mt-2 px-3 py-1 rounded-full bg-emerald-900/80 border border-emerald-500/60 flex items-center gap-1.5 animate-pulse shadow-md">
-                  <Sparkles className="w-3 h-3 text-emerald-400" />
+                <span className="text-[11px] font-mono font-bold text-emerald-800 mt-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 flex items-center gap-1.5 animate-pulse shadow-xs">
+                  <Sparkles className="w-3 h-3 text-emerald-600" />
                   <span>{isKhmer ? 'ស្កេនរួចរាល់ · កំពុងបើកស្វ័យប្រវត្តិ...' : 'Scan Complete · Opening Auto...'}</span>
                 </span>
               </div>
@@ -1153,18 +1153,18 @@ export const FaceScannerModal = ({
 
             {/* 1 FACE = 1 ACCOUNT CONFLICT CARD */}
             {scanStep === 'CONFLICT' && (
-              <div className="absolute inset-0 bg-rose-950/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center text-rose-300 animate-fade-in z-25 space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shadow-lg shadow-rose-950/50">
+              <div className="absolute inset-0 bg-rose-50/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center text-rose-800 animate-fade-in z-25 space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-600 shadow-xs">
                   <ShieldAlert className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-rose-900/80 text-rose-300 border border-rose-700 font-bold">
+                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 font-bold">
                     {isKhmer ? 'វិធានសុវត្ថិភាព Biometric' : 'Biometric Security Rule'}
                   </span>
-                  <h4 className="text-sm font-extrabold text-stone-100">
+                  <h4 className="text-sm font-extrabold text-slate-900">
                     {isKhmer ? 'មុខមួយអាចប្រើបានតែ ១ គណនីប៉ុណ្ណោះ' : '1 Face = Only 1 Account Allowed'}
                   </h4>
-                  <p className="text-xs text-rose-300 leading-snug max-w-[240px] mx-auto">
+                  <p className="text-xs text-rose-700 leading-snug max-w-[240px] mx-auto">
                     {isKhmer 
                       ? `ផ្ទៃមុខនេះត្រូវបានចុះឈ្មោះជាមួយគណនី "${conflictStaff?.name || 'បុគ្គលិកផ្សេង'}" (${conflictStaff?.role || 'Staff'}) រួចហើយ!` 
                       : `This face is already registered to "${conflictStaff?.name || 'another staff'}" (${conflictStaff?.role || 'Staff'})!`}
@@ -1173,9 +1173,9 @@ export const FaceScannerModal = ({
                 <button
                   type="button"
                   onClick={handleRetake}
-                  className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-850 border border-rose-700/60 text-stone-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-rose-300 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
+                  <RotateCcw className="w-3.5 h-3.5 text-rose-600" />
                   <span>{isKhmer ? 'ថតផ្ទៃមុខផ្សេង' : 'Try Different Face'}</span>
                 </button>
               </div>
@@ -1183,15 +1183,15 @@ export const FaceScannerModal = ({
 
             {/* UNRECOGNIZED FACE CARD (Face not registered to any account) */}
             {scanStep === 'UNRECOGNIZED' && (
-              <div className="absolute inset-0 bg-amber-950/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center text-amber-300 animate-fade-in z-25 space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-950/50">
+              <div className="absolute inset-0 bg-amber-50/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center text-amber-900 animate-fade-in z-25 space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700 shadow-xs">
                   <AlertTriangle className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-sm font-extrabold text-stone-100">
+                  <h4 className="text-sm font-extrabold text-slate-900">
                     {isKhmer ? 'រកមិនឃើញគណនី' : 'Unrecognized Face ID'}
                   </h4>
-                  <p className="text-xs text-amber-300 leading-snug max-w-[230px] mx-auto">
+                  <p className="text-xs text-amber-800 leading-snug max-w-[230px] mx-auto">
                     {isKhmer 
                       ? 'ផ្ទៃមុខនេះមិនទាន់មានក្នុងគណនីណាមួយនៅឡើយទេ។ មុខមួយអាចប្រើបានតែ ១ គណនីប៉ុណ្ណោះ។' 
                       : 'This face is not linked to any account in the system. One face can only be used by 1 account.'}
@@ -1200,9 +1200,9 @@ export const FaceScannerModal = ({
                 <button
                   type="button"
                   onClick={handleRetake}
-                  className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-850 border border-amber-700/60 text-stone-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-amber-300 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
-                  <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
+                  <RefreshCw className="w-3.5 h-3.5 text-amber-700" />
                   <span>{isKhmer ? 'ស្កេនម្ដងទៀត' : 'Scan Again'}</span>
                 </button>
               </div>
@@ -1210,15 +1210,15 @@ export const FaceScannerModal = ({
 
             {/* UNAUTHORIZED MISMATCH CARD (Terminal locked by another staff) */}
             {scanStep === 'UNAUTHORIZED' && (
-              <div className="absolute inset-0 bg-rose-950/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center text-rose-300 animate-fade-in z-25 space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shadow-lg shadow-rose-950/50">
+              <div className="absolute inset-0 bg-rose-50/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center text-rose-800 animate-fade-in z-25 space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-600 shadow-xs">
                   <Lock className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-sm font-extrabold text-stone-100">
+                  <h4 className="text-sm font-extrabold text-slate-900">
                     {isKhmer ? 'បដិសេធការដោះសោរ (Access Denied)' : 'Access Denied: Face Mismatch'}
                   </h4>
-                  <p className="text-xs text-rose-300 leading-snug max-w-[240px] mx-auto">
+                  <p className="text-xs text-rose-700 leading-snug max-w-[240px] mx-auto">
                     {conflictStaff 
                       ? (isKhmer 
                           ? `ផ្ទៃមុខនេះជាកម្មសិទ្ធិរបស់ "${conflictStaff.name}"។ ស្ថានីយនេះត្រូវបានចាក់សោរដោយ ${targetStaff?.name || user?.name}។ មុខមួយប្រើបានតែ ១ គណនីប៉ុណ្ណោះ។`
@@ -1231,9 +1231,9 @@ export const FaceScannerModal = ({
                 <button
                   type="button"
                   onClick={handleRetake}
-                  className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-850 border border-rose-700/60 text-stone-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-rose-300 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
-                  <RefreshCw className="w-3.5 h-3.5 text-rose-400" />
+                  <RefreshCw className="w-3.5 h-3.5 text-rose-600" />
                   <span>{isKhmer ? 'ព្យាយាមម្ដងទៀត' : 'Try Again'}</span>
                 </button>
               </div>
@@ -1242,20 +1242,20 @@ export const FaceScannerModal = ({
 
           {/* Status Message & Progress Bar */}
           <div className="w-full space-y-2 text-center max-w-sm">
-            <div className="flex items-center justify-between text-xs text-stone-400 font-mono">
-              <span className="flex items-center gap-1.5 text-cyan-400 font-semibold truncate">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
+              <span className="flex items-center gap-1.5 text-sky-700 font-semibold truncate">
                 <Cpu className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{statusMessage}</span>
               </span>
               <span className="shrink-0">{scanProgress}%</span>
             </div>
 
-            <div className="w-full h-2 bg-stone-800 rounded-full overflow-hidden p-0.5">
+            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden p-0.5">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
                   scanStep === 'MATCHED'
                     ? 'bg-emerald-500'
-                    : 'bg-gradient-to-r from-cyan-500 via-amber-500 to-emerald-500'
+                    : 'bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500'
                 }`}
                 style={{ width: `${scanProgress}%` }}
               />
@@ -1269,12 +1269,12 @@ export const FaceScannerModal = ({
             <div className="w-full max-w-sm space-y-3">
               {/* Hands-Free Notification in LOGIN Mode */}
               {mode === 'LOGIN' && (
-                <div className="p-3 rounded-2xl bg-cyan-950/40 border border-cyan-500/30 text-center space-y-1">
-                  <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-cyan-300">
-                    <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
+                <div className="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-center space-y-1">
+                  <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-sky-800">
+                    <Sparkles className="w-4 h-4 text-sky-600 animate-pulse" />
                     <span>{isKhmer ? 'ស្កេនស្គាល់មុខស្វ័យប្រវត្តិ (Touchless 0.3s)' : 'Touchless Auto-Scan (0.3s)'}</span>
                   </div>
-                  <p className="text-[11px] text-stone-400 leading-snug">
+                  <p className="text-[11px] text-slate-600 leading-snug">
                     {isKhmer 
                       ? 'គ្រាន់តែឈរមុខកាមេរ៉ា — ប្រព័ន្ធនឹងស្វែងរកគណនីរបស់អ្នក និងចូលភ្លាមៗ (មុខ ១ = គណនី ១)' 
                       : 'Position face in front of camera — System recognizes and logs in automatically (1 Face = 1 Account).'}
@@ -1289,9 +1289,9 @@ export const FaceScannerModal = ({
                   <button
                     type="button"
                     onClick={() => handleCaptureRealFace()}
-                    className="flex-1 py-3 px-4 bg-gradient-to-r from-cyan-600 via-cyan-500 to-teal-500 hover:from-cyan-500 hover:to-teal-400 text-stone-950 font-extrabold text-sm rounded-xl shadow-lg shadow-cyan-950/60 flex items-center justify-center gap-2 transition duration-200 cursor-pointer active:scale-98"
+                    className="flex-1 py-3 px-4 bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 transition duration-200 cursor-pointer active:scale-98"
                   >
-                    <Camera className="w-4 h-4 text-stone-950" />
+                    <Camera className="w-4 h-4 text-white" />
                     <span>
                       {scanStep === 'SCANNING'
                         ? (isKhmer ? 'កំពុងស្កេន...' : 'Scanning...')
@@ -1306,10 +1306,10 @@ export const FaceScannerModal = ({
                   {/* Upload Image Fallback */}
                   <label
                     htmlFor="face-file-upload-input"
-                    className="py-3 px-3.5 bg-stone-900 hover:bg-stone-850 border border-stone-700 hover:border-cyan-500/50 text-cyan-300 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 shadow-md"
+                    className="py-3 px-3.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-sky-300 text-sky-700 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 shadow-xs"
                     title="Upload face image from storage"
                   >
-                    <Upload className="w-4 h-4 text-cyan-400" />
+                    <Upload className="w-4 h-4 text-sky-600" />
                     <span className="hidden sm:inline">{isKhmer ? 'ផ្ទុកឯកសារ' : 'Upload'}</span>
                   </label>
                   <input
@@ -1324,13 +1324,13 @@ export const FaceScannerModal = ({
 
               {/* Mode notice / target indication */}
               {mode === 'ENROLL' && currentTarget && (
-                <div className="flex items-center justify-between text-[11px] px-2 text-stone-400">
+                <div className="flex items-center justify-between text-[11px] px-2 text-slate-500">
                   <span className="flex items-center gap-1">
-                    <UserCheck className="w-3 h-3 text-cyan-400" />
+                    <UserCheck className="w-3 h-3 text-sky-600" />
                     <span>{isKhmer ? 'ចុះឈ្មោះសម្រាប់:' : 'Enrolling for:'}</span>
-                    <strong className="text-stone-200">{currentTarget.name}</strong>
+                    <strong className="text-slate-800">{currentTarget.name}</strong>
                   </span>
-                  <span className="text-[10px] text-cyan-400 font-mono">
+                  <span className="text-[10px] text-sky-700 font-mono">
                     {autoSave ? (isKhmer ? 'រក្សាទុកស្វ័យប្រវត្តិ: បើក' : 'Auto-Save: ON') : (isKhmer ? 'រក្សាទុកស្វ័យប្រវត្តិ: បិទ' : 'Auto-Save: OFF')}
                   </span>
                 </div>
@@ -1344,15 +1344,15 @@ export const FaceScannerModal = ({
           {(scanStep === 'REVIEW' || scanStep === 'SAVING') && (
             <div className="w-full max-w-sm space-y-3 animate-fade-in">
               {/* Target info & Save-For-Me Options Box */}
-              <div className="p-3 rounded-2xl bg-stone-900/90 border border-stone-800 space-y-2 text-xs">
+              <div className="p-3 rounded-2xl bg-white border border-slate-200 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     {isKhmer ? 'រក្សាទុកសម្រាប់:' : 'Save Face ID For:'}
                   </span>
-                  <span className="font-extrabold text-stone-100 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span className="font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span>{currentTarget?.name || 'Staff User'}</span>
-                    <span className="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">
+                    <span className="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">
                       {currentTarget?.role || 'Staff'}
                     </span>
                   </span>
@@ -1360,12 +1360,12 @@ export const FaceScannerModal = ({
 
                 {/* Save for active logged-in user option */}
                 {user && allowSaveForMe && (
-                  <label className="flex items-center gap-2 pt-1.5 border-t border-stone-800/80 cursor-pointer text-xs text-stone-300 hover:text-stone-100 select-none">
+                  <label className="flex items-center gap-2 pt-1.5 border-t border-slate-200 cursor-pointer text-xs text-slate-700 hover:text-slate-900 select-none">
                     <input
                       type="checkbox"
                       checked={saveForCurrentUser}
                       onChange={(e) => setSaveForCurrentUser(e.target.checked)}
-                      className="rounded border-stone-700 text-cyan-500 focus:ring-0 bg-stone-950 w-3.5 h-3.5 cursor-pointer"
+                      className="rounded border-slate-300 text-sky-600 focus:ring-0 bg-slate-50 w-3.5 h-3.5 cursor-pointer"
                     />
                     <span>
                       {isKhmer 
@@ -1376,13 +1376,13 @@ export const FaceScannerModal = ({
                 )}
 
                 {/* Auto-save next time option */}
-                <div className="flex items-center justify-between pt-1.5 border-t border-stone-800/80 text-[11px] text-stone-400">
+                <div className="flex items-center justify-between pt-1.5 border-t border-slate-200 text-[11px] text-slate-500">
                   <span>{isKhmer ? 'រក្សាទុកស្វ័យប្រវត្តិនាពេលក្រោយ' : 'Auto-save next time'}</span>
                   <button
                     type="button"
                     onClick={() => handleToggleAutoSave(!autoSave)}
                     className={`relative inline-flex h-4 w-8 items-center rounded-full transition-colors cursor-pointer ${
-                      autoSave ? 'bg-cyan-600' : 'bg-stone-800'
+                      autoSave ? 'bg-emerald-600' : 'bg-slate-200'
                     }`}
                   >
                     <span
@@ -1400,16 +1400,16 @@ export const FaceScannerModal = ({
                   type="button"
                   onClick={handleConfirmSaveFace}
                   disabled={isSaving}
-                  className="flex-1 py-3 px-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-stone-950 font-extrabold text-sm rounded-xl shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-2 transition duration-200 cursor-pointer active:scale-98 disabled:opacity-50"
+                  className="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 transition duration-200 cursor-pointer active:scale-98 disabled:opacity-50"
                 >
                   {isSaving ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-stone-950" />
+                      <Loader2 className="w-4 h-4 animate-spin text-white" />
                       <span>{isKhmer ? 'កំពុងរក្សាទុក...' : 'Saving Face ID...'}</span>
                     </>
                   ) : (
                     <>
-                      <Save className="w-4 h-4 text-stone-950" />
+                      <Save className="w-4 h-4 text-white" />
                       <span>
                         {isKhmer ? 'រក្សាទុក Face ID សម្រាប់ខ្ញុំ' : 'Save Face for Me'}
                       </span>
@@ -1421,10 +1421,10 @@ export const FaceScannerModal = ({
                   type="button"
                   onClick={handleRetake}
                   disabled={isSaving}
-                  className="py-3 px-3.5 bg-stone-900 hover:bg-stone-800 border border-stone-700 hover:border-stone-600 text-stone-300 hover:text-stone-100 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 disabled:opacity-50"
+                  className="py-3 px-3.5 bg-white hover:bg-slate-100 border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 disabled:opacity-50"
                   title={isKhmer ? 'ថតឡើងវិញ' : 'Retake photo'}
                 >
-                  <RotateCcw className="w-4 h-4 text-amber-400" />
+                  <RotateCcw className="w-4 h-4 text-emerald-600" />
                   <span>{isKhmer ? 'ថតឡើងវិញ' : 'Retake'}</span>
                 </button>
               </div>
@@ -1436,8 +1436,8 @@ export const FaceScannerModal = ({
           {/* ============================================================ */}
           {scanStep === 'MATCHED' && (
             <div className="w-full max-w-sm flex items-center justify-center pt-1 animate-fade-in">
-              <div className="py-2.5 px-5 rounded-xl bg-emerald-950/90 border border-emerald-500/80 text-emerald-300 font-extrabold text-xs shadow-md flex items-center gap-2">
-                <div className="w-3.5 h-3.5 rounded-full border-2 border-emerald-400 border-t-transparent animate-spin shrink-0"></div>
+              <div className="py-2.5 px-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-extrabold text-xs shadow-xs flex items-center gap-2">
+                <div className="w-3.5 h-3.5 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin shrink-0"></div>
                 <span>{isKhmer ? 'ស្កេនជោគជ័យ · កំពុងបើកប្រព័ន្ធស្វ័យប្រវត្តិ...' : 'Scan Complete · Opening Auto...'}</span>
               </div>
             </div>
@@ -1445,15 +1445,15 @@ export const FaceScannerModal = ({
 
           {/* Camera switcher if multiple video inputs are detected */}
           {videoDevices.length > 1 && scanStep !== 'REVIEW' && scanStep !== 'SAVING' && (
-            <div className="w-full flex items-center justify-between text-[11px] text-stone-400 pt-2 border-t border-stone-800/60">
-              <span className="flex items-center gap-1.5 text-stone-400 font-medium text-[11px]">
-                <SwitchCamera className="w-3.5 h-3.5 text-cyan-400" />
+            <div className="w-full flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-200">
+              <span className="flex items-center gap-1.5 text-slate-500 font-medium text-[11px]">
+                <SwitchCamera className="w-3.5 h-3.5 text-sky-600" />
                 <span>{isKhmer ? 'ប្ដូរកាមេរ៉ា:' : 'Switch Camera:'}</span>
               </span>
               <select
                 value={selectedDeviceId}
                 onChange={(e) => setSelectedDeviceId(e.target.value)}
-                className="bg-stone-900 border border-stone-800 rounded-lg px-2 py-1 text-xs text-stone-200 focus:outline-none focus:border-cyan-500 font-mono"
+                className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-sky-500 font-mono"
               >
                 {videoDevices.map((d, idx) => (
                   <option key={d.deviceId} value={d.deviceId}>
@@ -1468,12 +1468,12 @@ export const FaceScannerModal = ({
         )}
 
         {/* Security / Liveness Footer */}
-        <div className="p-3 bg-stone-950 border-t border-stone-800 text-[11px] text-stone-400 flex items-center justify-between px-6">
-          <span className="flex items-center gap-1.5 text-stone-400">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+        <div className="p-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between px-6">
+          <span className="flex items-center gap-1.5 text-slate-500">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
             <span>{isKhmer ? 'វិធានសុវត្ថិភាព: មុខមួយប្រើបានតែ ១ គណនី' : 'Security Rule: 1 Face = 1 Account Only'}</span>
           </span>
-          <span className="font-mono text-cyan-400/80">AES-256 Biometric Vault</span>
+          <span className="font-mono text-sky-700">AES-256 Biometric Vault</span>
         </div>
       </div>
     </div>

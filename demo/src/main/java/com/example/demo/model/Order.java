@@ -17,6 +17,8 @@ public class Order {
     private double change;
     private String orderType; // DINE_IN, TAKEAWAY
     private String cashierName;
+    private String customerId;
+    private String customerEmail;
     private String customerName;
     private String customerPhone;
     private int loyaltyPointsUsed;
@@ -26,6 +28,13 @@ public class Order {
     private String channel; // IN_STORE, ONLINE_ECOMMERCE
     private String deliveryAddress;
     private String notes;
+    private String buzzerNumber; // e.g. "Table 04", "VIP 02", "Buzzer #12"
+    private String driverName;
+    private String driverPhone;
+    private String deliveryStatus; // READY_FOR_PICKUP, OUT_FOR_DELIVERY, DELIVERED
+    private String deliveryNotes;
+    private LocalDateTime pickedUpAt;
+    private LocalDateTime deliveredAt;
 
     public Order() {
         this.createdAt = LocalDateTime.now();
@@ -218,5 +227,77 @@ public class Order {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public String getBuzzerNumber() {
+        return buzzerNumber;
+    }
+
+    public void setBuzzerNumber(String buzzerNumber) {
+        this.buzzerNumber = buzzerNumber;
+    }
+
+    public String getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
+    }
+
+    public String getCustomerEmail() {
+        return customerEmail;
+    }
+
+    public void setCustomerEmail(String customerEmail) {
+        this.customerEmail = customerEmail;
+    }
+
+    public String getDriverName() {
+        return driverName;
+    }
+
+    public void setDriverName(String driverName) {
+        this.driverName = driverName;
+    }
+
+    public String getDriverPhone() {
+        return driverPhone;
+    }
+
+    public void setDriverPhone(String driverPhone) {
+        this.driverPhone = driverPhone;
+    }
+
+    public String getDeliveryStatus() {
+        return deliveryStatus;
+    }
+
+    public void setDeliveryStatus(String deliveryStatus) {
+        this.deliveryStatus = deliveryStatus;
+    }
+
+    public String getDeliveryNotes() {
+        return deliveryNotes;
+    }
+
+    public void setDeliveryNotes(String deliveryNotes) {
+        this.deliveryNotes = deliveryNotes;
+    }
+
+    public LocalDateTime getPickedUpAt() {
+        return pickedUpAt;
+    }
+
+    public void setPickedUpAt(LocalDateTime pickedUpAt) {
+        this.pickedUpAt = pickedUpAt;
+    }
+
+    public LocalDateTime getDeliveredAt() {
+        return deliveredAt;
+    }
+
+    public void setDeliveredAt(LocalDateTime deliveredAt) {
+        this.deliveredAt = deliveredAt;
     }
 }

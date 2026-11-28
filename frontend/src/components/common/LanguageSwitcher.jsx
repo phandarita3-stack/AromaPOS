@@ -12,6 +12,7 @@ import { Type, Check, ChevronDown, Sparkles } from 'lucide-react';
 export const LanguageSwitcher = ({ 
   size = 'md', 
   showLabels = true, 
+  showFontSelector = true,
   className = '',
   buttonClassName = ''
 }) => {
@@ -90,8 +91,8 @@ export const LanguageSwitcher = ({
         </button>
       </div>
 
-      {/* Font Customizer Button (Active when Khmer is enabled) */}
-      {isKhmer && (
+      {/* Font Customizer Button (Active when Khmer is enabled and font selector is requested) */}
+      {isKhmer && showFontSelector && (
         <div className="relative">
           <button
             type="button"

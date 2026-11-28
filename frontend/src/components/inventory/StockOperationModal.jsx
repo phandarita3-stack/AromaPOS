@@ -188,26 +188,26 @@ export const StockOperationModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-stone-900 border border-stone-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="relative w-full max-w-xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header with Mode Switcher */}
-        <div className="px-6 py-5 border-b border-stone-800/80 bg-stone-950/50">
+        <div className="px-6 py-5 border-b border-slate-200/80 bg-slate-50/50">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 rounded-2xl flex items-center justify-center border ${
                 operationType === 'STOCK_IN' 
-                  ? 'bg-emerald-950/60 text-emerald-400 border-emerald-800/50' 
-                  : 'bg-rose-950/60 text-rose-400 border-rose-800/50'
+                  ? 'bg-emerald-50/60 text-emerald-600 border-emerald-200/50' 
+                  : 'bg-rose-50/60 text-rose-600 border-rose-200/50'
               }`}>
                 {operationType === 'STOCK_IN' ? <ArrowDownToLine className="w-5 h-5" /> : <Scale className="w-5 h-5" />}
               </div>
               <div>
-                <h2 className="text-base font-black text-stone-100">
+                <h2 className="text-base font-black text-slate-900">
                   {operationType === 'STOCK_IN' 
                     ? (isKhmer ? 'កត់ត្រានាំចូលស្តុក (Stock Receiving)' : 'Stock In / Inventory Receiving')
                     : (isKhmer ? 'កែសម្រួល & កត់ត្រាខូចខាត (Adjustment & Spoilage)' : 'Inventory Adjustment & Spoilage')}
                 </h2>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-slate-500">
                   {isKhmer 
                     ? 'ប្រតិបត្តិការនេះនឹងធ្វើបច្ចុប្បន្នភាពស្តុក និងកត់ត្រាក្នុងសៀវភៅសវនកម្ម' 
                     : 'This transaction directly updates live balances and logs to the audit ledger'}
@@ -217,14 +217,14 @@ export const StockOperationModal = ({
 
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-700 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Mode Tabs */}
-          <div className="flex items-center gap-2 mt-4 pt-3 border-t border-stone-800/60">
+          <div className="flex items-center gap-2 mt-4 pt-3 border-t border-slate-200/60">
             <button
               type="button"
               onClick={() => {
@@ -233,8 +233,8 @@ export const StockOperationModal = ({
               }}
               className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
                 operationType === 'STOCK_IN'
-                  ? 'bg-emerald-600 text-stone-950 shadow-md shadow-emerald-950/50'
-                  : 'bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800'
+                  ? 'bg-emerald-600 text-slate-900 shadow-md shadow-emerald-950/50'
+                  : 'bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200'
               }`}
             >
               <ArrowDownToLine className="w-3.5 h-3.5" />
@@ -250,7 +250,7 @@ export const StockOperationModal = ({
               className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
                 operationType === 'ADJUSTMENT'
                   ? 'bg-rose-600 text-white shadow-md shadow-rose-950/50'
-                  : 'bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800'
+                  : 'bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200'
               }`}
             >
               <Scale className="w-3.5 h-3.5" />
@@ -263,7 +263,7 @@ export const StockOperationModal = ({
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
           {/* Target Type Selector: Raw Ingredient vs Menu Product */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-300">
+            <label className="text-xs font-bold text-slate-700">
               {isKhmer ? 'ប្រភេទមុខទំនិញត្រូវប្រតិបត្តិការ' : 'Select Inventory Scope'}
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -275,8 +275,8 @@ export const StockOperationModal = ({
                 }}
                 className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition cursor-pointer ${
                   itemType === 'ingredient'
-                    ? 'bg-amber-600/20 border-amber-500/50 text-amber-300'
-                    : 'bg-stone-950 border-stone-800 text-stone-400 hover:border-stone-700'
+                    ? 'bg-amber-600/20 border-amber-500/50 text-amber-700'
+                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-200'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -291,8 +291,8 @@ export const StockOperationModal = ({
                 }}
                 className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition cursor-pointer ${
                   itemType === 'product'
-                    ? 'bg-amber-600/20 border-amber-500/50 text-amber-300'
-                    : 'bg-stone-950 border-stone-800 text-stone-400 hover:border-stone-700'
+                    ? 'bg-amber-600/20 border-amber-500/50 text-amber-700'
+                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-200'
                 }`}
               >
                 <Coffee className="w-3.5 h-3.5" />
@@ -303,7 +303,7 @@ export const StockOperationModal = ({
 
           {/* Item Dropdown */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-300">
+            <label className="text-xs font-bold text-slate-700">
               {itemType === 'ingredient' 
                 ? (isKhmer ? 'ជ្រើសរើសវត្ថុធាតុដើម' : 'Select Raw Material') 
                 : (isKhmer ? 'ជ្រើសរើសមុខទំនិញ' : 'Select Menu Product')} *
@@ -311,7 +311,7 @@ export const StockOperationModal = ({
             <select
               value={selectedItemId}
               onChange={(e) => handleItemSelect(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 text-xs text-stone-100 focus:outline-none transition cursor-pointer"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-500 text-xs text-slate-900 focus:outline-none transition cursor-pointer"
             >
               {itemType === 'ingredient' ? (
                 ingredients.map((ing) => (
@@ -331,32 +331,32 @@ export const StockOperationModal = ({
 
           {/* Stock Balance Comparison Card */}
           {currentItem && (
-            <div className="p-3.5 rounded-2xl bg-stone-950/70 border border-stone-800 flex items-center justify-between">
+            <div className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   {isKhmer ? 'ស្តុកបច្ចុប្បន្ន' : 'Current Physical Stock'}
                 </p>
-                <p className="text-lg font-extrabold text-stone-100 font-mono">
-                  {currentStock} <span className="text-xs text-stone-400">{itemUnit}</span>
+                <p className="text-lg font-extrabold text-slate-900 font-mono">
+                  {currentStock} <span className="text-xs text-slate-500">{itemUnit}</span>
                 </p>
               </div>
 
               <div className="text-center">
-                <span className="text-stone-500 text-lg">➔</span>
+                <span className="text-slate-400 text-lg">➔</span>
               </div>
 
               <div className="text-right">
-                <p className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   {isKhmer ? 'ស្តុកព្យាករណ៍ថ្មី' : 'Projected Balance'}
                 </p>
                 <p className={`text-lg font-extrabold font-mono ${
                   projectedStock > currentStock 
-                    ? 'text-emerald-400' 
+                    ? 'text-emerald-600' 
                     : projectedStock < currentStock 
-                    ? 'text-rose-400' 
-                    : 'text-stone-100'
+                    ? 'text-rose-600' 
+                    : 'text-slate-900'
                 }`}>
-                  {projectedStock} <span className="text-xs text-stone-400">{itemUnit}</span>
+                  {projectedStock} <span className="text-xs text-slate-500">{itemUnit}</span>
                 </p>
               </div>
             </div>
@@ -368,9 +368,9 @@ export const StockOperationModal = ({
               {/* Quantity & Unit Cost */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-stone-300 flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
                     <span>{isKhmer ? 'បរិមាណត្រូវនាំចូល' : 'Receiving Quantity'} *</span>
-                    <span className="text-[10px] text-amber-400 font-mono">{itemUnit}</span>
+                    <span className="text-[10px] text-amber-600 font-mono">{itemUnit}</span>
                   </label>
                   <input
                     type="number"
@@ -378,36 +378,36 @@ export const StockOperationModal = ({
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                     placeholder="100"
-                    className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border text-xs text-stone-100 font-mono focus:outline-none transition ${
-                      errors.quantity ? 'border-rose-500' : 'border-stone-800 focus:border-amber-500'
+                    className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-xs text-slate-900 font-mono focus:outline-none transition ${
+                      errors.quantity ? 'border-rose-500' : 'border-slate-200 focus:border-amber-500'
                     }`}
                   />
-                  {errors.quantity && <p className="text-[10px] text-rose-400">{errors.quantity}</p>}
+                  {errors.quantity && <p className="text-[10px] text-rose-600">{errors.quantity}</p>}
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-stone-300 flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
                     <span>{isKhmer ? 'ថ្លៃដើមទិញចូលក្នុង១ខ្នាត ($)' : 'Purchase Unit Cost ($)'}</span>
-                    <span className="text-[10px] text-emerald-400 font-mono">{Math.round(costNum * khrExchangeRate)}៛</span>
+                    <span className="text-[10px] text-emerald-600 font-mono">{Math.round(costNum * khrExchangeRate)}៛</span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-2.5 text-stone-500 text-xs">$</span>
+                    <span className="absolute left-3 top-2.5 text-slate-400 text-xs">$</span>
                     <input
                       type="number"
                       step="0.001"
                       value={unitCost}
                       onChange={(e) => setUnitCost(e.target.value)}
                       placeholder="0.05"
-                      className="w-full pl-7 pr-3 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 text-xs text-stone-100 font-mono focus:outline-none transition"
+                      className="w-full pl-7 pr-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-500 text-xs text-slate-900 font-mono focus:outline-none transition"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Total Financial Outlay Card */}
-              <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/40 flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-emerald-50/30 border border-emerald-200/40 flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+                  <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">
                     {isKhmer ? 'ចំណាយសរុបលើការទិញ' : 'Total Purchase Outlay'}
                   </p>
                   <p className="text-base font-extrabold text-emerald-300 font-mono">
@@ -415,18 +415,18 @@ export const StockOperationModal = ({
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-bold text-stone-300 font-mono">
+                  <p className="text-xs font-bold text-slate-700 font-mono">
                     ៛{totalCostKHR.toLocaleString()} KHR
                   </p>
-                  <span className="text-[10px] text-stone-400">NBC Rate: $1 = {khrExchangeRate}៛</span>
+                  <span className="text-[10px] text-slate-500">NBC Rate: $1 = {khrExchangeRate}៛</span>
                 </div>
               </div>
 
               {/* Supplier & Invoice/PO Reference */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-stone-300 flex items-center gap-1.5">
-                    <Truck className="w-3.5 h-3.5 text-stone-400" />
+                  <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <Truck className="w-3.5 h-3.5 text-slate-500" />
                     <span>{isKhmer ? 'អ្នកផ្គត់ផ្គង់ (Supplier)' : 'Vendor / Supplier'}</span>
                   </label>
                   <input
@@ -435,7 +435,7 @@ export const StockOperationModal = ({
                     onChange={(e) => setSupplier(e.target.value)}
                     placeholder="e.g. Mondulkiri Coffee Farm"
                     list="suppliers-list"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 text-xs text-stone-100 focus:outline-none transition"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-500 text-xs text-slate-900 focus:outline-none transition"
                   />
                   <datalist id="suppliers-list">
                     {COMMON_SUPPLIERS.map((s) => (
@@ -445,8 +445,8 @@ export const StockOperationModal = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-stone-300 flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-stone-400" />
+                  <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-slate-500" />
                     <span>{isKhmer ? 'លេខប័ណ្ណ / PO Reference' : 'PO / Invoice #'}</span>
                   </label>
                   <input
@@ -454,7 +454,7 @@ export const StockOperationModal = ({
                     value={reference}
                     onChange={(e) => setReference(e.target.value)}
                     placeholder="PO-12345"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 text-xs text-stone-100 font-mono focus:outline-none transition"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-500 text-xs text-slate-900 font-mono focus:outline-none transition"
                   />
                 </div>
               </div>
@@ -463,7 +463,7 @@ export const StockOperationModal = ({
             <>
               {/* Adjustment Reason & Quantity */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-stone-300">
+                <label className="text-xs font-bold text-slate-700">
                   {isKhmer ? 'មូលហេតុនៃការកែសម្រួលស្តុក' : 'Adjustment / Spoilage Reason'}
                 </label>
                 <div className="space-y-1.5">
@@ -477,12 +477,12 @@ export const StockOperationModal = ({
                       }}
                       className={`w-full p-2.5 rounded-xl text-xs font-bold text-left border transition flex items-center justify-between cursor-pointer ${
                         adjustmentReason === r.id
-                          ? 'bg-rose-950/60 border-rose-600/60 text-rose-200'
-                          : 'bg-stone-950 border-stone-800 text-stone-400 hover:border-stone-700'
+                          ? 'bg-rose-50/60 border-rose-600/60 text-rose-200'
+                          : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-200'
                       }`}
                     >
                       <span>{isKhmer ? r.labelKm : r.labelEn}</span>
-                      {adjustmentReason === r.id && <Check className="w-3.5 h-3.5 text-rose-400" />}
+                      {adjustmentReason === r.id && <Check className="w-3.5 h-3.5 text-rose-600" />}
                     </button>
                   ))}
                 </div>
@@ -491,7 +491,7 @@ export const StockOperationModal = ({
               {/* Quantity Delta */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-stone-300">
+                  <label className="text-xs font-bold text-slate-700">
                     {isKhmer ? 'ទិសដៅកែតម្រូវ' : 'Adjustment Type'}
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -501,7 +501,7 @@ export const StockOperationModal = ({
                       className={`py-2 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
                         adjustSign === '-'
                           ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/40'
-                          : 'bg-stone-950 text-stone-400 border-stone-800'
+                          : 'bg-slate-50 text-slate-500 border-slate-200'
                       }`}
                     >
                       {isKhmer ? 'កាត់បន្ថយ (- Waste)' : 'Deduct (- Waste)'}
@@ -511,8 +511,8 @@ export const StockOperationModal = ({
                       onClick={() => setAdjustSign('+')}
                       className={`py-2 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
                         adjustSign === '+'
-                          ? 'bg-emerald-600 text-stone-950 border-emerald-500 shadow-md shadow-emerald-950/40'
-                          : 'bg-stone-950 text-stone-400 border-stone-800'
+                          ? 'bg-emerald-600 text-slate-900 border-emerald-500 shadow-md shadow-emerald-950/40'
+                          : 'bg-slate-50 text-slate-500 border-slate-200'
                       }`}
                     >
                       {isKhmer ? 'បន្ថែម (+ Surplus)' : 'Add (+ Surplus)'}
@@ -521,12 +521,12 @@ export const StockOperationModal = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-stone-300 flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
                     <span>{isKhmer ? 'ចំនួនប្រែប្រួល' : 'Quantity Delta'} *</span>
-                    <span className="text-[10px] text-amber-400 font-mono">{itemUnit}</span>
+                    <span className="text-[10px] text-amber-600 font-mono">{itemUnit}</span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-2.5 text-stone-500 text-xs font-mono font-bold">
+                    <span className="absolute left-3 top-2.5 text-slate-400 text-xs font-mono font-bold">
                       {adjustSign}
                     </span>
                     <input
@@ -535,29 +535,29 @@ export const StockOperationModal = ({
                       value={quantity}
                       onChange={(e) => setQuantity(e.target.value)}
                       placeholder="10"
-                      className="w-full pl-7 pr-3 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 text-xs text-stone-100 font-mono focus:outline-none transition"
+                      className="w-full pl-7 pr-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-500 text-xs text-slate-900 font-mono focus:outline-none transition"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Financial Loss / Impact Card */}
-              <div className="p-3 rounded-xl bg-rose-950/30 border border-rose-800/40 flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-rose-50/30 border border-rose-200/40 flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-bold text-rose-400 uppercase tracking-wider">
+                  <p className="text-[10px] font-bold text-rose-600 uppercase tracking-wider">
                     {adjustSign === '-' 
                       ? (isKhmer ? 'ការខាតបង់ហិរញ្ញវត្ថុ (Loss/Waste Value)' : 'Financial Loss Impact') 
                       : (isKhmer ? 'តម្លៃទ្រព្យស្តុកកើនឡើង' : 'Surplus Inventory Value')}
                   </p>
-                  <p className="text-base font-extrabold text-rose-300 font-mono">
+                  <p className="text-base font-extrabold text-rose-700 font-mono">
                     {adjustSign === '-' ? '-' : '+'}${totalCostUSD.toFixed(2)} USD
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-bold text-stone-300 font-mono">
+                  <p className="text-xs font-bold text-slate-700 font-mono">
                     {adjustSign === '-' ? '-' : '+'}៛{totalCostKHR.toLocaleString()} KHR
                   </p>
-                  <span className="text-[10px] text-stone-400">@ ${costNum.toFixed(3)}/{itemUnit}</span>
+                  <span className="text-[10px] text-slate-500">@ ${costNum.toFixed(3)}/{itemUnit}</span>
                 </div>
               </div>
             </>
@@ -565,7 +565,7 @@ export const StockOperationModal = ({
 
           {/* Notes & Auditor */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-300">
+            <label className="text-xs font-bold text-slate-700">
               {isKhmer ? 'កំណត់សម្គាល់បន្ថែម / មូលហេតុ' : 'Notes / Audit Explanation'}
             </label>
             <input
@@ -573,17 +573,17 @@ export const StockOperationModal = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={operationType === 'STOCK_IN' ? 'e.g. Received weekly fresh roast beans' : 'e.g. Dropped milk container during morning rush'}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 text-xs text-stone-100 focus:outline-none transition"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-500 text-xs text-slate-900 focus:outline-none transition"
             />
           </div>
         </form>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-stone-800 bg-stone-950/60 flex items-center justify-between">
+        <div className="px-6 py-4 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl border border-stone-800 hover:bg-stone-800 text-stone-300 font-bold text-xs transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs transition cursor-pointer"
           >
             {isKhmer ? 'បោះបង់' : 'Cancel'}
           </button>
@@ -594,7 +594,7 @@ export const StockOperationModal = ({
             disabled={isSubmitting}
             className={`px-6 py-2.5 rounded-xl font-extrabold text-xs flex items-center gap-2 shadow-lg transition active:scale-95 cursor-pointer disabled:opacity-50 ${
               operationType === 'STOCK_IN'
-                ? 'bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-stone-950 shadow-emerald-950/40'
+                ? 'bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-slate-900 shadow-emerald-950/40'
                 : 'bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white shadow-rose-950/40'
             }`}
           >

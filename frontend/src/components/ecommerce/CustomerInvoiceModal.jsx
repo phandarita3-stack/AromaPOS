@@ -71,31 +71,31 @@ export const CustomerInvoiceModal = ({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in font-sans"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-md animate-fade-in font-sans"
       onClick={onClose}
     >
       <div 
-        className="relative w-full max-w-lg bg-stone-900 border border-stone-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh]"
+        className="relative w-full max-w-lg bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh] animate-modal-pop"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header Bar */}
-        <div className="p-4 sm:p-5 bg-stone-950 border-b border-stone-850 flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
               <FileText className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-black text-base sm:text-lg text-white">
+                <h3 className="font-black text-base sm:text-lg text-slate-900">
                   {isKhmer ? 'វិក្កយបត្រផ្លូវការ (Official Invoice)' : 'Official Tax Invoice'}
                 </h3>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-                  isPaid ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : 'bg-amber-950 text-amber-300 border border-amber-700'
+                  isPaid ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'
                 }`}>
                   {isPaid ? 'PAID ✓' : 'UNPAID'}
                 </span>
               </div>
-              <p className="text-xs text-stone-400 font-mono">
+              <p className="text-xs text-slate-500 font-mono">
                 #{orderNum} • {dateStr}
               </p>
             </div>
@@ -104,7 +104,7 @@ export const CustomerInvoiceModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-750 text-stone-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"
             title="Close"
           >
             <X className="w-4 h-4" />
@@ -112,13 +112,13 @@ export const CustomerInvoiceModal = ({
         </div>
 
         {/* Scrollable Receipt Body (Realistic Paper Slip Preview) */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-stone-950/70 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50 space-y-4">
           {/* Action Ribbon: Quick 1-Click Download and Print */}
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={handleDownload}
-              className="py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-black text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-amber-950/40 active:scale-95"
+              className="py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-md active:scale-95"
               title="Download clean printable invoice HTML/PDF"
             >
               <Download className="w-4 h-4 stroke-[2.5]" />
@@ -128,10 +128,10 @@ export const CustomerInvoiceModal = ({
             <button
               type="button"
               onClick={handlePrint}
-              className="py-2.5 px-4 rounded-2xl bg-stone-900 hover:bg-stone-850 border border-stone-800 text-stone-200 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-sm active:scale-95"
+              className="py-2.5 px-4 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-xs active:scale-95"
               title="Print thermal receipt slip"
             >
-              <Printer className="w-4 h-4 text-amber-400" />
+              <Printer className="w-4 h-4 text-emerald-600" />
               <span>{isKhmer ? 'បោះពុម្ព (Print)' : 'Print Receipt'}</span>
             </button>
           </div>

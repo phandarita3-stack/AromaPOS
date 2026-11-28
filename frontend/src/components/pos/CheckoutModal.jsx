@@ -138,12 +138,12 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                   // Automatically finalize checkout when paid!
                   setTimeout(() => {
                     handleCompleteOrder();
-                  }, 1200);
+                  }, 400);
                 }
               } catch (e) {
                 console.error('Polling error', e);
               }
-            }, 2500);
+            }, 1500);
           }
         })
         .catch((err) => {
@@ -276,19 +276,19 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
   const khrAmount = Math.round(total * 4100);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-stone-900 border border-stone-800 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
+      <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="p-6 border-b border-stone-800 flex items-center justify-between bg-stone-950/70">
+        <div className="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-amber-600/20 border border-amber-500/30 flex items-center justify-center text-amber-500 shadow-md">
+            <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500 shadow-md">
               <Receipt className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-stone-100 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <span>Multi-Tender Payment Interface</span>
               </h3>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 {orderType === 'DINE_IN' ? '🍽️ Dine-in Table' : '🥡 Takeaway Ticket'} • {customerName || 'Walk-in Guest'}
                 {linkedCustomer && (
                   <span className="ml-1 text-amber-400 font-semibold">({linkedCustomer.tier})</span>
@@ -300,7 +300,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
             <button
               type="button"
               onClick={handleTestSound}
-              className="px-2.5 py-1.5 rounded-xl bg-amber-950/60 border border-amber-800/60 text-amber-400 hover:bg-amber-900/60 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+              className="px-2.5 py-1.5 rounded-xl bg-amber-50/60 border border-amber-200/60 text-amber-400 hover:bg-amber-900/60 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
               title={isKhmer ? 'សាកល្បងសំឡេងប្រកាសចំនួនទឹកប្រាក់ខ្មែរ (Soundbox Announcement)' : 'Test Khmer Voice Amount Announcement (Soundbox)'}
             >
               <Volume2 className="w-3.5 h-3.5" />
@@ -311,8 +311,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
               onClick={toggleSound}
               className={`p-1.5 rounded-xl border text-xs transition cursor-pointer ${
                 isSoundOn
-                  ? 'bg-stone-800 border-stone-700 text-amber-400 hover:text-amber-300'
-                  : 'bg-stone-900 border-stone-800 text-stone-500 hover:text-stone-300'
+                  ? 'bg-slate-100 border-slate-200 text-amber-400 hover:text-amber-300'
+                  : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-slate-700'
               }`}
               title={isSoundOn ? 'Sound Effects Enabled (Click to mute)' : 'Sound Muted (Click to enable)'}
             >
@@ -320,7 +320,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
             </button>
             <button
               onClick={handleClose}
-              className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -330,13 +330,13 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
         {/* Modal Body */}
         <div className="p-6 space-y-5 overflow-y-auto flex-1">
           {/* Payable Total Card with Real-Time Discount & Loyalty Breakdown */}
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-stone-950 to-stone-900 border border-amber-500/30 space-y-3 shadow-lg">
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-white border border-amber-200 space-y-3 shadow-lg">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-stone-400 block">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
                   Amount Payable
                 </span>
-                <p className="text-xs text-stone-500 mt-0.5">
+                <p className="text-xs text-slate-400 mt-0.5">
                   Subtotal: ${cartTotals.subtotal.toFixed(2)} • Tax (8%): ${cartTotals.tax.toFixed(2)}
                 </p>
               </div>
@@ -344,7 +344,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                 <span className="text-3xl font-extrabold text-amber-400 font-mono tracking-tight">
                   ${total.toFixed(2)}
                 </span>
-                <span className="text-xs text-stone-400 block font-mono">
+                <span className="text-xs text-slate-500 block font-mono">
                   ≈ ៛{khrAmount.toLocaleString()} KHR
                 </span>
               </div>
@@ -352,7 +352,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
             {/* Loyalty points deduction display if applied */}
             {appliedPoints > 0 && (
-              <div className="pt-2 border-t border-stone-800 flex items-center justify-between text-xs text-amber-300 font-medium bg-amber-950/20 px-3 py-1.5 rounded-xl border border-amber-900/40">
+              <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs text-amber-300 font-medium bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-900/40">
                 <span className="flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                   <span>Loyalty Points Redeemed ({appliedPoints} pts):</span>
@@ -364,8 +364,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
             )}
 
             {/* In-Checkout Discount Picker */}
-            <div className="pt-2 border-t border-stone-800/80 flex items-center justify-between gap-2 text-xs">
-              <span className="text-stone-400 flex items-center gap-1 font-semibold text-[11px]">
+            <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+              <span className="text-slate-500 flex items-center gap-1 font-semibold text-[11px]">
                 <Percent className="w-3 h-3 text-amber-400" />
                 <span>Quick Promo Discount:</span>
               </span>
@@ -377,8 +377,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                     onClick={() => setDiscountPercent(d)}
                     className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer ${
                       discountPercent === d
-                        ? 'bg-amber-600 text-stone-950 shadow-sm'
-                        : 'bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800'
+                        ? 'bg-amber-600 text-slate-900 shadow-sm'
+                        : 'bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200'
                     }`}
                   >
                     {d === 0 ? 'None' : `${d}%`}
@@ -390,7 +390,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
           {/* Payment Method Tabs */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-stone-300 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
               Select Multi-Tender Payment Method
             </label>
             <div className="grid grid-cols-3 gap-3">
@@ -399,8 +399,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                 onClick={() => setPaymentMethod('CASH')}
                 className={`p-3.5 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer ${
                   paymentMethod === 'CASH'
-                    ? 'bg-amber-600/20 border-amber-500 text-amber-300 ring-2 ring-amber-500/40 font-bold shadow-md'
-                    : 'bg-stone-950/60 border-stone-800 text-stone-400 hover:border-stone-700 hover:text-stone-200'
+                    ? 'bg-amber-50 border-amber-500 text-amber-300 ring-2 ring-amber-500/40 font-bold shadow-md'
+                    : 'bg-slate-50/80 border-slate-200 text-slate-500 hover:border-slate-200 hover:text-slate-800'
                 }`}
               >
                 <Banknote className="w-6 h-6 text-emerald-400" />
@@ -412,8 +412,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                 onClick={() => setPaymentMethod('KHQR')}
                 className={`p-3.5 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer ${
                   paymentMethod === 'KHQR' || paymentMethod === 'QR_CODE'
-                    ? 'bg-rose-950/40 border-rose-500 text-rose-300 ring-2 ring-rose-500/40 font-bold shadow-md'
-                    : 'bg-stone-950/60 border-stone-800 text-stone-400 hover:border-stone-700 hover:text-stone-200'
+                    ? 'bg-rose-50/40 border-rose-500 text-rose-300 ring-2 ring-rose-500/40 font-bold shadow-md'
+                    : 'bg-slate-50/80 border-slate-200 text-slate-500 hover:border-slate-200 hover:text-slate-800'
                 }`}
               >
                 <QrCode className="w-6 h-6 text-rose-400" />
@@ -425,8 +425,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                 onClick={() => setPaymentMethod('CARD')}
                 className={`p-3.5 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 cursor-pointer ${
                   paymentMethod === 'CARD'
-                    ? 'bg-sky-950/40 border-sky-500 text-sky-300 ring-2 ring-sky-500/40 font-bold shadow-md'
-                    : 'bg-stone-950/60 border-stone-800 text-stone-400 hover:border-stone-700 hover:text-stone-200'
+                    ? 'bg-sky-50 border-sky-500 text-sky-300 ring-2 ring-sky-500/40 font-bold shadow-md'
+                    : 'bg-slate-50/80 border-slate-200 text-slate-500 hover:border-slate-200 hover:text-slate-800'
                 }`}
               >
                 <CreditCard className="w-6 h-6 text-sky-400" />
@@ -437,16 +437,16 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
           {/* CASH TENDERING VIEW */}
           {paymentMethod === 'CASH' && (
-            <div className="space-y-4 p-5 rounded-2xl bg-stone-950/80 border border-stone-800 animate-fade-in">
+            <div className="space-y-4 p-5 rounded-2xl bg-slate-50/80 border border-slate-200 animate-fade-in">
               <div>
                 <div className="flex justify-between items-center mb-1.5">
-                  <label className="text-xs font-bold text-stone-300">
+                  <label className="text-xs font-bold text-slate-700">
                     Physical Cash Tendered ($)
                   </label>
                   <span className="text-[10px] text-amber-500 font-semibold">Live Change Calculation</span>
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 font-bold text-lg">$</span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-lg">$</span>
                   <input
                     type="number"
                     step="0.05"
@@ -454,21 +454,21 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                     value={cashTendered}
                     onChange={(e) => setCashTendered(e.target.value)}
                     placeholder={total.toFixed(2)}
-                    className="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl py-2.5 pl-9 pr-4 text-xl font-bold font-mono text-amber-400 focus:outline-none transition"
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-amber-500 rounded-xl py-2.5 pl-9 pr-4 text-xl font-bold font-mono text-amber-400 focus:outline-none transition"
                   />
                 </div>
               </div>
 
               {/* Quick Cash Presets: Exact, $5, $10, $20, $50, $100 */}
               <div className="space-y-1.5">
-                <span className="text-[10px] uppercase font-bold text-stone-400 block tracking-wider">
+                <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider">
                   Quick Denomination Buttons
                 </span>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => setCashTendered(total.toFixed(2))}
-                    className="px-3 py-1.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-600/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition cursor-pointer"
                   >
                     Exact (${total.toFixed(2)})
                   </button>
@@ -477,7 +477,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                       key={amt}
                       type="button"
                       onClick={() => setCashTendered(amt.toString())}
-                      className="px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-200 text-xs font-bold transition font-mono cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold transition font-mono cursor-pointer"
                     >
                       ${amt}
                     </button>
@@ -489,8 +489,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
               <div
                 className={`p-4 rounded-xl border flex items-center justify-between ${
                   numericTendered >= total
-                    ? 'bg-emerald-950/40 border-emerald-600/50 text-emerald-300'
-                    : 'bg-rose-950/40 border-rose-600/50 text-rose-300'
+                    ? 'bg-emerald-50 border-emerald-600/50 text-emerald-300'
+                    : 'bg-rose-50/40 border-rose-600/50 text-rose-300'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
@@ -515,13 +515,13 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
           {/* KHQR VIEW: Clean & Modern Official NBC Bakong KHQR */}
           {(paymentMethod === 'KHQR' || paymentMethod === 'QR_CODE') && (
-            <div className="p-6 rounded-3xl bg-stone-950/90 border border-stone-800 text-center space-y-4 animate-fade-in shadow-2xl">
+            <div className="p-6 rounded-3xl bg-slate-50/90 border border-slate-200 text-center space-y-4 animate-fade-in shadow-2xl">
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-rose-500" />
                   <span>National Bank of Cambodia (NBC) KHQR</span>
                 </span>
-                <span className="text-[10px] bg-rose-950/80 text-rose-300 px-2.5 py-0.5 rounded-full border border-rose-800/80 font-mono flex items-center gap-1">
+                <span className="text-[10px] bg-rose-50/80 text-rose-300 px-2.5 py-0.5 rounded-full border border-rose-200/80 font-mono flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                   <span>{khqrData?.merchantId || 'sophara_len1@bkrt'}</span>
                 </span>
@@ -534,10 +534,10 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                     <QrCode className="w-5 h-5 text-rose-500 absolute inset-0 m-auto" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-stone-200">
+                    <p className="text-xs font-bold text-slate-800">
                       Generating Official KHQR Payload...
                     </p>
-                    <p className="text-[11px] text-stone-500 mt-0.5">
+                    <p className="text-[11px] text-slate-400 mt-0.5">
                       Establishing handshake with https://api-bakong.nbc.gov.kh
                     </p>
                   </div>
@@ -568,7 +568,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
                     {/* QR Code Canvas with Modern Corner Target Brackets & Laser Scan Sweep */}
                     <div className="p-4 bg-white flex flex-col items-center justify-center relative">
-                      <div className="relative p-2 bg-stone-50 rounded-2xl border border-stone-200/80 shadow-inner group">
+                      <div className="relative p-2 bg-slate-50 rounded-2xl border border-slate-200/80 shadow-inner group">
                         {/* 4 Camera Focus Brackets */}
                         <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-red-600 rounded-tl-sm pointer-events-none"></div>
                         <div className="absolute top-1 right-1 w-3 h-3 border-t-2 border-r-2 border-red-600 rounded-tr-sm pointer-events-none"></div>
@@ -587,13 +587,13 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
                       {/* Dynamic Price Display: Dual Currency USD & KHR */}
                       <div className="mt-3 text-center w-full space-y-0.5">
-                        <span className="text-xl font-black text-stone-900 font-mono tracking-tight block">
+                        <span className="text-xl font-black text-slate-900 font-mono tracking-tight block">
                           ${Number(khqrData.amount).toFixed(2)} USD
                         </span>
                         <span className="text-xs font-extrabold text-red-600 font-mono block">
                           ≈ ៛{Math.round(khqrData.amount * 4100).toLocaleString()} KHR
                         </span>
-                        <div className="flex items-center justify-center gap-1.5 text-[9px] text-stone-500 font-mono pt-1">
+                        <div className="flex items-center justify-center gap-1.5 text-[9px] text-slate-400 font-mono pt-1">
                           <span>Bill: {khqrData.billNumber}</span>
                           <span>•</span>
                           <span title={khqrData.md5}>MD5: {khqrData.md5 ? khqrData.md5.substring(0, 8) + '...' : ''}</span>
@@ -602,8 +602,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                     </div>
 
                     {/* Accepted Cambodian Banks Footer */}
-                    <div className="bg-stone-50 py-1.5 px-2 text-center border-t border-stone-200">
-                      <p className="text-[8px] font-bold text-stone-700 tracking-wider">
+                    <div className="bg-slate-50 py-1.5 px-2 text-center border-t border-slate-200">
+                      <p className="text-[8px] font-bold text-slate-700 tracking-wider">
                         BAKONG • ABA PAY • ACLEDA • WING • CANADIA • CHIP MONG
                       </p>
                     </div>
@@ -611,7 +611,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
                   {/* Real-Time Live Status Banner */}
                   {isKhqrPaid ? (
-                    <div className="p-4 rounded-2xl bg-emerald-950/80 border border-emerald-500 text-emerald-300 animate-bounce flex items-center justify-center gap-2.5 shadow-lg">
+                    <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-500 text-emerald-300 animate-bounce flex items-center justify-center gap-2.5 shadow-lg">
                       <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                       <span className="text-sm font-extrabold">
                         {isKhmer ? `✅ ${formatKhmerDisplayAnnouncement(total, 'USD')}! កំពុងបញ្ចប់ការបញ្ជាទិញ...` : `Payment Confirmed: $${total.toFixed(2)} USD! Finalizing order...`}
@@ -619,17 +619,17 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                     </div>
                   ) : (
                     <div className="space-y-2 max-w-md mx-auto">
-                      <div className="p-3 rounded-2xl bg-stone-900 border border-stone-800 flex items-center justify-between text-xs">
+                      <div className="p-3 rounded-2xl bg-white border border-slate-200 flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2.5">
                           <span className="relative flex h-2.5 w-2.5">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                           </span>
-                          <span className="text-stone-300 font-medium text-left">
+                          <span className="text-slate-700 font-medium text-left">
                             Listening for live customer transfer via Bakong...
                           </span>
                         </div>
-                        <span className="text-[10px] text-stone-500 font-mono bg-stone-950 px-2 py-0.5 rounded-lg border border-stone-800">
+                        <span className="text-[10px] text-slate-400 font-mono bg-slate-50 px-2 py-0.5 rounded-lg border border-slate-200">
                           Auto-Poll #{khqrPollCount}
                         </span>
                       </div>
@@ -638,12 +638,12 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                       {statusMessage && (
                         <div className={`p-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition animate-fade-in ${
                           statusMessage.type === 'success'
-                            ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-700/80'
+                            ? 'bg-emerald-50/80 text-emerald-300 border border-emerald-700/80'
                             : statusMessage.type === 'pending'
-                            ? 'bg-amber-950/60 text-amber-300 border border-amber-800/60'
+                            ? 'bg-amber-50/60 text-amber-300 border border-amber-200/60'
                             : statusMessage.type === 'error'
-                            ? 'bg-rose-950/60 text-rose-300 border border-rose-800/60'
-                            : 'bg-stone-900 text-stone-300 border border-stone-800'
+                            ? 'bg-rose-50/60 text-rose-300 border border-rose-200/60'
+                            : 'bg-slate-50 text-slate-700 border border-slate-200'
                         }`}>
                           <span>{statusMessage.text}</span>
                         </div>
@@ -658,7 +658,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                       type="button"
                       disabled={isCheckingManual || isKhqrPaid}
                       onClick={handleCheckBakongStatus}
-                      className="px-3.5 py-2 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 rounded-xl text-xs font-extrabold shadow-md transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-3.5 py-2 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-900 rounded-xl text-xs font-extrabold shadow-md transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       title="Directly ping NBC Bakong API to verify transaction MD5"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isCheckingManual ? 'animate-spin' : ''}`} />
@@ -681,29 +681,16 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                     <button
                       type="button"
                       onClick={handleCopyKhqr}
-                      className="px-3 py-2 bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-300 hover:text-stone-100 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
                       title="Copy EMVCo KHQR String for testing"
                     >
-                      {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-stone-400" />}
+                      {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
                       <span>{isCopied ? 'Copied!' : 'Copy KHQR'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundService.playCashRegisterSound();
-                        handleCompleteOrder();
-                      }}
-                      className="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer"
-                      title="Manual Cashier Settle"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Approve & Settle</span>
                     </button>
                   </div>
                 </>
               ) : (
-                <div className="p-4 text-xs text-rose-400 bg-rose-950/40 rounded-xl border border-rose-800">
+                <div className="p-4 text-xs text-rose-400 bg-rose-50/40 rounded-xl border border-rose-200">
                   Failed to load Bakong QR code. Please check internet connection.
                 </div>
               )}
@@ -712,25 +699,25 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
           {/* CARD / TERMINAL VIEW: Push Total to Connected Card Reader */}
           {paymentMethod === 'CARD' && (
-            <div className="p-6 rounded-2xl bg-stone-950/80 border border-stone-800 text-center space-y-4 animate-fade-in">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-sky-950/60 border border-sky-800/60 flex items-center justify-center text-sky-400 shadow-lg">
+            <div className="p-6 rounded-2xl bg-slate-50/80 border border-slate-200 text-center space-y-4 animate-fade-in">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-sky-50/60 border border-sky-200/60 flex items-center justify-center text-sky-400 shadow-lg">
                 <CreditCard className="w-8 h-8 animate-pulse" />
               </div>
 
               <div>
-                <h4 className="text-sm font-bold text-stone-200">
+                <h4 className="text-sm font-bold text-slate-800">
                   {terminalStatus === 'READY'
                     ? 'Total Pushed to PAX A920 Terminal'
                     : terminalStatus === 'PROCESSING'
                     ? 'Reading Smart Chip / Contactless...'
                     : 'Payment Authorized & Settled!'}
                 </h4>
-                <p className="text-xs text-stone-400 mt-1 font-mono">
+                <p className="text-xs text-slate-500 mt-1 font-mono">
                   Amount: <strong className="text-sky-400 text-sm">${total.toFixed(2)}</strong> (Terminal #01)
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-stone-900/80 border border-stone-800 text-xs text-stone-400 max-w-xs mx-auto">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 max-w-xs mx-auto">
                 <div className="flex justify-between py-1">
                   <span>Terminal State:</span>
                   <span className="text-emerald-400 font-bold flex items-center gap-1">
@@ -740,7 +727,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                 </div>
                 <div className="flex justify-between py-1">
                   <span>Accepted:</span>
-                  <span className="text-stone-200">Visa, Mastercard, UnionPay</span>
+                  <span className="text-slate-800">Visa, Mastercard, UnionPay</span>
                 </div>
               </div>
 
@@ -762,8 +749,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
           {/* Loyalty Score Notice */}
           {linkedCustomer && (
-            <div className="p-3 rounded-xl bg-amber-950/20 border border-amber-800/40 flex items-center justify-between text-xs">
-              <span className="text-stone-300 flex items-center gap-1.5">
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200/40 flex items-center justify-between text-xs">
+              <span className="text-slate-700 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                 <span>Loyalty Award on Completion:</span>
               </span>
@@ -775,33 +762,60 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
         </div>
 
         {/* Modal Footer */}
-        <div className="p-6 border-t border-stone-800 bg-stone-950/90 flex items-center gap-3">
+        <div className="p-6 border-t border-slate-200 bg-slate-50/90 flex items-center gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-3 px-4 rounded-xl border border-stone-700 text-stone-300 hover:bg-stone-800 font-semibold text-xs transition cursor-pointer"
+            className="flex-1 py-3 px-4 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold text-xs transition cursor-pointer"
           >
             Cancel
           </button>
 
-          <button
-            type="button"
-            onClick={handleCompleteOrder}
-            disabled={isProcessing || !isCashSufficient}
-            className="flex-2 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-stone-950 font-bold text-xs shadow-lg shadow-amber-950/50 transition duration-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
-          >
-            {isProcessing ? (
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 border-2 border-stone-950 border-t-transparent rounded-full animate-spin"></div>
-                <span>Syncing Inventory & Dispatching Ticket...</span>
+          {paymentMethod === 'KHQR' || paymentMethod === 'QR_CODE' ? (
+            /* Automated Status Bar for Scan Payment: Checks auto only! */
+            <div className="flex-2 flex items-center gap-2">
+              <div className={`flex-1 py-3 px-4 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
+                isKhqrPaid 
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-800' 
+                  : 'bg-emerald-50/80 border-emerald-200 text-emerald-800'
+              }`}>
+                {isKhqrPaid ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>✅ {isKhmer ? 'បានទូទាត់ជោគជ័យ! កំពុងបញ្ចប់...' : 'Payment Detected! Finalizing Order...'}</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="relative flex h-2.5 w-2.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span>{isKhmer ? 'កំពុងត្រួតពិនិត្យស្វ័យប្រវត្ត • ស្កេនដើម្បីបញ្ចប់' : 'Auto-Checking: Waiting for Customer Scan...'}</span>
+                  </>
+                )}
               </div>
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Confirm & Settle Order (${total.toFixed(2)})</span>
-              </div>
-            )}
-          </button>
+            </div>
+          ) : (
+            /* Manual Settle Button for Cash & Card */
+            <button
+              type="button"
+              onClick={handleCompleteOrder}
+              disabled={isProcessing || !isCashSufficient}
+              className="flex-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition duration-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {isProcessing ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <span>Syncing Inventory & Dispatching Ticket...</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Confirm & Settle Order (${total.toFixed(2)})</span>
+                </div>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </div>

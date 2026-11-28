@@ -247,14 +247,14 @@ export const LiveDeviceMap = ({
         <div class="relative cursor-pointer group" style="transform: translate(-50%, -50%);">
           <div class="relative w-6 h-6 rounded-full flex items-center justify-center font-black text-[11px] border-2 shadow-lg transition-transform group-hover:scale-125 ${
             isLatest
-              ? 'bg-rose-600 border-white text-white animate-pulse shadow-rose-950'
+              ? 'bg-rose-600 border-white text-white animate-pulse'
               : isStart
-              ? 'bg-emerald-600 border-white text-white shadow-emerald-950'
-              : 'bg-stone-900 border-amber-400 text-amber-300'
+              ? 'bg-emerald-600 border-white text-white'
+              : 'bg-white border-emerald-500 text-emerald-700'
           }">
             ${isLatest ? '📍' : stopNum}
           </div>
-          <div class="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 rounded bg-stone-950/95 border border-stone-800 text-[9px] font-mono font-bold text-amber-200 pointer-events-none shadow">
+          <div class="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 rounded bg-white/95 border border-slate-200 text-[9px] font-mono font-bold text-emerald-700 pointer-events-none shadow">
             ${timeStr}
           </div>
         </div>
@@ -303,18 +303,18 @@ export const LiveDeviceMap = ({
           ` : ''}
           <div class="relative flex items-center justify-center w-8 h-8 rounded-full border-2 ${
             isSelected
-              ? 'bg-amber-500 border-white text-stone-950 scale-125 shadow-xl shadow-amber-500/50'
+              ? 'bg-emerald-600 border-white text-white scale-125 shadow-xl'
               : isActive
-              ? 'bg-emerald-600 border-emerald-300 text-white shadow-lg shadow-emerald-950/80'
-              : 'bg-stone-800 border-stone-600 text-stone-300 shadow-md'
+              ? 'bg-emerald-600 border-emerald-200 text-white shadow-lg'
+              : 'bg-white border-slate-300 text-slate-700 shadow-md'
           } transition-all duration-300 hover:scale-125">
             <span class="text-[11px] font-black tracking-tight">${(s.deviceType === 'Phone' || s.deviceType === 'Mobile') ? '📱' : (s.flag || '🇰🇭')}</span>
             ${isActive ? `
-              <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border border-stone-900 rounded-full"></span>
+              <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border border-white rounded-full"></span>
             ` : ''}
           </div>
-          <div class="absolute top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-stone-950/90 backdrop-blur-md border border-stone-700/80 shadow-lg text-[10px] font-bold text-stone-100 pointer-events-none flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-stone-500'}"></span>
+          <div class="absolute top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-white/95 backdrop-blur-md border border-slate-200 shadow-md text-[10px] font-bold text-slate-900 pointer-events-none flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
             <span>${s.userName || 'Station'}</span>
           </div>
         </div>
@@ -528,10 +528,10 @@ export const LiveDeviceMap = ({
             const gpsHtml = `
               <div class="relative flex items-center justify-center cursor-pointer" style="transform: translate(-50%, -50%);">
                 <div class="absolute -inset-4 rounded-full bg-cyan-500/30 animate-ping"></div>
-                <div class="relative w-8 h-8 rounded-full bg-cyan-600 border-2 border-white text-white flex items-center justify-center shadow-xl shadow-cyan-950">
+                <div class="relative w-8 h-8 rounded-full bg-cyan-600 border-2 border-white text-white flex items-center justify-center shadow-xl">
                   <span class="text-xs">📍</span>
                 </div>
-                <div class="absolute top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-cyan-950/95 border border-cyan-500 text-[10px] font-bold text-cyan-200">
+                <div class="absolute top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-cyan-50/95 border border-cyan-300 text-[10px] font-bold text-cyan-800 shadow-sm">
                   ${isKhmer ? 'ឧបករណ៍បច្ចុប្បន្នរបស់អ្នក' : 'Your Live Device'}
                 </div>
               </div>
@@ -560,30 +560,30 @@ export const LiveDeviceMap = ({
   if (isModal && !isOpen) return null;
 
   const content = (
-    <div className={`relative flex flex-col bg-stone-950 border border-stone-800 rounded-2xl overflow-hidden shadow-2xl ${className} ${isFullscreen ? 'fixed inset-0 z-[100] rounded-none border-0' : 'h-[660px]'}`}>
+    <div className={`relative flex flex-col bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xl ${className} ${isFullscreen ? 'fixed inset-0 z-[100] rounded-none border-0' : 'h-[660px]'}`}>
       
       {/* Top Map Toolbar */}
-      <div className="z-10 bg-stone-900/95 backdrop-blur-md border-b border-stone-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="z-10 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         {/* Left: Title, Live Stats & Beacon Status */}
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center text-white shadow-lg shadow-amber-950/50">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm">
             <Globe className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-extrabold text-sm text-stone-100 tracking-tight">
+              <h3 className="font-extrabold text-sm text-slate-900 tracking-tight">
                 {isKhmer ? 'ផែនទីផ្ទៀងផ្ទាត់ទីតាំង & ផ្លូវធ្វើដំណើរផ្ទាល់' : 'Real-Time Device Location & Travel Tracker'}
               </h3>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono text-[10px] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span>{activeCount} {isKhmer ? 'ស្ថានីយ Online' : 'Stations Online'}</span>
               </span>
             </div>
-            <p className="text-[11px] text-stone-400 flex items-center gap-1.5 mt-0.5">
-              <Route className="w-3.5 h-3.5 text-amber-400" />
-              <span>{isKhmer ? 'ចម្ងាយធ្វើសរុប:' : 'Total Distance:'} <strong className="text-amber-300 font-mono">{travelStats.totalDistanceKm} km</strong> ({travelStats.totalStops} {isKhmer ? 'ទីតាំង' : 'Checkpoints'})</span>
+            <p className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
+              <Route className="w-3.5 h-3.5 text-emerald-600" />
+              <span>{isKhmer ? 'ចម្ងាយធ្វើសរុប:' : 'Total Distance:'} <strong className="text-emerald-700 font-mono">{travelStats.totalDistanceKm} km</strong> ({travelStats.totalStops} {isKhmer ? 'ទីតាំង' : 'Checkpoints'})</span>
               <span>•</span>
-              <span className="font-mono text-[10px] text-stone-500">{lastRefreshed.toLocaleTimeString()}</span>
+              <span className="font-mono text-[10px] text-slate-500">{lastRefreshed.toLocaleTimeString()}</span>
             </p>
           </div>
         </div>
@@ -596,12 +596,12 @@ export const LiveDeviceMap = ({
             onClick={() => setShowTravelRoute(!showTravelRoute)}
             className={`px-2.5 py-1.5 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition cursor-pointer ${
               showTravelRoute
-                ? 'bg-amber-500/20 border-amber-500/40 text-amber-300 shadow'
-                : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-700 shadow-xs'
+                : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900'
             }`}
             title={isKhmer ? 'បង្ហាញ ឬលាក់ផ្លូវធ្វើដំណើរ' : 'Toggle Device Travel Path'}
           >
-            <Route className="w-3.5 h-3.5 text-amber-400" />
+            <Route className="w-3.5 h-3.5 text-emerald-600" />
             <span>{isKhmer ? 'ផ្លូវធ្វើដំណើរ' : 'Travel Path'}</span>
           </button>
 
@@ -611,35 +611,35 @@ export const LiveDeviceMap = ({
             onClick={() => setIsLiveBeaconActive(!isLiveBeaconActive)}
             className={`px-2.5 py-1.5 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition cursor-pointer ${
               isLiveBeaconActive
-                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 animate-pulse'
-                : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-700 animate-pulse'
+                : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900'
             }`}
             title={isKhmer ? 'បើកការចាប់យក GPS ពេលធ្វើដំណើរ' : 'Toggle Live GPS Beacon'}
           >
-            <Radio className="w-3.5 h-3.5 text-emerald-400" />
+            <Radio className="w-3.5 h-3.5 text-emerald-600" />
             <span>{isLiveBeaconActive ? (isKhmer ? 'Beacon កំពុងដើរ' : 'Beacon Active') : (isKhmer ? 'Beacon GPS' : 'Live Beacon')}</span>
           </button>
 
           {/* Map Layer Switcher */}
-          <div className="flex items-center p-0.5 rounded-xl bg-stone-950 border border-stone-800 text-[11px] font-bold">
+          <div className="flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold">
             <button
               type="button"
               onClick={() => setActiveLayer('dark')}
-              className={`px-2.5 py-1 rounded-lg transition ${activeLayer === 'dark' ? 'bg-stone-800 text-amber-300 shadow' : 'text-stone-400 hover:text-stone-200'}`}
+              className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${activeLayer === 'dark' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-500 hover:text-slate-900'}`}
             >
               Dark
             </button>
             <button
               type="button"
               onClick={() => setActiveLayer('street')}
-              className={`px-2.5 py-1 rounded-lg transition ${activeLayer === 'street' ? 'bg-stone-800 text-amber-300 shadow' : 'text-stone-400 hover:text-stone-200'}`}
+              className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${activeLayer === 'street' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-500 hover:text-slate-900'}`}
             >
               Street
             </button>
             <button
               type="button"
               onClick={() => setActiveLayer('satellite')}
-              className={`px-2.5 py-1 rounded-lg transition ${activeLayer === 'satellite' ? 'bg-stone-800 text-amber-300 shadow' : 'text-stone-400 hover:text-stone-200'}`}
+              className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${activeLayer === 'satellite' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-500 hover:text-slate-900'}`}
             >
               Satellite
             </button>
@@ -650,7 +650,7 @@ export const LiveDeviceMap = ({
             type="button"
             onClick={handleLocateMyDevice}
             disabled={isLocatingUser}
-            className="px-2.5 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+            className="px-2.5 py-1.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
             title={isKhmer ? 'ស្វែងរកទីតាំងឧបករណ៍បច្ចុប្បន្ន' : 'Locate My Station (GPS)'}
           >
             <Crosshair className={`w-3.5 h-3.5 ${isLocatingUser ? 'animate-spin' : ''}`} />
@@ -661,7 +661,7 @@ export const LiveDeviceMap = ({
           <button
             type="button"
             onClick={loadTravelData}
-            className="p-1.5 rounded-xl bg-stone-800 hover:bg-stone-750 border border-stone-700 text-stone-300 hover:text-stone-100 transition cursor-pointer"
+            className="p-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 transition cursor-pointer"
             title={isKhmer ? 'ទាញយកទិន្នន័យឡើងវិញ' : 'Refresh Data'}
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -671,7 +671,7 @@ export const LiveDeviceMap = ({
           <button
             type="button"
             onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-1.5 rounded-xl bg-stone-800 hover:bg-stone-750 border border-stone-700 text-stone-300 hover:text-stone-100 transition cursor-pointer"
+            className="p-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 transition cursor-pointer"
             title={isFullscreen ? 'ចាកចេញពីពេញអេក្រង់' : 'ពេញអេក្រង់'}
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -681,7 +681,7 @@ export const LiveDeviceMap = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl bg-stone-800 hover:bg-rose-500/20 border border-stone-700 hover:border-rose-500/40 text-stone-300 hover:text-rose-300 transition cursor-pointer"
+              className="p-1.5 rounded-xl bg-slate-50 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -693,26 +693,26 @@ export const LiveDeviceMap = ({
       <div className="relative flex-1 w-full h-full overflow-hidden">
         
         {/* Leaflet Canvas */}
-        <div ref={mapContainerRef} className="absolute inset-0 z-0 w-full h-full bg-stone-950" />
+        <div ref={mapContainerRef} className="absolute inset-0 z-0 w-full h-full bg-slate-100" />
 
         {/* Floating Travel Route Playback Bar (bottom center) */}
         {showTravelRoute && activeRoutePoints.length > 1 && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-stone-950/95 backdrop-blur-xl border border-stone-800 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-3 pointer-events-auto">
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl px-4 py-2.5 shadow-xl flex items-center gap-3 pointer-events-auto">
             {/* Play/Pause Button */}
             <button
               type="button"
               onClick={() => setIsPlayingRoute(!isPlayingRoute)}
-              className="w-8 h-8 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 flex items-center justify-center font-bold shadow-lg transition cursor-pointer active:scale-95"
+              className="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center font-bold shadow-xs transition cursor-pointer active:scale-95"
               title={isPlayingRoute ? 'Pause Route' : 'Play Travel Animation'}
             >
-              {isPlayingRoute ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-stone-950 ml-0.5" />}
+              {isPlayingRoute ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-white ml-0.5" />}
             </button>
 
             {/* Reset Button */}
             <button
               type="button"
               onClick={handleResetPlayback}
-              className="p-1.5 rounded-xl bg-stone-900 hover:bg-stone-850 text-stone-400 hover:text-stone-200 border border-stone-800 transition cursor-pointer"
+              className="p-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-slate-900 border border-slate-200 transition cursor-pointer"
               title="Reset Travel Animation"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -722,18 +722,18 @@ export const LiveDeviceMap = ({
             <button
               type="button"
               onClick={() => setPlaybackSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}
-              className="px-2 py-1 rounded-lg bg-stone-900 border border-stone-800 text-[10px] font-mono font-bold text-amber-300 hover:bg-stone-850 transition"
+              className="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[10px] font-mono font-bold text-emerald-700 hover:bg-slate-100 transition cursor-pointer"
               title="Playback Speed"
             >
               {playbackSpeed}x Speed
             </button>
 
             {/* Current Stop Indicator */}
-            <div className="hidden sm:flex items-center gap-2 border-l border-stone-800 pl-3">
-              <span className="text-[11px] font-bold text-stone-200">
+            <div className="hidden sm:flex items-center gap-2 border-l border-slate-200 pl-3">
+              <span className="text-[11px] font-bold text-slate-800">
                 {isKhmer ? 'ចំណតទី' : 'Stop'} {playbackIndex + 1} / {activeRoutePoints.length}
               </span>
-              <span className="text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+              <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                 {activeRoutePoints[playbackIndex]?.speed || 0} km/h
               </span>
             </div>
@@ -755,13 +755,13 @@ export const LiveDeviceMap = ({
                     mapInstanceRef.current.flyTo([s.effectiveLat, s.effectiveLon], 15, { duration: 1 });
                   }
                 }}
-                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border backdrop-blur-md transition flex items-center gap-1.5 shadow-lg ${
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border backdrop-blur-md transition flex items-center gap-1.5 shadow-sm cursor-pointer ${
                   isSelected
-                    ? 'bg-amber-500 text-stone-950 border-amber-400 font-black scale-105'
-                    : 'bg-stone-900/90 text-stone-200 border-stone-700/80 hover:bg-stone-800'
+                    ? 'bg-emerald-600 text-white border-emerald-600 font-bold scale-105'
+                    : 'bg-white/95 text-slate-800 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-stone-500'}`} />
+                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-slate-400'}`} />
                 <span className="text-[11px]">
                   {s.deviceType === 'Phone' || s.deviceType === 'Mobile' ? '📱' : s.deviceType === 'Tablet' ? '📟' : s.deviceType?.includes('POS') ? '📠' : '🖥️'}
                 </span>
@@ -774,32 +774,32 @@ export const LiveDeviceMap = ({
 
         {/* Selected Session Inspector Overlay Card */}
         {selectedSession && (
-          <div className="absolute top-14 right-4 sm:w-96 z-10 bg-stone-950/95 backdrop-blur-xl border border-stone-800 rounded-2xl p-4 shadow-2xl animate-in fade-in slide-in-from-right-3 duration-200 pointer-events-auto">
-            <div className="flex items-start justify-between gap-3 border-b border-stone-850 pb-3">
+          <div className="absolute top-14 right-4 sm:w-96 z-10 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl p-4 shadow-xl animate-in fade-in slide-in-from-right-3 duration-200 pointer-events-auto">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-rose-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 font-extrabold text-sm">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 font-extrabold text-sm">
                   {selectedSession.userName?.slice(0, 2).toUpperCase() || 'POS'}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h4 className="font-extrabold text-sm text-stone-100">{selectedSession.userName}</h4>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300">
+                    <h4 className="font-extrabold text-sm text-slate-900">{selectedSession.userName}</h4>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-50 border border-emerald-200 text-emerald-700">
                       {selectedSession.userRole || 'CASHIER'}
                     </span>
                     {selectedSession.isDemo ? (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-stone-800 text-stone-400 border border-stone-700">
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-600 border border-slate-200">
                         🧪 Demo Sample
                       </span>
                     ) : (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-700 flex items-center gap-1 shadow-xs">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         🟢 Real Live
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-stone-400 flex items-center gap-1 mt-0.5">
-                    <MapPin className="w-3 h-3 text-rose-400 shrink-0" />
-                    <span className="font-semibold text-rose-300 truncate">
+                  <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                    <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
+                    <span className="font-semibold text-rose-600 truncate">
                       {selectedSession.location || 'Phnom Penh, Cambodia 🇰🇭'}
                     </span>
                   </p>
@@ -809,7 +809,7 @@ export const LiveDeviceMap = ({
               <button
                 type="button"
                 onClick={() => setSelectedSession(null)}
-                className="p-1 rounded-lg text-stone-400 hover:text-stone-200 hover:bg-stone-800 transition"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -817,63 +817,63 @@ export const LiveDeviceMap = ({
 
             {/* Session Audit Grid */}
             <div className="grid grid-cols-2 gap-2 pt-3 text-xs">
-              <div className="p-2 rounded-xl bg-stone-900/80 border border-stone-850">
-                <span className="text-[10px] uppercase font-bold text-stone-500 block">
+              <div className="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-[10px] uppercase font-bold text-slate-500 block">
                   {isKhmer ? 'ម៉ាកយីហោ (Brand)' : 'Device Brand'}
                 </span>
                 {(() => {
                   const b = getBrandBadge(selectedSession.brand || selectedSession.deviceModel);
                   return (
-                    <span className="font-extrabold text-amber-300 text-[11px] truncate flex items-center gap-1.5 mt-0.5">
+                    <span className="font-extrabold text-emerald-700 text-[11px] truncate flex items-center gap-1.5 mt-0.5">
                       <span>{b.icon}</span>
-                      <strong className="text-stone-100">{b.name}</strong>
+                      <strong className="text-slate-900">{b.name}</strong>
                     </span>
                   );
                 })()}
               </div>
 
-              <div className="p-2 rounded-xl bg-stone-900/80 border border-stone-850">
-                <span className="text-[10px] uppercase font-bold text-stone-500 block">
+              <div className="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-[10px] uppercase font-bold text-slate-500 block">
                   {isKhmer ? 'អាសយដ្ឋាន IP' : 'IP Address'}
                 </span>
-                <span className="font-mono font-bold text-cyan-300 text-[11px] truncate block mt-0.5">
+                <span className="font-mono font-bold text-cyan-700 text-[11px] truncate block mt-0.5">
                   {selectedSession.ipAddress || '127.0.0.1'}
                 </span>
               </div>
 
-              <div className="p-2 rounded-xl bg-stone-900/80 border border-stone-850">
-                <span className="text-[10px] uppercase font-bold text-stone-500 block">
+              <div className="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-[10px] uppercase font-bold text-slate-500 block">
                   {isKhmer ? 'កូអរដោនេ GPS' : 'GPS Coordinates'}
                 </span>
-                <span className="font-mono font-bold text-amber-300 text-[11px] truncate block mt-0.5">
+                <span className="font-mono font-bold text-emerald-700 text-[11px] truncate block mt-0.5">
                   {selectedSession.effectiveLat.toFixed(4)}°, {selectedSession.effectiveLon.toFixed(4)}°
                 </span>
               </div>
 
-              <div className="p-2 rounded-xl bg-stone-900/80 border border-stone-850">
-                <span className="text-[10px] uppercase font-bold text-stone-500 block">
+              <div className="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-[10px] uppercase font-bold text-slate-500 block">
                   {isKhmer ? 'ឧបករណ៍ & OS' : 'Device & OS'}
                 </span>
-                <span className="font-semibold text-stone-200 text-[11px] truncate block mt-0.5 flex items-center gap-1">
+                <span className="font-semibold text-slate-800 text-[11px] truncate block mt-0.5 flex items-center gap-1">
                   <span>{selectedSession.deviceType === 'Phone' || selectedSession.deviceType === 'Mobile' ? '📱' : selectedSession.deviceType === 'Tablet' ? '📟' : '🖥️'}</span>
                   <span className="truncate">{selectedSession.deviceModel || selectedSession.os || 'Windows 11'}</span>
                 </span>
               </div>
 
-              <div className="p-2 rounded-xl bg-stone-900/80 border border-stone-850 col-span-2">
-                <span className="text-[10px] uppercase font-bold text-stone-500 block">
+              <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 col-span-2">
+                <span className="text-[10px] uppercase font-bold text-slate-500 block">
                   {isKhmer ? 'អ្នកផ្គត់ផ្គង់ ISP' : 'ISP Provider'}
                 </span>
-                <span className="font-semibold text-emerald-300 text-[11px] truncate block mt-0.5">
+                <span className="font-semibold text-emerald-700 text-[11px] truncate block mt-0.5">
                   {selectedSession.isp || 'Smart / CamNet'}
                 </span>
               </div>
             </div>
 
             {/* Actions */}
-            <div className="mt-3 pt-2.5 border-t border-stone-850 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-mono text-stone-500">
-                Status: <strong className={selectedSession.status === 'ACTIVE' ? 'text-emerald-400' : 'text-stone-400'}>{selectedSession.status}</strong>
+            <div className="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-mono text-slate-500">
+                Status: <strong className={selectedSession.status === 'ACTIVE' ? 'text-emerald-600' : 'text-slate-500'}>{selectedSession.status}</strong>
               </span>
 
               <div className="flex items-center gap-1.5">
@@ -890,10 +890,10 @@ export const LiveDeviceMap = ({
                       });
                     }
                   }}
-                  className="px-2.5 py-1.5 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 font-bold text-xs flex items-center gap-1 transition cursor-pointer shadow"
+                  className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs flex items-center gap-1 transition cursor-pointer shadow-xs"
                   title={isKhmer ? 'បន្លឺសំឡេងរោទ៍ Alarm' : 'Send Sound Alarm'}
                 >
-                  <BellRing className="w-3.5 h-3.5 text-rose-400" />
+                  <BellRing className="w-3.5 h-3.5 text-rose-600" />
                   <span className="hidden sm:inline">{isKhmer ? 'រោទ៍' : 'Alarm'}</span>
                 </button>
 
@@ -901,7 +901,7 @@ export const LiveDeviceMap = ({
                   <button
                     type="button"
                     onClick={() => onOpenRemoteDevice(selectedSession)}
-                    className="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md"
+                    className="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs"
                     title={isKhmer ? 'បើកមើលអេក្រង់ឧបករណ៍នេះ' : 'Open Remote Device Screen'}
                   >
                     <Smartphone className="w-3.5 h-3.5" />
@@ -913,7 +913,7 @@ export const LiveDeviceMap = ({
                   href={selectedSession.mapsUrl || `https://www.google.com/maps?q=${selectedSession.effectiveLat},${selectedSession.effectiveLon}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-amber-950 transition"
+                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition"
                 >
                   <Navigation className="w-3.5 h-3.5" />
                   <span>Google Maps</span>
@@ -930,7 +930,7 @@ export const LiveDeviceMap = ({
 
   if (isModal) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200">
         <div className="w-full max-w-5xl">
           {content}
         </div>

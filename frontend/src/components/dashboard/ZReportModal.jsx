@@ -97,19 +97,19 @@ export const ZReportModal = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-      <div className="bg-stone-900 border border-stone-800 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
+      <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="p-6 border-b border-stone-800 flex items-center justify-between bg-stone-950/70">
+        <div className="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-600/20 border border-amber-500/30 flex items-center justify-center text-amber-500 shadow-md">
               <Receipt className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-stone-100">
+              <h3 className="text-lg font-bold text-slate-900">
                 {isKhmer ? 'របាយការណ៍បិទវេន (End-of-Shift Z-Report)' : 'End-of-Shift Z-Report'}
               </h3>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 {isKhmer 
                   ? 'បិទបញ្ជរគិតប្រាក់ • ផ្ទៀងផ្ទាត់សាច់ប្រាក់ក្នុងថត & ត្រួតពិនិត្យគម្លាត'
                   : 'Register Closure • Cash Drawer Reconciliation & Variance Verification'}
@@ -118,7 +118,7 @@ export const ZReportModal = ({ isOpen, onClose }) => {
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -127,29 +127,29 @@ export const ZReportModal = ({ isOpen, onClose }) => {
         {/* Report Content */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1">
           {/* Shift Details Banner */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-stone-950/60 border border-stone-800 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
             <div>
-              <span className="text-stone-500 uppercase tracking-wider text-[10px] block">
+              <span className="text-slate-400 uppercase tracking-wider text-[10px] block">
                 {isKhmer ? 'អ្នកកាន់វេន' : 'Current Operator'}
               </span>
-              <span className="font-bold text-stone-200">{user?.name}</span>
+              <span className="font-bold text-slate-800">{user?.name}</span>
             </div>
             <div>
-              <span className="text-stone-500 uppercase tracking-wider text-[10px] block">
+              <span className="text-slate-400 uppercase tracking-wider text-[10px] block">
                 {isKhmer ? 'បញ្ជរ' : 'Terminal'}
               </span>
-              <span className="font-bold text-stone-200">{isKhmer ? 'បញ្ជរ #01' : 'Register #01'}</span>
+              <span className="font-bold text-slate-800">{isKhmer ? 'បញ្ជរ #01' : 'Register #01'}</span>
             </div>
             <div>
-              <span className="text-stone-500 uppercase tracking-wider text-[10px] block">
+              <span className="text-slate-400 uppercase tracking-wider text-[10px] block">
                 {isKhmer ? 'វិក្កយបត្រ' : 'Tickets Handled'}
               </span>
-              <span className="font-bold text-stone-200">
+              <span className="font-bold text-slate-800">
                 {isKhmer ? `${shiftMetrics.ticketCount} វិក្កយបត្រ` : `${shiftMetrics.ticketCount} orders`}
               </span>
             </div>
             <div>
-              <span className="text-stone-500 uppercase tracking-wider text-[10px] block">
+              <span className="text-slate-400 uppercase tracking-wider text-[10px] block">
                 {isKhmer ? 'ស្ថានភាពវេន' : 'Shift Status'}
               </span>
               <span className="font-bold text-emerald-400">
@@ -159,43 +159,43 @@ export const ZReportModal = ({ isOpen, onClose }) => {
           </div>
 
           {/* Cash Drawer Reconciliation Summary */}
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-stone-950 to-stone-900 border border-amber-500/30 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 shadow-xs space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-amber-700 flex items-center gap-2">
               <Calculator className="w-4 h-4" />
               <span>{isKhmer ? 'រូបមន្តផ្ទៀងផ្ទាត់សាច់ប្រាក់' : 'Cash Balancing Formula'}</span>
             </h4>
 
-            <div className="space-y-1.5 text-xs text-stone-300 font-mono">
-              <div className="flex justify-between py-1 border-b border-stone-800">
-                <span className="text-stone-400 font-sans">
+            <div className="space-y-1.5 text-xs text-slate-700 font-mono">
+              <div className="flex justify-between py-1 border-b border-slate-200">
+                <span className="text-slate-500 font-sans">
                   {isKhmer ? 'សាច់ប្រាក់ដើមគ្រា (ពេលបើកវេន):' : 'Starting Float (Opening Cash):'}
                 </span>
                 <span className="font-bold">${shiftMetrics.startingFloat.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-stone-800 text-emerald-400">
+              <div className="flex justify-between py-1 border-b border-slate-200 text-emerald-400">
                 <span className="font-sans">
                   {isKhmer ? '+ ការលក់ជាសាច់ប្រាក់សុទ្ធ:' : '+ Cash Sales Volume:'}
                 </span>
                 <span className="font-bold">+${shiftMetrics.cashSales.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-stone-800 text-stone-400">
+              <div className="flex justify-between py-1 border-b border-slate-200 text-slate-500">
                 <span className="font-sans">
                   {isKhmer ? '- សងប្រាក់ត្រឡប់ / ចំណាយ:' : '- Cash Refunds / Payouts:'}
                 </span>
                 <span className="font-bold">-${shiftMetrics.refunds.toFixed(2)}</span>
               </div>
               {user?.role === 'CASHIER' ? (
-                <div className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-sky-950/40 border border-sky-800/60 text-sky-300 text-xs font-semibold">
+                <div className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-semibold">
                   <span className="flex items-center gap-2 font-sans">
                     <Lock className="w-4 h-4 text-sky-400" />
                     <span>{isKhmer ? 'សាច់ប្រាក់រំពឹងទុកក្នុងថត:' : 'Expected Cash in Drawer:'}</span>
                   </span>
-                  <span className="font-mono text-stone-400 italic">
+                  <span className="font-mono text-slate-500 italic">
                     {isKhmer ? '🔒 លាក់សាច់ប្រាក់ (ប្រព័ន្ធ Blind Cash Drop)' : '🔒 Hidden (Blind Cash Drop)'}
                   </span>
                 </div>
               ) : (
-                <div className="flex justify-between py-2 text-sm font-extrabold text-amber-400 bg-amber-950/20 px-3 rounded-xl border border-amber-800/40">
+                <div className="flex justify-between py-2 text-sm font-extrabold text-amber-700 bg-amber-50 px-3 rounded-xl border border-amber-200 text-amber-900">
                   <span className="font-sans">
                     {isKhmer ? '= សាច់ប្រាក់រំពឹងទុកក្នុងថត:' : '= Expected Cash in Drawer:'}
                   </span>
@@ -208,13 +208,13 @@ export const ZReportModal = ({ isOpen, onClose }) => {
           {/* Physical Cash Count Section */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-stone-300">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 {isKhmer ? 'ចំនួនសាច់ប្រាក់ជាក់ស្តែងរាប់បាន ($)' : "Cashier's Physical Cash Count ($)"}
               </label>
               <button
                 type="button"
                 onClick={() => setUseDenomCalculator(!useDenomCalculator)}
-                className="text-xs text-amber-500 hover:text-amber-400 font-semibold cursor-pointer"
+                className="text-xs text-amber-500 hover:text-amber-700 font-semibold cursor-pointer"
               >
                 {useDenomCalculator 
                   ? (isKhmer ? 'ប្តូរទៅបញ្ចូលសរុបរហ័ស' : 'Switch to Quick Total') 
@@ -224,18 +224,18 @@ export const ZReportModal = ({ isOpen, onClose }) => {
 
             {!useDenomCalculator ? (
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-500 font-bold">$</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
                 <input
                   type="number"
                   step="0.01"
                   value={physicalCountInput}
                   onChange={(e) => setPhysicalCountInput(e.target.value)}
                   placeholder="0.00"
-                  className="w-full bg-stone-950 border border-stone-800 focus:border-amber-500 rounded-xl py-3 pl-9 pr-4 text-lg font-bold font-mono text-amber-400 focus:outline-none"
+                  className="w-full bg-white border border-slate-300 focus:border-emerald-500 rounded-xl py-3 pl-9 pr-4 text-lg font-bold font-mono text-slate-900 focus:outline-none shadow-xs"
                 />
               </div>
             ) : (
-              <div className="p-4 rounded-xl bg-stone-950 border border-stone-800 grid grid-cols-3 sm:grid-cols-4 gap-2 text-xs">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-3 sm:grid-cols-4 gap-2 text-xs">
                 {[
                   { key: 'b100', label: isKhmer ? 'ក្រដាស $100' : '$100 Bills' },
                   { key: 'b50', label: isKhmer ? 'ក្រដាស $50' : '$50 Bills' },
@@ -245,7 +245,7 @@ export const ZReportModal = ({ isOpen, onClose }) => {
                   { key: 'b1', label: isKhmer ? 'ក្រដាស $1' : '$1 Bills' }
                 ].map(({ key, label }) => (
                   <div key={key}>
-                    <span className="text-[10px] text-stone-400">{label}</span>
+                    <span className="text-[10px] text-slate-500">{label}</span>
                     <input
                       type="number"
                       min="0"
@@ -253,12 +253,12 @@ export const ZReportModal = ({ isOpen, onClose }) => {
                       onChange={(e) =>
                         setDenominations({ ...denominations, [key]: parseInt(e.target.value, 10) || 0 })
                       }
-                      className="w-full bg-stone-900 border border-stone-800 rounded px-2 py-1 text-center font-mono text-stone-100"
+                      className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-center font-mono text-slate-900"
                     />
                   </div>
                 ))}
                 <div>
-                  <span className="text-[10px] text-stone-400">
+                  <span className="text-[10px] text-slate-500">
                     {isKhmer ? 'កាក់ / ប្រាក់រាយ ($)' : 'Coins Value ($)'}
                   </span>
                   <input
@@ -269,7 +269,7 @@ export const ZReportModal = ({ isOpen, onClose }) => {
                     onChange={(e) =>
                       setDenominations({ ...denominations, coins: parseFloat(e.target.value) || 0 })
                     }
-                    className="w-full bg-stone-900 border border-stone-800 rounded px-2 py-1 text-center font-mono text-stone-100"
+                    className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-center font-mono text-slate-900"
                   />
                 </div>
               </div>
@@ -278,21 +278,21 @@ export const ZReportModal = ({ isOpen, onClose }) => {
 
           {/* Variance Outcome Display */}
           {user?.role === 'CASHIER' ? (
-            <div className="p-4 rounded-2xl border bg-stone-950 border-stone-800 text-stone-300 flex items-center justify-between">
+            <div className="p-4 rounded-2xl border bg-slate-50 border-slate-200 text-slate-700 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Lock className="w-5 h-5 text-sky-400 shrink-0" />
+                <Lock className="w-5 h-5 text-sky-500 shrink-0" />
                 <div>
-                  <h5 className="font-extrabold text-sm tracking-tight text-stone-100">
+                  <h5 className="font-extrabold text-sm tracking-tight text-slate-900">
                     {isKhmer ? 'ប្រព័ន្ធសុវត្ថិភាព Blind Cash Drop កំពុងដំណើរការ' : 'Blind Cash Drop Protection Active'}
                   </h5>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-slate-500">
                     {isKhmer
                       ? `ចំនួនសាច់ប្រាក់ដែលបានរាប់ ($${actualPhysicalCash.toFixed(2)}) ត្រូវបានរក្សាទុកជាការសម្ងាត់ និងបញ្ជូនទៅប្រធានហាងដើម្បីធ្វើសវនកម្ម។`
                       : `Your physical count ($${actualPhysicalCash.toFixed(2)}) is sealed and forwarded to Store Manager for shift audit.`}
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-950 text-sky-300 border border-sky-800 font-mono shrink-0">
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-mono shrink-0">
                 {isKhmer ? 'BLIND DROP' : 'BLIND DROP'}
               </span>
             </div>
@@ -300,17 +300,17 @@ export const ZReportModal = ({ isOpen, onClose }) => {
             <div
               className={`p-4 rounded-2xl border flex items-center justify-between ${
                 variance === 0
-                  ? 'bg-emerald-950/40 border-emerald-600/50 text-emerald-300'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                   : variance > 0
-                  ? 'bg-sky-950/40 border-sky-600/50 text-sky-300'
-                  : 'bg-rose-950/40 border-rose-600/60 text-rose-300'
+                  ? 'bg-sky-50 border-sky-200 text-sky-800'
+                  : 'bg-rose-50 border-rose-200 text-rose-800'
               }`}
             >
               <div className="flex items-center gap-3">
                 {variance === 0 ? (
-                  <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
                 ) : (
-                  <AlertTriangle className={`w-6 h-6 shrink-0 ${variance > 0 ? 'text-sky-400' : 'text-rose-400'}`} />
+                  <AlertTriangle className={`w-6 h-6 shrink-0 ${variance > 0 ? 'text-sky-600' : 'text-rose-600'}`} />
                 )}
                 <div>
                   <h5 className="font-extrabold text-sm tracking-tight">
@@ -335,26 +335,26 @@ export const ZReportModal = ({ isOpen, onClose }) => {
           )}
 
           {/* Digital Sales Summary */}
-          <div className="grid grid-cols-2 gap-3 text-xs text-stone-400 p-3 rounded-xl bg-stone-950/50 border border-stone-800">
+          <div className="grid grid-cols-2 gap-3 text-xs text-slate-500 p-3 rounded-xl bg-slate-50 border border-slate-200">
             <div className="flex justify-between">
               <span>{isKhmer ? 'ការលក់តាមកាត Credit/Debit:' : 'Credit/Debit Card Sales:'}</span>
-              <span className="font-mono text-stone-200 font-bold">${shiftMetrics.cardSales.toFixed(2)}</span>
+              <span className="font-mono text-slate-800 font-bold">${shiftMetrics.cardSales.toFixed(2)}</span>
             </div>
             <div className="flex justify-between">
               <span>{isKhmer ? 'ការលក់តាម KHQR (Bakong):' : 'KHQR (Bakong) Sales:'}</span>
-              <span className="font-mono text-stone-200 font-bold">${shiftMetrics.qrSales.toFixed(2)}</span>
+              <span className="font-mono text-slate-800 font-bold">${shiftMetrics.qrSales.toFixed(2)}</span>
             </div>
           </div>
         </div>
 
         {/* Modal Actions */}
-        <div className="p-5 border-t border-stone-800 bg-stone-950/80 flex items-center justify-between gap-3">
+        <div className="p-5 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={handlePrint}
-            className="py-2.5 px-4 rounded-xl border border-stone-700 hover:bg-stone-800 text-stone-300 font-semibold text-xs flex items-center gap-2 transition cursor-pointer"
+            className="py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs flex items-center gap-2 transition cursor-pointer shadow-xs"
           >
-            <Printer className="w-4 h-4" />
+            <Printer className="w-4 h-4 text-slate-500" />
             <span>{isKhmer ? 'បោះពុម្ព Z-Report' : 'Print Z-Report'}</span>
           </button>
 
@@ -362,7 +362,7 @@ export const ZReportModal = ({ isOpen, onClose }) => {
             type="button"
             onClick={handleFinalizeShift}
             disabled={isShiftFinalized}
-            className="py-2.5 px-6 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-stone-950 font-bold text-xs shadow-md transition disabled:opacity-50 cursor-pointer"
+            className="py-2.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition disabled:opacity-50 cursor-pointer"
           >
             {isShiftFinalized 
               ? (isKhmer ? 'វេនត្រូវបានបិទ & ផ្ទៀងផ្ទាត់រួច' : 'Shift Closed & Reconciled')

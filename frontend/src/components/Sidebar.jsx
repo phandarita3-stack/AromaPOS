@@ -38,6 +38,7 @@ export const Sidebar = () => {
     lowStockIngredients = [], 
     orders = [], 
     user, 
+    permissions: appPermissions,
     logout, 
     lockScreen,
     setIsProfileModalOpen,
@@ -86,8 +87,8 @@ export const Sidebar = () => {
   };
 
   const totalAlerts = (lowStockProducts?.length || 0) + (lowStockIngredients?.length || 0);
-  const userRole = (user?.role || 'ADMIN').toUpperCase();
-  const permissions = ROLE_PERMISSIONS[userRole] || ROLE_PERMISSIONS.CASHIER;
+  const userRole = (user?.role || 'CASHIER').toUpperCase();
+  const permissions = appPermissions || ROLE_PERMISSIONS[userRole] || ROLE_PERMISSIONS.CASHIER;
 
   // Curated Navigation Sections
   const navSections = [
@@ -430,7 +431,7 @@ export const Sidebar = () => {
                     {user?.name || 'Administrator'}
                   </p>
                   <span className="text-[9px] font-black uppercase text-emerald-400 font-mono tracking-wider">
-                    {user?.role || 'OWNER'}
+                    {user?.role || userRole}
                   </span>
                 </div>
               </div>
@@ -480,7 +481,7 @@ export const Sidebar = () => {
               <div 
                 onClick={() => setIsProfileModalOpen(true)}
                 className="cursor-pointer"
-                title={`${user?.name || 'Staff'} (${user?.role || 'OWNER'})`}
+                title={`${user?.name || 'Staff'} (${user?.role || userRole})`}
               >
                 <UserAvatar user={user} size="sm" shape="rounded-xl" showBadge />
               </div>

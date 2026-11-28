@@ -6,6 +6,8 @@ import com.example.demo.model.DeviceTravelBreadcrumb;
 import com.example.demo.model.LoginSession;
 import com.example.demo.model.User;
 import com.example.demo.service.AuthService;
+import com.example.demo.service.RateLimiterService;
+import com.example.demo.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,10 +23,19 @@ import java.util.Optional;
 public class AuthController {
     private final AuthService authService;
     private final GoogleAuthConfig googleAuthConfig;
+    private final JwtUtil jwtUtil;
+    private final RateLimiterService rateLimiterService;
 
-    public AuthController(AuthService authService, GoogleAuthConfig googleAuthConfig) {
+    public AuthController(
+            AuthService authService,
+            GoogleAuthConfig googleAuthConfig,
+            JwtUtil jwtUtil,
+            RateLimiterService rateLimiterService
+    ) {
         this.authService = authService;
         this.googleAuthConfig = googleAuthConfig;
+        this.jwtUtil = jwtUtil;
+        this.rateLimiterService = rateLimiterService;
     }
 
     private String extractClientIp(HttpServletRequest request, String overrideIp) {
@@ -281,6 +292,38 @@ public class AuthController {
         public void setAmount(double amount) { this.amount = amount; }
     }
 
+    public static class ForgotPasswordRequest {
+        private String email;
+        private String ipAddress;
+        private String deviceInfo;
+
+        public String getEmail() { return email; }
+        public void setEmail(String email) { this.email = email; }
+        public String getIpAddress() { return ipAddress; }
+        public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
+        public String getDeviceInfo() { return deviceInfo; }
+        public void setDeviceInfo(String deviceInfo) { this.deviceInfo = deviceInfo; }
+    }
+
+    public static class ResetPasswordRequest {
+        private String email;
+        private String code;
+        private String newPassword;
+        private String ipAddress;
+        private String deviceInfo;
+
+        public String getEmail() { return email; }
+        public void setEmail(String email) { this.email = email; }
+        public String getCode() { return code; }
+        public void setCode(String code) { this.code = code; }
+        public String getNewPassword() { return newPassword; }
+        public void setNewPassword(String newPassword) { this.newPassword = newPassword; }
+        public String getIpAddress() { return ipAddress; }
+        public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
+        public String getDeviceInfo() { return deviceInfo; }
+        public void setDeviceInfo(String deviceInfo) { this.deviceInfo = deviceInfo; }
+    }
+
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request, HttpServletRequest servletRequest) {
         if (request.getEmail() == null || request.getPassword() == null) {
@@ -289,6 +332,17 @@ public class AuthController {
 
         String clientIp = extractClientIp(servletRequest, request.getIpAddress());
         String deviceInfo = extractDeviceInfo(servletRequest, request.getDeviceInfo());
+
+        // 1. Check Rate Limiter / Brute-force Shield
+        if (rateLimiterService.isBlocked(clientIp)) {
+            int sec = rateLimiterService.getRemainingSecondsBlocked(clientIp);
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of(
+                "status", 429,
+                "error", "Too Many Requests",
+                "message", "Too many failed login attempts detected from this IP. Rate limiter engaged. Please wait " + (sec > 0 ? sec : 60) + " seconds."
+            ));
+        }
+
         String location = request.getLocation() != null && !request.getLocation().isBlank() ? request.getLocation().trim() : "Phnom Penh, Cambodia 🇰🇭";
         Double lat = request.getLatitude() != null ? request.getLatitude() : 11.5564;
         Double lon = request.getLongitude() != null ? request.getLongitude() : 104.9282;
@@ -297,9 +351,14 @@ public class AuthController {
         Optional<User> user = authService.authenticate(request.getEmail(), request.getPassword(), clientIp, deviceInfo, location, lat, lon, isp);
         if (user.isPresent()) {
             User u = user.get();
+            rateLimiterService.recordSuccess(clientIp);
+
+            // Generate cryptographically signed HMAC-SHA256 JWT
+            String token = jwtUtil.generateToken(u);
+
             Map<String, Object> resp = new HashMap<>();
             resp.put("success", true);
-            resp.put("token", "jwt-token-demo-" + u.getId() + "-" + System.currentTimeMillis());
+            resp.put("token", token);
             resp.put("user", u);
             resp.put("clientIp", clientIp);
             resp.put("deviceInfo", deviceInfo);
@@ -310,6 +369,9 @@ public class AuthController {
             resp.put("authMethod", "PASSWORD");
             return ResponseEntity.ok(resp);
         }
+
+        // Record failed attempt for rate limiting & potential Telegram alert
+        rateLimiterService.recordFailedAttempt(clientIp, request.getEmail(), deviceInfo);
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "Invalid email or password. Please verify your credentials."));
@@ -323,6 +385,17 @@ public class AuthController {
 
         String clientIp = extractClientIp(servletRequest, request.getIpAddress());
         String deviceInfo = extractDeviceInfo(servletRequest, request.getDeviceInfo());
+
+        // 1. Check Rate Limiter / Brute-force Shield
+        if (rateLimiterService.isBlocked(clientIp)) {
+            int sec = rateLimiterService.getRemainingSecondsBlocked(clientIp);
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of(
+                "status", 429,
+                "error", "Too Many Requests",
+                "message", "Too many failed terminal PIN attempts. Station temporarily locked. Please wait " + (sec > 0 ? sec : 60) + " seconds."
+            ));
+        }
+
         String location = request.getLocation() != null && !request.getLocation().isBlank() ? request.getLocation().trim() : "Phnom Penh, Cambodia 🇰🇭";
         Double lat = request.getLatitude() != null ? request.getLatitude() : 11.5564;
         Double lon = request.getLongitude() != null ? request.getLongitude() : 104.9282;
@@ -331,9 +404,14 @@ public class AuthController {
         Optional<User> user = authService.authenticatePin(request.getPin(), clientIp, deviceInfo, location, lat, lon, isp);
         if (user.isPresent()) {
             User u = user.get();
+            rateLimiterService.recordSuccess(clientIp);
+
+            // Generate cryptographically signed HMAC-SHA256 JWT
+            String token = jwtUtil.generateToken(u);
+
             Map<String, Object> resp = new HashMap<>();
             resp.put("success", true);
-            resp.put("token", "jwt-token-demo-" + u.getId() + "-" + System.currentTimeMillis());
+            resp.put("token", token);
             resp.put("user", u);
             resp.put("clientIp", clientIp);
             resp.put("deviceInfo", deviceInfo);
@@ -344,6 +422,9 @@ public class AuthController {
             resp.put("authMethod", "PIN");
             return ResponseEntity.ok(resp);
         }
+
+        // Record failed attempt for rate limiting & potential Telegram alert
+        rateLimiterService.recordFailedAttempt(clientIp, "Terminal PIN: " + request.getPin(), deviceInfo);
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "Invalid 4-digit PIN code"));
@@ -440,9 +521,10 @@ public class AuthController {
 
         if (user.isPresent()) {
             User u = user.get();
+            rateLimiterService.recordSuccess(clientIp);
             Map<String, Object> resp = new HashMap<>();
             resp.put("success", true);
-            resp.put("token", "jwt-google-" + u.getId() + "-" + System.currentTimeMillis());
+            resp.put("token", jwtUtil.generateToken(u));
             resp.put("user", u);
             resp.put("clientIp", clientIp);
             resp.put("deviceInfo", deviceInfo);
@@ -686,5 +768,43 @@ public class AuthController {
         String alarmId = payload != null ? (String) payload.get("alarmId") : null;
         authService.silenceAlarm(alarmId);
         return ResponseEntity.ok(Map.of("success", true, "message", "Alarm silenced"));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody ForgotPasswordRequest request, HttpServletRequest servletRequest) {
+        String clientIp = extractClientIp(servletRequest, request != null ? request.getIpAddress() : null);
+        String deviceInfo = extractDeviceInfo(servletRequest, request != null ? request.getDeviceInfo() : null);
+        String email = request != null ? request.getEmail() : null;
+
+        Map<String, Object> res = authService.requestPasswordResetOtp(email, clientIp, deviceInfo);
+        if (Boolean.TRUE.equals(res.get("success"))) {
+            return ResponseEntity.ok(res);
+        } else {
+            return ResponseEntity.badRequest().body(res);
+        }
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest request, HttpServletRequest servletRequest) {
+        String clientIp = extractClientIp(servletRequest, request != null ? request.getIpAddress() : null);
+        String deviceInfo = extractDeviceInfo(servletRequest, request != null ? request.getDeviceInfo() : null);
+
+        if (request == null) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Request body is required."));
+        }
+
+        Map<String, Object> res = authService.resetPasswordWithOtp(
+                request.getEmail(),
+                request.getCode(),
+                request.getNewPassword(),
+                clientIp,
+                deviceInfo
+        );
+
+        if (Boolean.TRUE.equals(res.get("success"))) {
+            return ResponseEntity.ok(res);
+        } else {
+            return ResponseEntity.badRequest().body(res);
+        }
     }
 }

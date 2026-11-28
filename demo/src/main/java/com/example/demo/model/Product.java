@@ -6,13 +6,18 @@ import java.util.List;
 public class Product {
     private String id;
     private String name;
+    private String subtitle;
     private String nameKm;
     private String category; // "Hot Coffee", "Iced Coffee", "Pastries", "Beans", "Specialty"
     private String categoryKm;
     private double price;
+    private double rating = 4.8;
+    private int reviews = 150;
     private int stock;
     private String imageUrl;
+    private String topDownImage;
     private String description;
+    private String fullDescription;
     private String sku;
     private List<RecipeItem> recipe = new ArrayList<>();
     private boolean autoDisabled = false;
@@ -25,6 +30,19 @@ public class Product {
         this.id = id;
         this.name = name;
         this.category = category;
+        this.price = price;
+        this.stock = stock;
+        this.imageUrl = imageUrl;
+        this.description = description;
+        this.sku = sku;
+    }
+
+    public Product(String id, String name, String nameKm, String category, String categoryKm, double price, int stock, String imageUrl, String description, String sku) {
+        this.id = id;
+        this.name = name;
+        this.nameKm = nameKm;
+        this.category = category;
+        this.categoryKm = categoryKm;
         this.price = price;
         this.stock = stock;
         this.imageUrl = imageUrl;
@@ -46,6 +64,46 @@ public class Product {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getSubtitle() {
+        return subtitle;
+    }
+
+    public void setSubtitle(String subtitle) {
+        this.subtitle = subtitle;
+    }
+
+    public double getRating() {
+        return rating;
+    }
+
+    public void setRating(double rating) {
+        this.rating = rating;
+    }
+
+    public int getReviews() {
+        return reviews;
+    }
+
+    public void setReviews(int reviews) {
+        this.reviews = reviews;
+    }
+
+    public String getTopDownImage() {
+        return topDownImage;
+    }
+
+    public void setTopDownImage(String topDownImage) {
+        this.topDownImage = topDownImage;
+    }
+
+    public String getFullDescription() {
+        return fullDescription != null ? fullDescription : description;
+    }
+
+    public void setFullDescription(String fullDescription) {
+        this.fullDescription = fullDescription;
     }
 
     public String getNameKm() {

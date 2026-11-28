@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.theme-black, .theme-black *));
+
 @theme {
   --font-sans: var(--font-khmer-active, "Kantumruy Pro"), "Noto Sans Khmer", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-heading: var(--font-khmer-active, "Kantumruy Pro"), "Outfit", "Noto Sans Khmer", system-ui, -apple-system, sans-serif;
@@ -18,19 +20,19 @@
   --color-amber-900: #064e3b;
   --color-amber-950: #022c22;
 
-  /* Rich Deep Oceanic Slate Dark Mode Palette Override */
-  --color-stone-950: #070d18;
-  --color-stone-900: #0b1322;
-  --color-stone-850: #101a2e;
-  --color-stone-800: #16223b;
-  --color-stone-700: #1e3052;
-  --color-stone-600: #334d7a;
+  /* Clean Crisp SaaS Light Mode (Default) */
+  --color-stone-950: #ffffff;
+  --color-stone-900: #f8fafc;
+  --color-stone-850: #f1f5f9;
+  --color-stone-800: #e2e8f0;
+  --color-stone-700: #cbd5e1;
+  --color-stone-600: #94a3b8;
   --color-stone-500: #64748b;
-  --color-stone-400: #94a3b8;
-  --color-stone-300: #cbd5e1;
-  --color-stone-200: #e2e8f0;
-  --color-stone-100: #f1f5f9;
-  --color-stone-50: #f8fafc;
+  --color-stone-400: #475569;
+  --color-stone-300: #334155;
+  --color-stone-200: #1e293b;
+  --color-stone-100: #0f172a;
+  --color-stone-50: #020617;
 }
 
 @layer base {
@@ -51,8 +53,8 @@
     font-family: var(--font-body);
     margin: 0;
     padding: 0;
-    background-color: #faf8f5;
-    color: #1c1917;
+    background-color: #f8fafc;
+    color: #0f172a;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -77,35 +79,58 @@
   }
 }
 
-/* Custom Scrollbar - Emerald & Slate */
+/* Custom Scrollbar - Clean Slate (Default Light) */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(11, 19, 34, 0.75);
+  background: #f1f5f9;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(16, 185, 129, 0.35);
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+html.theme-black ::-webkit-scrollbar-track {
+  background: rgba(11, 19, 34, 0.75);
+}
+html.theme-black ::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.35);
+  border-radius: 9999px;
+}
+html.theme-black ::-webkit-scrollbar-thumb:hover {
   background: rgba(52, 211, 153, 0.65);
 }
 
-/* Glassmorphism utility - Oceanic Emerald */
+/* Glassmorphism utility - Clean Light Default */
 .glass-panel {
-  background: rgba(11, 19, 34, 0.78);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
+}
+
+.glass-card {
+  background: #ffffff;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+}
+
+html.theme-black .glass-panel {
+  background: rgba(11, 19, 34, 0.78);
   border: 1px solid rgba(52, 211, 153, 0.15);
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }
 
-.glass-card {
+html.theme-black .glass-card {
   background: rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -272,6 +297,241 @@
   animation: border-glow-pulse 3s ease-in-out infinite alternate;
 }
 
+/* ─────────────────────────────────────────────────────────────
+   HOME PAGE MODERN ANIMATIONS & MICRO-INTERACTIONS
+────────────────────────────────────────────────────────────── */
+@keyframes hero-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-slide-right {
+  0% {
+    opacity: 0;
+    transform: translateX(36px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes ambient-glow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1) translate(0, 0);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.12) translate(14px, -12px);
+  }
+}
+
+@keyframes float-subtle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes coffee-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scaleX(1);
+  }
+  40% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scaleX(1.3) scaleY(1.2);
+  }
+}
+
+.animate-hero-fade-up-1 {
+  animation: hero-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+
+.animate-hero-fade-up-2 {
+  animation: hero-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+.animate-hero-fade-up-3 {
+  animation: hero-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+}
+
+.animate-hero-fade-up-4 {
+  animation: hero-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.40s both;
+}
+
+.animate-hero-card {
+  animation: hero-slide-right 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+}
+
+.animate-ambient-glow {
+  animation: ambient-glow 8s ease-in-out infinite alternate;
+}
+
+.animate-float-subtle {
+  animation: float-subtle 4.5s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.4s infinite;
+}
+
+.animate-coffee-steam {
+  animation: coffee-steam 2.5s ease-out infinite;
+}
+
+/* Shimmer Light Reflection on Hover for Cards */
+.card-shine-hover {
+  position: relative;
+  overflow: hidden;
+}
+.card-shine-hover::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    60deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%) rotate(25deg);
+  transition: transform 0.85s ease-in-out;
+  pointer-events: none;
+  z-index: 20;
+}
+.card-shine-hover:hover::before {
+  transform: translateX(100%) rotate(25deg);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   MODERN INTERFACE ANIMATION KEYFRAMES & UTILITIES
+────────────────────────────────────────────────────────────── */
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.22s ease-out forwards;
+}
+
+/* Card Entrance Stagger Animation */
+@keyframes card-entrance {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-in {
+  animation: card-entrance 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Off-canvas Drawer Slide from Right */
+@keyframes drawer-slide-right {
+  0% {
+    transform: translateX(100%);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-drawer-slide {
+  animation: drawer-slide-right 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle Badge Bounce */
+@keyframes bounce-subtle {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.08);
+  }
+}
+
+.animate-bounce-subtle {
+  animation: bounce-subtle 2.4s ease-in-out infinite;
+}
+
+/* Modern Button Shimmer Light Sweep */
+@keyframes btn-shimmer-sweep {
+  0% {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(230%) skewX(-20deg);
+  }
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-130%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  animation: btn-shimmer-sweep 0.75s ease-out;
+}
+
 /* Modern POS UX/UI Enhancements - Emerald Glassmorphism */
 .pos-card-hover {
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -402,6 +662,32 @@
 }
 
 /* =========================================================================
+   DARK / BLACK THEME OVERRIDES (Rich Deep Oceanic Slate Dark Palette)
+   ========================================================================= */
+html.theme-black,
+html[data-theme="black"] {
+  --color-stone-950: #070d18;
+  --color-stone-900: #0b1322;
+  --color-stone-850: #101a2e;
+  --color-stone-800: #16223b;
+  --color-stone-700: #1e3052;
+  --color-stone-600: #334d7a;
+  --color-stone-500: #64748b;
+  --color-stone-400: #94a3b8;
+  --color-stone-300: #cbd5e1;
+  --color-stone-200: #e2e8f0;
+  --color-stone-100: #f1f5f9;
+  --color-stone-50: #f8fafc;
+  color-scheme: dark;
+}
+
+html.theme-black body,
+html[data-theme="black"] body {
+  background-color: #070d18 !important;
+  color: #f1f5f9 !important;
+}
+
+/* =========================================================================
    CLEAN LIGHT / WHITE THEME OVERRIDES (Clean Modern White SaaS Aesthetic)
    Transforms the entire POS & Staff Portal into a bright, crisp, sleek SaaS interface.
    ========================================================================= */
@@ -426,6 +712,39 @@ html.theme-white body,
 html[data-theme="white"] body {
   background-color: #f8fafc !important;
   color: #0f172a !important;
+}
+
+/* Universal Light Surfaces & Borders for all Modals, Drawers & Cards */
+html.theme-white .bg-stone-950,
+html.theme-white .bg-stone-900 {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html.theme-white .bg-stone-850 {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html.theme-white .border-stone-800,
+html.theme-white .border-stone-850,
+html.theme-white .border-stone-750,
+html.theme-white .border-stone-700 {
+  border-color: #e2e8f0 !important;
+}
+
+html.theme-white .text-stone-100,
+html.theme.white .text-stone-200,
+html.theme-white .text-stone-300 {
+  color: #1e293b !important;
+}
+
+html.theme-white .text-stone-400 {
+  color: #64748b !important;
+}
+
+html.theme-white .text-stone-500 {
+  color: #94a3b8 !important;
 }
 
 /* Ensure headings and titles with text-white adapt to dark text in White Theme */
@@ -527,9 +846,8 @@ html.theme-white [class*="from-amber-950"] * {
 
 /* Clean SaaS Header & Sidebar */
 html.theme-white header {
-  background-color: rgba(255, 255, 255, 0.95) !important;
+  background-color: #ffffff !important;
   border-bottom: 1px solid #e2e8f0 !important;
-  backdrop-filter: blur(12px) !important;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03) !important;
 }
 
@@ -606,9 +924,25 @@ html.theme-white .modern-kpi-card {
   border: 1px solid #e2e8f0 !important;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important;
 }
+html.theme-white .modern-kpi-card::before {
+  display: none !important;
+}
 html.theme-white .modern-kpi-card:hover {
   border-color: #10b981 !important;
   box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.08), 0 0 16px -2px rgba(16, 185, 129, 0.15) !important;
+}
+
+/* Light Theme Quick Restock Action Chip */
+html.theme-white .quick-restock-chip {
+  background: #ecfdf5 !important;
+  border: 1px solid #a7f3d0 !important;
+  color: #047857 !important;
+}
+html.theme-white .quick-restock-chip:hover {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important;
 }
 
 /* Light Theme Table Row Hover */

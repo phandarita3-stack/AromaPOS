@@ -21,7 +21,15 @@ public class OrderController {
 
     @GetMapping
     public ResponseEntity<List<Order>> getAllOrders(@RequestParam(value = "cashier", required = false) String cashier,
+                                                    @RequestParam(value = "customerId", required = false) String customerId,
+                                                    @RequestParam(value = "customerEmail", required = false) String customerEmail,
+                                                    @RequestParam(value = "customerPhone", required = false) String customerPhone,
                                                     @RequestHeader(value = "X-Cashier-Name", required = false) String cashierHeader) {
+        if ((customerId != null && !customerId.isBlank()) ||
+            (customerEmail != null && !customerEmail.isBlank()) ||
+            (customerPhone != null && !customerPhone.isBlank())) {
+            return ResponseEntity.ok(orderService.getOrdersByCustomer(customerId, customerEmail, customerPhone));
+        }
         String filterTarget = (cashier != null && !cashier.isBlank()) ? cashier : cashierHeader;
         if (filterTarget != null && !filterTarget.isBlank() && !filterTarget.equalsIgnoreCase("ALL")) {
             return ResponseEntity.ok(orderService.getOrdersByCashier(filterTarget));
@@ -66,6 +74,41 @@ public class OrderController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("message", "Refund processing error: " + e.getMessage()));
+        }
+    }
+
+    public static class DeliveryStatusUpdateRequest {
+        private String status; // OUT_FOR_DELIVERY, DELIVERED, READY_FOR_PICKUP
+        private String driverName;
+        private String driverPhone;
+        private String deliveryNotes;
+
+        public String getStatus() { return status; }
+        public void setStatus(String status) { this.status = status; }
+        public String getDriverName() { return driverName; }
+        public void setDriverName(String driverName) { this.driverName = driverName; }
+        public String getDriverPhone() { return driverPhone; }
+        public void setDriverPhone(String driverPhone) { this.driverPhone = driverPhone; }
+        public String getDeliveryNotes() { return deliveryNotes; }
+        public void setDeliveryNotes(String deliveryNotes) { this.deliveryNotes = deliveryNotes; }
+    }
+
+    @PutMapping("/{id}/delivery-status")
+    public ResponseEntity<?> updateDeliveryStatus(@PathVariable String id, @RequestBody DeliveryStatusUpdateRequest request) {
+        try {
+            Order order = orderService.updateDeliveryStatus(
+                    id,
+                    request != null ? request.getStatus() : null,
+                    request != null ? request.getDriverName() : null,
+                    request != null ? request.getDriverPhone() : null,
+                    request != null ? request.getDeliveryNotes() : null
+            );
+            return ResponseEntity.ok(order);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "Error updating delivery status: " + e.getMessage()));
         }
     }
 }

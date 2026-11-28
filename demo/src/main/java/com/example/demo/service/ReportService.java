@@ -43,11 +43,21 @@ public class ReportService {
             Integer startHour,
             Integer endHour
     ) {
+        // =========================================================================
+        // THE DATA ANALYSIS PROCESS (5 Standard Steps Pipeline)
+        // Step 1: Define the Question (Parse filters, scope & business questions)
+        // Step 2: Collect the Data (Ingest raw Orders, Products, and Ingredients)
+        // Step 3: Clean the Data (Sanitize dates, filter nulls, isolate categories)
+        // Step 4: Analyze the Data (Compute revenue, COGS, margins & velocity)
+        // Step 5: Visualize & Share (Package into ReportSummary DTO for UI & Excel)
+        // =========================================================================
+
+        // STEP 2: COLLECT THE DATA
         List<Order> allOrders = orderService.getAllOrders();
         List<Product> allProducts = productService.getAllProducts();
         List<Ingredient> ingredients = ingredientService.getAllIngredients();
 
-        // Parse Date Ranges
+        // STEP 1 & 3: DEFINE THE QUESTION & CLEAN THE DATA (Sanitize Date Ranges & Bounds)
         LocalDateTime parsedStart = null;
         LocalDateTime parsedEnd = null;
         if (startDateStr != null && !startDateStr.isBlank() && !"ALL".equalsIgnoreCase(startDateStr)) {

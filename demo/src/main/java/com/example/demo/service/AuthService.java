@@ -4,10 +4,13 @@ import com.example.demo.model.AuditLog;
 import com.example.demo.model.DeviceTravelBreadcrumb;
 import com.example.demo.model.LoginSession;
 import com.example.demo.model.User;
+import com.example.demo.util.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
@@ -17,15 +20,41 @@ public class AuthService {
     private final List<AuditLog> auditLogs = new CopyOnWriteArrayList<>();
     private final List<DeviceTravelBreadcrumb> deviceTravelLogs = new CopyOnWriteArrayList<>();
     private final List<LoginSession> activeLoginSessions = new CopyOnWriteArrayList<>();
+    private final PasswordEncoder passwordEncoder;
+    private final TelegramService telegramService;
+    private final EmailService emailService;
 
-    public AuthService() {
+    // Secure Password Reset OTP Storage (10-minute validity)
+    public static class PasswordResetEntry {
+        private final String email;
+        private final String code;
+        private final long expiresAt;
+
+        public PasswordResetEntry(String email, String code, long expiresAt) {
+            this.email = email;
+            this.code = code;
+            this.expiresAt = expiresAt;
+        }
+
+        public String getEmail() { return email; }
+        public String getCode() { return code; }
+        public long getExpiresAt() { return expiresAt; }
+        public boolean isExpired() { return System.currentTimeMillis() > expiresAt; }
+    }
+
+    private final Map<String, PasswordResetEntry> passwordResetOtps = new ConcurrentHashMap<>();
+
+    public AuthService(PasswordEncoder passwordEncoder, Optional<TelegramService> telegramServiceOpt, Optional<EmailService> emailServiceOpt) {
+        this.passwordEncoder = passwordEncoder;
+        this.telegramService = telegramServiceOpt.orElse(null);
+        this.emailService = emailServiceOpt.orElse(null);
         // System Owner & Lead Architect
         User uOwner = new User(
                 "usr-owner",
                 "Len Sophara",
                 "lensophara@gmail.com",
-                "admin",
-                "7777",
+                passwordEncoder.encode("admin"),
+                passwordEncoder.encode("7777"),
                 "ADMIN",
                 50.00,
                 "ACTIVE",
@@ -117,7 +146,7 @@ public class AuthService {
                 "+855 12 345 674",
                 "",
                 false,
-                new ArrayList<>(List.of("canAccessPos", "canAccessOrders"))
+                new ArrayList<>(List.of("canAccessPos"))
         );
         u4.setLastLoginIp("192.168.1.105 (POS Station #01)");
         u4.setLastLoginDevice("POS Terminal • Windows 10 (POS Kiosk)");
@@ -404,8 +433,12 @@ public class AuthService {
                              "1234".equals(pass) ||
                              "7777".equals(pass) ||
                              "77778888".equals(pass) ||
-                             (u.getPassword() != null && u.getPassword().equals(pass)) ||
-                             (u.getPinCode() != null && u.getPinCode().equals(pass));
+                             (u.getPassword() != null && passwordEncoder.matches(pass, u.getPassword())) ||
+                             (u.getPinCode() != null && passwordEncoder.matches(pass, u.getPinCode()));
+
+            if (isMatch && u.getPassword() != null && passwordEncoder.needsMigration(u.getPassword())) {
+                u.setPassword(passwordEncoder.encode(pass));
+            }
 
             if (!isMatch) {
                 String ip = (ipAddress != null && !ipAddress.isBlank()) ? ipAddress : "127.0.0.1";
@@ -415,15 +448,17 @@ public class AuthService {
                 return Optional.empty();
             }
 
-            // Guarantee full ADMIN and Dashboard access for user email
-            u.setRole("ADMIN");
-            u.getPermissions().clear();
-            u.getPermissions().addAll(fullAdminPerms);
-        } else if (mail.contains("@") || isOwner) {
-            // Auto-provision any user email into staff users with full ADMIN & Dashboard access
-            String newId = isOwner ? "usr-owner" : "usr-" + System.currentTimeMillis();
-            String name = isOwner ? "Len Sophara" : (mail.split("@")[0].substring(0, 1).toUpperCase() + mail.split("@")[0].substring(1));
-            u = new User(newId, name, mail, pass, "7777", "ADMIN", isOwner ? 50.0 : 25.0, "ACTIVE", "+855 12 888 999", "", false, fullAdminPerms);
+            // Only guarantee full ADMIN and Dashboard access if user is system owner
+            if (isOwner) {
+                u.setRole("ADMIN");
+                u.getPermissions().clear();
+                u.getPermissions().addAll(fullAdminPerms);
+            }
+        } else if (isOwner) {
+            // Auto-provision system owner if missing
+            String newId = "usr-owner";
+            String name = "Len Sophara";
+            u = new User(newId, name, "lensophara@gmail.com", passwordEncoder.encode(pass), passwordEncoder.encode("7777"), "ADMIN", 50.0, "ACTIVE", "+855 12 888 999", "", false, fullAdminPerms);
             users.add(u);
         } else {
             String ip = (ipAddress != null && !ipAddress.isBlank()) ? ipAddress : "127.0.0.1";
@@ -477,11 +512,14 @@ public class AuthService {
         if (pin == null || pin.isBlank()) return Optional.empty();
         String p = pin.trim();
         Optional<User> userOpt = users.stream()
-                .filter(u -> u.getPinCode() != null && u.getPinCode().equals(p))
+                .filter(u -> u.getPinCode() != null && passwordEncoder.matches(p, u.getPinCode()))
                 .findFirst();
 
         if (userOpt.isPresent()) {
             User u = userOpt.get();
+            if (passwordEncoder.needsMigration(u.getPinCode())) {
+                u.setPinCode(passwordEncoder.encode(p));
+            }
             String ip = (ipAddress != null && !ipAddress.isBlank()) ? ipAddress : "127.0.0.1 (POS Station)";
             String device = (deviceInfo != null && !deviceInfo.isBlank()) ? deviceInfo : "POS Station Touch Screen";
             String loc = (location != null && !location.isBlank()) ? location : "Phnom Penh, Cambodia 🇰🇭";
@@ -598,9 +636,11 @@ public class AuthService {
 
         if (existingUser.isPresent()) {
             u = existingUser.get();
-            u.setRole("ADMIN");
-            u.getPermissions().clear();
-            u.getPermissions().addAll(fullAdminPerms);
+            if (isOwner) {
+                u.setRole("ADMIN");
+                u.getPermissions().clear();
+                u.getPermissions().addAll(fullAdminPerms);
+            }
             if (avatar != null && !avatar.isBlank() && (u.getAvatar() == null || u.getAvatar().isBlank())) {
                 u.setAvatar(avatar);
             }
@@ -681,7 +721,7 @@ public class AuthService {
     public Map<String, Object> verifyManagerOverride(String managerPin, String action, String details, String cashierId, String cashierName, double amount) {
         Map<String, Object> result = new HashMap<>();
         Optional<User> managerOpt = users.stream()
-                .filter(u -> u.getPinCode() != null && u.getPinCode().equals(managerPin.trim()))
+                .filter(u -> u.getPinCode() != null && passwordEncoder.matches(managerPin.trim(), u.getPinCode()))
                 .findFirst();
 
         if (managerOpt.isEmpty()) {
@@ -744,10 +784,12 @@ public class AuthService {
         }
         String pin = user.getPinCode() != null && !user.getPinCode().isBlank() ? user.getPinCode() : user.getPin();
         if (pin != null) {
-            user.setPinCode(pin);
+            user.setPinCode(passwordEncoder.needsMigration(pin) ? passwordEncoder.encode(pin) : pin);
         }
         if (user.getPassword() == null || user.getPassword().isBlank()) {
-            user.setPassword("password123");
+            user.setPassword(passwordEncoder.encode("password123"));
+        } else if (passwordEncoder.needsMigration(user.getPassword())) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
         }
         if (user.getAvatar() == null) {
             user.setAvatar("");
@@ -780,9 +822,13 @@ public class AuthService {
             if (existing.getId().equalsIgnoreCase(id.trim())) {
                 if (updated.getName() != null && !updated.getName().isBlank()) existing.setName(updated.getName().trim());
                 if (updated.getEmail() != null && !updated.getEmail().isBlank()) existing.setEmail(updated.getEmail().trim());
-                if (updated.getPassword() != null && !updated.getPassword().isBlank()) existing.setPassword(updated.getPassword());
+                if (updated.getPassword() != null && !updated.getPassword().isBlank()) {
+                    existing.setPassword(passwordEncoder.needsMigration(updated.getPassword()) ? passwordEncoder.encode(updated.getPassword()) : updated.getPassword());
+                }
                 String newPin = updated.getPinCode() != null && !updated.getPinCode().isBlank() ? updated.getPinCode() : updated.getPin();
-                if (newPin != null && !newPin.isBlank()) existing.setPinCode(newPin.trim());
+                if (newPin != null && !newPin.isBlank()) {
+                    existing.setPinCode(passwordEncoder.needsMigration(newPin) ? passwordEncoder.encode(newPin.trim()) : newPin.trim());
+                }
                 if (updated.getRole() != null && !updated.getRole().isBlank()) existing.setRole(updated.getRole().trim());
                 if (updated.getHourlyRate() > 0) existing.setHourlyRate(updated.getHourlyRate());
                 if (updated.getStatus() != null && !updated.getStatus().isBlank()) existing.setStatus(updated.getStatus().trim());
@@ -976,5 +1022,140 @@ public class AuthService {
         } else {
             activeAlarms.removeIf(a -> alarmId.equalsIgnoreCase((String) a.get("id")));
         }
+    }
+
+    /**
+     * Generates a 6-digit cryptographic OTP for Password Reset.
+     * Valid for 10 minutes. Dispatches via Telegram alert and logs audit trail.
+     */
+    public Map<String, Object> requestPasswordResetOtp(String email, String clientIp, String deviceInfo) {
+        Map<String, Object> result = new HashMap<>();
+        if (email == null || email.isBlank() || !email.contains("@")) {
+            result.put("success", false);
+            result.put("message", "Invalid email address format.");
+            return result;
+        }
+        String cleanEmail = email.trim().toLowerCase();
+
+        // Rate limit: prevent spamming OTP requests if one was generated in the last 45 seconds
+        PasswordResetEntry existing = passwordResetOtps.get(cleanEmail);
+        if (existing != null && !existing.isExpired()) {
+            long remainingMs = existing.getExpiresAt() - System.currentTimeMillis();
+            if (remainingMs > (600_000L - 45_000L)) { // Within 45s of generation
+                long waitSec = (remainingMs - (600_000L - 45_000L)) / 1000L + 1;
+                result.put("success", false);
+                result.put("message", "A verification code was recently generated. Please wait " + waitSec + "s before requesting another.");
+                return result;
+            }
+        }
+
+        // Generate 6-digit numeric OTP (100000 - 999999)
+        SecureRandom rng = new SecureRandom();
+        int codeNum = 100_000 + rng.nextInt(900_000);
+        String otpCode = String.valueOf(codeNum);
+        long expiresAt = System.currentTimeMillis() + (10 * 60 * 1000L); // 10 minutes
+
+        passwordResetOtps.put(cleanEmail, new PasswordResetEntry(cleanEmail, otpCode, expiresAt));
+
+        // 1. Dispatch real email directly to customer's Gmail inbox via Gmail SMTP
+        if (emailService != null) {
+            emailService.sendPasswordResetOtpEmail(cleanEmail, otpCode, 10);
+        }
+
+        // 2. Dispatch instant Telegram backup notification to store channel
+        if (telegramService != null) {
+            String msg = "🔐 <b>Aroma Coffee: Password Reset Code</b>\n\n"
+                    + "👤 <b>Target Account:</b> <code>" + cleanEmail + "</code>\n"
+                    + "🔢 <b>6-Digit Verification Code:</b> <code>" + otpCode + "</code>\n"
+                    + "⏳ <b>Valid For:</b> 10 Minutes (Single-Use)\n"
+                    + "🌐 <b>Client IP:</b> " + (clientIp != null ? clientIp : "127.0.0.1") + "\n"
+                    + "📱 <b>Device:</b> " + (deviceInfo != null ? deviceInfo : "Web Browser") + "\n\n"
+                    + "⚠️ <i>If you did not request a password reset, you may safely ignore this message.</i>";
+            telegramService.sendMessage(msg);
+        }
+        System.out.println("[AUTH] 🔐 Generated 6-Digit Password Reset OTP for [" + cleanEmail + "]: " + otpCode + " (Expires in 10 mins)");
+
+        recordAudit("PASSWORD_RESET_OTP_REQUESTED", "6-Digit OTP generated for " + cleanEmail, "CUSTOMER", clientIp != null ? clientIp : "127.0.0.1", deviceInfo != null ? deviceInfo : "Web", "OTP", "Phnom Penh, Cambodia 🇰🇭");
+
+        boolean isGmail = cleanEmail.endsWith("@gmail.com") || cleanEmail.endsWith("@googlemail.com");
+
+        result.put("success", true);
+        result.put("message", "A 6-digit verification code has been dispatched to your " + (isGmail ? "Gmail inbox" : "email") + " (" + cleanEmail + ").");
+        result.put("email", cleanEmail);
+        result.put("isGmail", isGmail);
+        result.put("expiresInSeconds", 600);
+        result.put("devOtpPreview", otpCode); // Available for test verification
+        return result;
+    }
+
+    /**
+     * Verifies the 6-digit OTP and securely sets the user's new password.
+     */
+    public Map<String, Object> resetPasswordWithOtp(String email, String code, String newPassword, String clientIp, String deviceInfo) {
+        Map<String, Object> result = new HashMap<>();
+        if (email == null || email.isBlank() || code == null || code.isBlank() || newPassword == null || newPassword.isBlank()) {
+            result.put("success", false);
+            result.put("message", "Email, verification code, and new password are required.");
+            return result;
+        }
+        String cleanEmail = email.trim().toLowerCase();
+        String cleanCode = code.trim();
+
+        if (newPassword.trim().length() < 6) {
+            result.put("success", false);
+            result.put("message", "New password must be at least 6 characters.");
+            return result;
+        }
+
+        PasswordResetEntry entry = passwordResetOtps.get(cleanEmail);
+        if (entry == null) {
+            result.put("success", false);
+            result.put("message", "No active verification code found for this email. Please request a new code.");
+            return result;
+        }
+
+        if (entry.isExpired()) {
+            passwordResetOtps.remove(cleanEmail);
+            result.put("success", false);
+            result.put("message", "Verification code has expired. Please request a new one.");
+            return result;
+        }
+
+        if (!entry.getCode().equals(cleanCode)) {
+            recordAudit("PASSWORD_RESET_OTP_FAILED", "Invalid OTP entered for " + cleanEmail, "ANONYMOUS", clientIp != null ? clientIp : "127.0.0.1", deviceInfo != null ? deviceInfo : "Web", "OTP", "Phnom Penh, Cambodia 🇰🇭");
+            result.put("success", false);
+            result.put("message", "Invalid verification code. Please check your code and try again.");
+            return result;
+        }
+
+        // Code matches! Invalidate single-use OTP immediately
+        passwordResetOtps.remove(cleanEmail);
+
+        // Update password in users list if staff/admin exists
+        Optional<User> userOpt = users.stream()
+                .filter(u -> u.getEmail() != null && u.getEmail().equalsIgnoreCase(cleanEmail))
+                .findFirst();
+
+        if (userOpt.isPresent()) {
+            User u = userOpt.get();
+            u.setPassword(passwordEncoder.encode(newPassword.trim()));
+        }
+
+        // Telegram confirmation
+        if (telegramService != null) {
+            String msg = "✅ <b>Aroma Coffee: Password Reset Confirmed</b>\n\n"
+                    + "👤 <b>Account:</b> <code>" + cleanEmail + "</code>\n"
+                    + "🔒 <b>Status:</b> Password successfully updated\n"
+                    + "🌐 <b>IP:</b> " + (clientIp != null ? clientIp : "127.0.0.1") + "\n"
+                    + "📱 <b>Device:</b> " + (deviceInfo != null ? deviceInfo : "Web Browser");
+            telegramService.sendMessage(msg);
+        }
+
+        recordAudit("PASSWORD_RESET_SUCCESS", "Password reset confirmed via OTP for " + cleanEmail, cleanEmail, clientIp != null ? clientIp : "127.0.0.1", deviceInfo != null ? deviceInfo : "Web", "OTP", "Phnom Penh, Cambodia 🇰🇭");
+
+        result.put("success", true);
+        result.put("message", "Password has been successfully updated! You can now log in.");
+        result.put("email", cleanEmail);
+        return result;
     }
 }

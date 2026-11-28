@@ -322,7 +322,7 @@ export const AdminDeliveryTracker = () => {
               </h2>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                <span>OSRM REAL ROAD GPS</span>
+                <span>LIVE ROAD ROUTE</span>
               </span>
             </div>
             <p className="text-xs text-stone-400">

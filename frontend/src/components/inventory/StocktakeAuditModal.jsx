@@ -333,24 +333,24 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-stone-900 border border-stone-800 rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
         {/* Header */}
-        <div className="p-5 border-b border-stone-800 flex items-center justify-between bg-stone-950/80">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-600/20 border border-amber-500/40 flex items-center justify-center text-amber-500 shadow-md">
               <Scale className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-extrabold text-stone-100">
+                <h3 className="text-base font-extrabold text-slate-900">
                   {isKhmer ? 'ការរាប់ស្តុកជាក់ស្តែង & ផ្ទៀងផ្ទាត់ (Stocktake Audit)' : 'Physical Stocktake & Variance Audit'}
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-950 text-amber-300 border border-amber-800">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                   CYCLE COUNT
                 </span>
               </div>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 {isKhmer 
                   ? 'ផ្ទៀងផ្ទាត់ចំនួនស្តុកលើធ្នើធៀបនឹងការកាត់ស្តុកស្វ័យប្រវត្តិ POS ដើម្បីរកឃើញភាពខ្វះខាត និងខាតបង់'
                   : 'Reconcile shelf inventory against POS auto-depletion to catch shrinkage, spills, and portion drift'}
@@ -359,32 +359,32 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-100 flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-700 text-slate-500 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Filter Bar & Quick Tools */}
-        <div className="p-4 bg-stone-950/60 border-b border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="p-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-stone-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isKhmer ? 'ស្វែងរកមុខទំនិញ...' : 'Search item name / category...'}
-                className="bg-stone-900 border border-stone-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-stone-200 placeholder:text-stone-600 focus:outline-none focus:border-amber-500 w-48 sm:w-60"
+                className="bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-600 focus:outline-none focus:border-amber-500 w-48 sm:w-60"
               />
             </div>
 
-            <div className="inline-flex rounded-xl bg-stone-900 p-1 border border-stone-800">
+            <div className="inline-flex rounded-xl bg-slate-50 p-1 border border-slate-200">
               <button
                 type="button"
                 onClick={() => setItemTypeFilter('all')}
                 className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
-                  itemTypeFilter === 'all' ? 'bg-amber-600 text-stone-950' : 'text-stone-400 hover:text-stone-200'
+                  itemTypeFilter === 'all' ? 'bg-amber-600 text-slate-900' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
                 All Items ({allAuditItems.length})
@@ -393,7 +393,7 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
                 type="button"
                 onClick={() => setItemTypeFilter('ingredients')}
                 className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
-                  itemTypeFilter === 'ingredients' ? 'bg-amber-600 text-stone-950' : 'text-stone-400 hover:text-stone-200'
+                  itemTypeFilter === 'ingredients' ? 'bg-amber-600 text-slate-900' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
                 Raw Ingredients ({ingredients.length})
@@ -402,7 +402,7 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
                 type="button"
                 onClick={() => setItemTypeFilter('products')}
                 className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
-                  itemTypeFilter === 'products' ? 'bg-amber-600 text-stone-950' : 'text-stone-400 hover:text-stone-200'
+                  itemTypeFilter === 'products' ? 'bg-amber-600 text-slate-900' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
                 Bakery & Retail ({products.length})
@@ -414,8 +414,8 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
               onClick={() => setFilterVarianceOnly(!filterVarianceOnly)}
               className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                 filterVarianceOnly
-                  ? 'bg-rose-950/80 text-rose-300 border-rose-600'
-                  : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
+                  ? 'bg-rose-50/80 text-rose-700 border-rose-600'
+                  : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-800'
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
@@ -427,7 +427,7 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
             <button
               type="button"
               onClick={handleResetToExpected}
-              className="px-2.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-800 text-stone-400 hover:text-stone-200 font-semibold transition cursor-pointer flex items-center gap-1"
+              className="px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-500 hover:text-slate-800 font-semibold transition cursor-pointer flex items-center gap-1"
               title="Reset all physical count fields to match expected system stock"
             >
               <RotateCcw className="w-3 h-3" />
@@ -437,9 +437,9 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
             <button
               type="button"
               onClick={handleExportAuditExcel}
-              className="px-3 py-1.5 rounded-xl bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-600/40 text-emerald-300 font-bold transition cursor-pointer flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-900 border border-emerald-600/40 text-emerald-300 font-bold transition cursor-pointer flex items-center gap-1.5"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
               <span>Export Audit Excel</span>
             </button>
           </div>
@@ -447,10 +447,10 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
 
         {/* Audit Table */}
         <div className="flex-1 overflow-y-auto p-4">
-          <div className="overflow-x-auto border border-stone-800 rounded-2xl bg-stone-950/60">
+          <div className="overflow-x-auto border border-slate-200 rounded-2xl bg-slate-50/80">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-stone-900/90 border-b border-stone-800 text-stone-400 uppercase font-bold text-[10px] tracking-wider">
+                <tr className="bg-slate-50/90 border-b border-slate-200 text-slate-500 uppercase font-bold text-[10px] tracking-wider">
                   <th className="py-3 px-3">Item & Category</th>
                   <th className="py-3 px-3 text-center">Unit</th>
                   <th className="py-3 px-3 text-right">System Expected</th>
@@ -460,7 +460,7 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
                   <th className="py-3 px-3">Variance Reason / Notes</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-800/60 font-sans">
+              <tbody className="divide-y divide-slate-200/60 font-sans">
                 {filteredAuditItems.map((item) => {
                   const entry = counts[item.id] || { physicalCount: String(item.expectedStock), notes: '' };
                   const physicalVal = parseFloat(entry.physicalCount);
@@ -473,38 +473,38 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
                   return (
                     <tr
                       key={item.id}
-                      className={`hover:bg-stone-900/50 transition ${
+                      className={`hover:bg-slate-50/50 transition ${
                         hasDiscrepancy 
-                          ? variance < 0 ? 'bg-rose-950/15' : 'bg-blue-950/15' 
+                          ? variance < 0 ? 'bg-rose-50/15' : 'bg-blue-950/15' 
                           : ''
                       }`}
                     >
                       {/* Name & Badge */}
                       <td className="py-2.5 px-3">
-                        <div className="font-bold text-stone-100 flex items-center gap-1.5">
+                        <div className="font-bold text-slate-900 flex items-center gap-1.5">
                           <span>{item.name}</span>
                           {item.type === 'ingredient' ? (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] bg-amber-950 text-amber-400 border border-amber-800 font-mono">
+                            <span className="px-1.5 py-0.2 rounded text-[9px] bg-amber-50 text-amber-600 border border-amber-200 font-mono">
                               RAW
                             </span>
                           ) : (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] bg-emerald-950 text-emerald-400 border border-emerald-800 font-mono">
+                            <span className="px-1.5 py-0.2 rounded text-[9px] bg-emerald-50 text-emerald-600 border border-emerald-200 font-mono">
                               RETAIL
                             </span>
                           )}
                         </div>
-                        <div className="text-[10px] text-stone-500 font-mono">
+                        <div className="text-[10px] text-slate-400 font-mono">
                           {item.nameKm} • {item.category}
                         </div>
                       </td>
 
                       {/* Unit */}
-                      <td className="py-2.5 px-3 text-center font-mono font-bold text-stone-400">
+                      <td className="py-2.5 px-3 text-center font-mono font-bold text-slate-500">
                         {item.unit}
                       </td>
 
                       {/* System Expected */}
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-stone-300">
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-700">
                         {item.expectedStock}
                       </td>
 
@@ -516,7 +516,7 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
                             step="any"
                             value={entry.physicalCount}
                             onChange={(e) => handleCountChange(item.id, e.target.value)}
-                            className="w-24 bg-stone-900 border border-stone-750 focus:border-amber-500 rounded-lg py-1 px-2 text-center font-mono font-extrabold text-xs text-stone-100 focus:outline-none"
+                            className="w-24 bg-slate-50 border border-slate-750 focus:border-amber-500 rounded-lg py-1 px-2 text-center font-mono font-extrabold text-xs text-slate-900 focus:outline-none"
                           />
                         </div>
                       </td>
@@ -524,11 +524,11 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
                       {/* Variance */}
                       <td className="py-2.5 px-3 text-right font-mono font-extrabold">
                         {variance === 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-950/70 text-emerald-400 border border-emerald-800 text-[10px]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50/70 text-emerald-600 border border-emerald-200 text-[10px]">
                             <Check className="w-3 h-3 stroke-[3]" /> 0.00
                           </span>
                         ) : variance < 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-950 text-rose-300 border border-rose-700 text-[10px]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-700 text-[10px]">
                             <TrendingDown className="w-3 h-3" /> {variance}
                           </span>
                         ) : (
@@ -541,9 +541,9 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
                       {/* Cost Impact */}
                       <td className="py-2.5 px-3 text-right font-mono font-bold">
                         {costImpact === 0 ? (
-                          <span className="text-stone-500">$0.00</span>
+                          <span className="text-slate-400">$0.00</span>
                         ) : costImpact < 0 ? (
-                          <span className="text-rose-400">-${Math.abs(costImpact).toFixed(2)}</span>
+                          <span className="text-rose-600">-${Math.abs(costImpact).toFixed(2)}</span>
                         ) : (
                           <span className="text-blue-400">+${costImpact.toFixed(2)}</span>
                         )}
@@ -556,7 +556,7 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
                           value={entry.notes}
                           onChange={(e) => handleNotesChange(item.id, e.target.value)}
                           placeholder="e.g. Broken packaging, dialed-in calibration"
-                          className="w-full bg-stone-900 border border-stone-800 rounded-lg py-1 px-2 text-[11px] text-stone-300 placeholder:text-stone-600 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-[11px] text-slate-700 placeholder:text-slate-600 focus:outline-none focus:border-amber-500"
                         />
                       </td>
                     </tr>
@@ -568,36 +568,36 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
         </div>
 
         {/* Footer Metrics & Reconcile Bar */}
-        <div className="p-4 border-t border-stone-800 bg-stone-950/90 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="p-4 border-t border-slate-200 bg-slate-50/90 flex flex-col sm:flex-row items-center justify-between gap-4">
           {/* Summary KPIs */}
           <div className="flex items-center gap-4 text-xs flex-wrap">
             <div>
-              <span className="text-stone-500 block text-[10px] uppercase font-bold">Audited Items</span>
-              <span className="font-mono font-extrabold text-stone-200">
+              <span className="text-slate-400 block text-[10px] uppercase font-bold">Audited Items</span>
+              <span className="font-mono font-extrabold text-slate-800">
                 {auditMetrics.totalItemsAudited} of {allAuditItems.length}
               </span>
             </div>
 
-            <div className="border-l border-stone-800 pl-4">
-              <span className="text-stone-500 block text-[10px] uppercase font-bold">Discrepancies Found</span>
-              <span className={`font-mono font-extrabold ${auditMetrics.itemsWithVariance > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
+            <div className="border-l border-slate-200 pl-4">
+              <span className="text-slate-400 block text-[10px] uppercase font-bold">Discrepancies Found</span>
+              <span className={`font-mono font-extrabold ${auditMetrics.itemsWithVariance > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
                 {auditMetrics.itemsWithVariance} items
               </span>
             </div>
 
-            <div className="border-l border-stone-800 pl-4">
-              <span className="text-stone-500 block text-[10px] uppercase font-bold">Net Financial Variance</span>
+            <div className="border-l border-slate-200 pl-4">
+              <span className="text-slate-400 block text-[10px] uppercase font-bold">Net Financial Variance</span>
               <div className="flex items-center gap-1.5">
                 <span className={`font-mono font-black text-sm ${
                   auditMetrics.netVarianceValueUSD < 0 
-                    ? 'text-rose-400' 
+                    ? 'text-rose-600' 
                     : auditMetrics.netVarianceValueUSD > 0 
                     ? 'text-blue-400' 
-                    : 'text-emerald-400'
+                    : 'text-emerald-600'
                 }`}>
                   {auditMetrics.netVarianceValueUSD < 0 ? '-' : auditMetrics.netVarianceValueUSD > 0 ? '+' : ''}${Math.abs(auditMetrics.netVarianceValueUSD).toFixed(2)}
                 </span>
-                <span className="text-[10px] text-stone-500 font-mono">
+                <span className="text-[10px] text-slate-400 font-mono">
                   ({formatKHR(Math.abs(auditMetrics.netVarianceValueUSD))})
                 </span>
               </div>
@@ -610,7 +610,7 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
               type="button"
               onClick={onClose}
               disabled={isReconciling}
-              className="flex-1 sm:flex-none py-2.5 px-4 rounded-xl border border-stone-700 hover:bg-stone-800 text-stone-300 font-bold text-xs transition cursor-pointer"
+              className="flex-1 sm:flex-none py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs transition cursor-pointer"
             >
               Close
             </button>
@@ -621,8 +621,8 @@ export const StocktakeAuditModal = ({ isOpen, onClose }) => {
               disabled={isReconciling || auditMetrics.itemsWithVariance === 0}
               className={`flex-1 sm:flex-none py-2.5 px-5 rounded-xl font-black text-xs flex items-center justify-center gap-2 shadow-lg transition cursor-pointer ${
                 auditMetrics.itemsWithVariance > 0
-                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 shadow-amber-950/60 active:scale-95'
-                  : 'bg-stone-800 text-stone-500 cursor-not-allowed'
+                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-900 shadow-amber-950/60 active:scale-95'
+                  : 'bg-slate-100 text-slate-400 cursor-not-allowed'
               }`}
             >
               <Check className="w-4 h-4 stroke-[3]" />

@@ -197,24 +197,24 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-stone-900 border border-stone-800 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="p-5 border-b border-stone-800 flex items-center justify-between bg-stone-950/80">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-600/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shadow-md">
+            <div className="w-10 h-10 rounded-2xl bg-rose-600/20 border border-rose-500/40 flex items-center justify-center text-rose-600 shadow-md">
               <Trash2 className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-extrabold text-stone-100">
+                <h3 className="text-base font-extrabold text-slate-900">
                   {isKhmer ? 'កត់ត្រាការខូចខាត & កិនសាកល្បង' : 'Daily Waste & Dial-In Logger'}
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-950 text-rose-300 border border-rose-800">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                   STANDARD F&B FLOW
                 </span>
               </div>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 {isKhmer 
                   ? 'កត់ត្រាការចាក់ចោលកាហ្វេសាកល្បង ទឹកដោះគោ និងនំហួសកាលកំណត់តាមស្តង់ដារ'
                   : 'Track barista grinder calibration, steamed milk purge, and stale bakery waste'}
@@ -223,7 +223,7 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-100 flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-700 text-slate-500 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -233,7 +233,7 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 text-xs">
           {/* Preset Buttons Grid */}
           <div className="space-y-2">
-            <label className="text-[11px] font-bold text-stone-300 uppercase tracking-wider block">
+            <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">
               {isKhmer ? '១. ជ្រើសរើសប្រភេទការខាតបង់ (Waste Category)' : '1. Select Waste Category:'}
             </label>
             <div className="grid grid-cols-2 gap-2.5">
@@ -247,20 +247,20 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
                     onClick={() => setActivePreset(preset.id)}
                     className={`p-3 rounded-2xl border text-left transition cursor-pointer flex items-start gap-2.5 ${
                       isSelected
-                        ? 'bg-gradient-to-br from-rose-950/80 to-stone-900 border-rose-500 text-stone-100 shadow-lg shadow-rose-950/40 ring-1 ring-rose-500/50'
-                        : 'bg-stone-950/60 border-stone-800 text-stone-400 hover:text-stone-200 hover:bg-stone-850'
+                        ? 'bg-gradient-to-br from-rose-950/80 to-slate-900 border-rose-500 text-slate-900 shadow-lg shadow-rose-950/40 ring-1 ring-rose-500/50'
+                        : 'bg-slate-50/80 border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100'
                     }`}
                   >
                     <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
-                      isSelected ? 'bg-rose-500 text-stone-950 font-bold' : 'bg-stone-800 text-stone-400'
+                      isSelected ? 'bg-rose-500 text-slate-900 font-bold' : 'bg-slate-100 text-slate-500'
                     }`}>
                       <IconComponent className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className={`font-bold text-xs truncate ${isSelected ? 'text-rose-200' : 'text-stone-200'}`}>
+                      <p className={`font-bold text-xs truncate ${isSelected ? 'text-rose-200' : 'text-slate-800'}`}>
                         {isKhmer ? preset.titleKm : preset.titleEn}
                       </p>
-                      <p className="text-[10px] text-stone-500 line-clamp-1 mt-0.5">
+                      <p className="text-[10px] text-slate-400 line-clamp-1 mt-0.5">
                         {isKhmer ? preset.descKm : preset.descEn}
                       </p>
                     </div>
@@ -273,15 +273,15 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
           {/* Item Selector & Type Toggle */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold text-stone-300 uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                 {isKhmer ? '២. ជ្រើសរើសមុខទំនិញជាក់លាក់' : '2. Specific Item To Deduct:'}
               </label>
-              <div className="inline-flex rounded-lg bg-stone-950 p-1 border border-stone-800 text-[10px]">
+              <div className="inline-flex rounded-lg bg-slate-50 p-1 border border-slate-200 text-[10px]">
                 <button
                   type="button"
                   onClick={() => setTargetType('ingredient')}
                   className={`px-2 py-0.5 rounded font-bold transition cursor-pointer ${
-                    targetType === 'ingredient' ? 'bg-stone-800 text-amber-400' : 'text-stone-400'
+                    targetType === 'ingredient' ? 'bg-slate-100 text-amber-600' : 'text-slate-500'
                   }`}
                 >
                   Raw Ingredient
@@ -290,7 +290,7 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
                   type="button"
                   onClick={() => setTargetType('product')}
                   className={`px-2 py-0.5 rounded font-bold transition cursor-pointer ${
-                    targetType === 'product' ? 'bg-stone-800 text-amber-400' : 'text-stone-400'
+                    targetType === 'product' ? 'bg-slate-100 text-amber-600' : 'text-slate-500'
                   }`}
                 >
                   Bakery / Product
@@ -301,7 +301,7 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
             <select
               value={selectedItemId}
               onChange={(e) => setSelectedItemId(e.target.value)}
-              className="w-full bg-stone-950 border border-stone-800 rounded-xl py-2.5 px-3 text-xs text-stone-100 font-semibold focus:outline-none focus:border-rose-500 cursor-pointer"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 text-xs text-slate-900 font-semibold focus:outline-none focus:border-rose-500 cursor-pointer"
             >
               {selectableItems.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -314,11 +314,11 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
           {/* Quantity & Quick Amount Pills */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold text-stone-300 uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                 {isKhmer ? '៣. បរិមាណខាតបង់ជាក់ស្តែង' : '3. Waste Quantity:'}
               </label>
-              <span className="text-[11px] text-stone-400 font-mono">
-                Current Stock: <strong className="text-stone-200">{currentStock} {unitName}</strong>
+              <span className="text-[11px] text-slate-500 font-mono">
+                Current Stock: <strong className="text-slate-800">{currentStock} {unitName}</strong>
               </span>
             </div>
 
@@ -330,17 +330,17 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 placeholder="0"
-                className="flex-1 bg-stone-950 border border-stone-800 rounded-xl py-2.5 px-3 font-mono text-base font-bold text-rose-400 focus:outline-none focus:border-rose-500"
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 font-mono text-base font-bold text-rose-600 focus:outline-none focus:border-rose-500"
                 required
               />
-              <span className="px-3.5 py-2.5 rounded-xl bg-stone-800 text-stone-300 font-mono font-bold text-xs">
+              <span className="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-mono font-bold text-xs">
                 {unitName}
               </span>
             </div>
 
             {/* Quick Pills */}
             <div className="flex items-center gap-1.5 flex-wrap pt-1">
-              <span className="text-[10px] text-stone-500 uppercase font-bold mr-1">Presets:</span>
+              <span className="text-[10px] text-slate-400 uppercase font-bold mr-1">Presets:</span>
               {currentPresetDef.quickAmounts.map((amt) => (
                 <button
                   key={amt}
@@ -348,8 +348,8 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
                   onClick={() => setQuantity(String(amt))}
                   className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${
                     quantity === String(amt)
-                      ? 'bg-rose-500 text-stone-950 shadow-sm'
-                      : 'bg-stone-800 hover:bg-stone-700 text-stone-300'
+                      ? 'bg-rose-500 text-slate-900 shadow-sm'
+                      : 'bg-slate-100 hover:bg-slate-700 text-slate-700'
                   }`}
                 >
                   +{amt} {unitName}
@@ -360,7 +360,7 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
 
           {/* Reason / Operator Notes */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-stone-300 uppercase tracking-wider block">
+            <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">
               {isKhmer ? '៤. កំណត់សម្គាល់បន្ថែមពី Barista / អ្នកឆុង' : '4. Barista / Shift Notes:'}
             </label>
             <input
@@ -368,23 +368,23 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Grinder burrs recalibrated; 2 shots pulled too fast"
-              className="w-full bg-stone-950 border border-stone-800 rounded-xl py-2 px-3 text-xs text-stone-200 placeholder:text-stone-600 focus:outline-none focus:border-rose-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-xs text-slate-800 placeholder:text-slate-600 focus:outline-none focus:border-rose-500"
             />
           </div>
 
           {/* Financial Impact & Post-Deduction Stock Preview Card */}
-          <div className="p-4 rounded-2xl bg-stone-950 border border-stone-800 space-y-2">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-stone-400 font-medium">Estimated Financial Cost (Food Cost Loss):</span>
+              <span className="text-slate-500 font-medium">Estimated Financial Cost (Food Cost Loss):</span>
               <div className="text-right">
-                <span className="text-sm font-black text-rose-400 font-mono">-${totalCostLoss.toFixed(2)}</span>
-                <span className="text-[11px] text-stone-500 ml-1.5">({formatKHR(totalCostLoss)})</span>
+                <span className="text-sm font-black text-rose-600 font-mono">-${totalCostLoss.toFixed(2)}</span>
+                <span className="text-[11px] text-slate-400 ml-1.5">({formatKHR(totalCostLoss)})</span>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs pt-2 border-t border-stone-850">
-              <span className="text-stone-400 font-medium">Stock After Deduction:</span>
-              <span className={`font-mono font-bold ${newStockPreview === 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+            <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-850">
+              <span className="text-slate-500 font-medium">Stock After Deduction:</span>
+              <span className={`font-mono font-bold ${newStockPreview === 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
                 {currentStock} → {newStockPreview} {unitName}
               </span>
             </div>
@@ -396,7 +396,7 @@ export const DailyWasteModal = ({ isOpen, onClose }) => {
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="flex-1 py-3 px-4 rounded-xl border border-stone-700 hover:bg-stone-800 text-stone-300 font-bold text-xs transition cursor-pointer"
+              className="flex-1 py-3 px-4 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs transition cursor-pointer"
             >
               Cancel
             </button>

@@ -210,22 +210,22 @@ export const EcommerceCartDrawer = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-sm animate-fade-in font-sans">
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-sm animate-fade-in font-sans">
       <div 
-        className="w-full max-w-lg bg-stone-900 border-l border-stone-800 h-full flex flex-col shadow-2xl overflow-hidden"
+        className="w-full max-w-lg bg-white border-l border-slate-200 h-full flex flex-col shadow-2xl overflow-hidden text-slate-800 animate-drawer-slide"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="p-4 sm:p-5 bg-stone-950 border-b border-stone-800 flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
               <ShoppingBag className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-base sm:text-lg text-white">
+              <h3 className="font-black text-base sm:text-lg text-slate-900">
                 {isKhmer ? 'កន្ត្រកកុម្ម៉ង់ទំនិញ' : 'Your Coffee Bag'}
               </h3>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'} • Artisan Roastery
               </p>
             </div>
@@ -235,7 +235,7 @@ export const EcommerceCartDrawer = ({
               <button
                 type="button"
                 onClick={onClearCart}
-                className="px-2.5 py-1.5 rounded-xl bg-stone-900 hover:bg-rose-950/60 border border-stone-800 hover:border-rose-750 text-stone-400 hover:text-rose-300 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-slate-600 hover:text-rose-600 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
                 title={isKhmer ? 'សម្អាតកន្ត្រកទាំងមូល' : 'Clear entire cart'}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -245,7 +245,7 @@ export const EcommerceCartDrawer = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-stone-900 border border-stone-700 text-stone-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -253,22 +253,22 @@ export const EcommerceCartDrawer = ({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 text-stone-200">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 text-slate-800 bg-white">
           {cartItems.length === 0 ? (
             <div className="py-20 text-center space-y-3">
-              <div className="w-16 h-16 rounded-3xl bg-stone-950 border border-stone-800 flex items-center justify-center mx-auto text-stone-500">
+              <div className="w-16 h-16 rounded-3xl bg-slate-50 border border-slate-200 flex items-center justify-center mx-auto text-slate-400">
                 <ShoppingBag className="w-8 h-8 opacity-60" />
               </div>
-              <h4 className="font-bold text-stone-300">
+              <h4 className="font-bold text-slate-800">
                 {isKhmer ? 'កន្ត្រករបស់អ្នកទទេ' : 'Your bag is empty'}
               </h4>
-              <p className="text-xs text-stone-500 max-w-xs mx-auto">
+              <p className="text-xs text-slate-500 max-w-xs mx-auto">
                 {isKhmer ? 'សូមជ្រើសរើសភេសជ្ជៈ ឬនំប៉័ងឆ្ងាញ់ៗពីម៉ឺនុយរបស់យើង' : 'Explore our specialty coffees, fresh roasts, and bakery items to start ordering.'}
               </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-3 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs transition cursor-pointer"
+                className="mt-3 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer shadow-sm"
               >
                 {isKhmer ? 'មើលម៉ឺនុយឥឡូវនេះ' : 'Browse Menu'}
               </button>
@@ -276,17 +276,17 @@ export const EcommerceCartDrawer = ({
           ) : (
             <>
               {/* Order Mode Switcher: Delivery vs Pickup */}
-              <div className="p-1 rounded-2xl bg-stone-950 border border-stone-800 grid grid-cols-2 gap-1">
+              <div className="p-1 rounded-2xl bg-slate-100 border border-slate-200 grid grid-cols-2 gap-1">
                 <button
                   type="button"
                   onClick={() => setOrderType('DELIVERY')}
                   className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer ${
                     orderType === 'DELIVERY'
-                      ? 'bg-amber-500 text-stone-950 shadow-md font-black'
-                      : 'text-stone-400 hover:text-stone-200'
+                      ? 'bg-white text-slate-900 shadow-sm font-black'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <Bike className="w-4 h-4" />
+                  <Bike className="w-4 h-4 text-emerald-600" />
                   <span>{isKhmer ? 'ដឹកជញ្ជូនស្តង់ដារ (២០-៣០ នាទី)' : 'Standard Delivery (20-30m)'}</span>
                 </button>
                 <button
@@ -294,25 +294,25 @@ export const EcommerceCartDrawer = ({
                   onClick={() => setOrderType('PICKUP')}
                   className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer ${
                     orderType === 'PICKUP'
-                      ? 'bg-amber-500 text-stone-950 shadow-md font-black'
-                      : 'text-stone-400 hover:text-stone-200'
+                      ? 'bg-white text-slate-900 shadow-sm font-black'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <Store className="w-4 h-4" />
+                  <Store className="w-4 h-4 text-emerald-600" />
                   <span>{isKhmer ? 'មកយកនៅហាង (១០-១៥ នាទី)' : 'Store Pickup (10-15m)'}</span>
                 </button>
               </div>
 
               {/* Free Delivery Banner */}
               {orderType === 'DELIVERY' && (
-                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center justify-between">
+                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-sm">🛵</span>
                     <div>
                       <span className="font-bold block">
                         {isKhmer ? 'សេវាដឹកជញ្ជូនស្តង់ដាររាជធានីភ្នំពេញ' : 'Standard Phnom Penh Delivery'}
                       </span>
-                      <span className="text-[11px] text-stone-400 block">
+                      <span className="text-[11px] text-slate-600 block">
                         {subtotal >= 10
                           ? (isKhmer ? '🎉 អបអរសាទរ! អ្នកទទួលបានការដឹកជញ្ជូនឥតគិតថ្លៃ!' : '🎉 You unlocked Free Phnom Penh Delivery!')
                           : (isKhmer 
@@ -321,9 +321,9 @@ export const EcommerceCartDrawer = ({
                       </span>
                     </div>
                   </div>
-                  <span className="font-mono font-bold text-xs text-amber-200 shrink-0">
+                  <span className="font-mono font-bold text-xs text-emerald-800 shrink-0">
                     {subtotal >= 10 ? (
-                      <span className="text-emerald-400">FREE</span>
+                      <span className="text-emerald-700 font-black">FREE</span>
                     ) : (
                       <span>$1.00</span>
                     )}
@@ -333,29 +333,29 @@ export const EcommerceCartDrawer = ({
 
               {/* Cart Items List */}
               <div className="space-y-3">
-                <h4 className="text-xs font-black uppercase tracking-wider text-stone-400">
+                <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">
                   {isKhmer ? 'មុខទំនិញដែលបានជ្រើស' : 'Order Items'}
                 </h4>
                 <div className="space-y-2.5">
                   {cartItems.map((item, index) => (
                     <div 
                       key={`${item.productId}-${index}`}
-                      className="p-3 rounded-2xl bg-stone-950/70 border border-stone-850 flex gap-3 text-xs"
+                      className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex gap-3 text-xs"
                     >
                       <img
                         src={item.imageUrl || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=200&q=80'}
                         alt={item.name}
-                        className="w-16 h-16 rounded-xl object-cover shrink-0 border border-stone-800"
+                        className="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-200"
                       />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-1">
-                          <h5 className="font-bold text-stone-100 truncate text-sm">
+                          <h5 className="font-bold text-slate-900 truncate text-sm">
                             {isKhmer ? item.nameKm : item.name}
                           </h5>
                           <button
                             type="button"
                             onClick={() => onRemoveItem(index)}
-                            className="text-stone-500 hover:text-rose-400 transition p-1 cursor-pointer"
+                            className="text-slate-400 hover:text-rose-600 transition p-1 cursor-pointer"
                             title="Remove item"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -363,34 +363,34 @@ export const EcommerceCartDrawer = ({
                         </div>
 
                         {/* Customization Specs summary */}
-                        <div className="mt-0.5 space-y-0.5 text-[11px] text-stone-400">
+                        <div className="mt-0.5 space-y-0.5 text-[11px] text-slate-600">
                           {item.size && (
-                            <span className="inline-block mr-2 text-amber-300/90 font-medium">
+                            <span className="inline-block mr-2 text-emerald-800 font-semibold">
                               • {item.size}
                             </span>
                           )}
                           {item.ice && item.ice !== 'Hot' && (
-                            <span className="inline-block mr-2 text-cyan-300/90">
+                            <span className="inline-block mr-2 text-cyan-700 font-medium">
                               • Ice: {item.ice}
                             </span>
                           )}
                           {item.sweetness && (
-                            <span className="inline-block mr-2 text-stone-300">
+                            <span className="inline-block mr-2 text-slate-700">
                               • Sweet: {item.sweetness}
                             </span>
                           )}
                           {item.milk && item.milk !== 'Fresh Whole Milk' && (
-                            <span className="inline-block mr-2 text-emerald-300/90">
+                            <span className="inline-block mr-2 text-emerald-700 font-medium">
                               • {item.milk}
                             </span>
                           )}
                           {item.addons && item.addons.length > 0 && (
-                            <div className="text-[10px] text-amber-400">
+                            <div className="text-[10px] text-emerald-700 font-medium">
                               + {item.addons.map(a => a.name).join(', ')}
                             </div>
                           )}
                           {item.specialNote && (
-                            <div className="text-[10px] text-stone-500 italic">
+                            <div className="text-[10px] text-slate-500 italic">
                               "{item.specialNote}"
                             </div>
                           )}
@@ -398,25 +398,25 @@ export const EcommerceCartDrawer = ({
 
                         {/* Price & Quantity Controls */}
                         <div className="mt-2 flex items-center justify-between">
-                          <span className="font-mono font-black text-amber-400 text-sm">
+                          <span className="font-mono font-black text-emerald-700 text-sm">
                             ${(item.totalPrice || (item.unitPrice * item.quantity)).toFixed(2)}
                           </span>
 
-                          <div className="flex items-center bg-stone-900 border border-stone-800 rounded-xl p-0.5">
+                          <div className="flex items-center bg-white border border-slate-200 rounded-xl p-0.5 shadow-xs">
                             <button
                               type="button"
                               onClick={() => onUpdateQuantity(index, Math.max(1, item.quantity - 1))}
-                              className="w-6 h-6 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 flex items-center justify-center transition cursor-pointer"
+                              className="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer"
                             >
                               <Minus className="w-3 h-3" />
                             </button>
-                            <span className="w-7 text-center font-mono font-bold text-xs text-stone-100">
+                            <span className="w-7 text-center font-mono font-bold text-xs text-slate-900">
                               {item.quantity}
                             </span>
                             <button
                               type="button"
                               onClick={() => onUpdateQuantity(index, item.quantity + 1)}
-                              className="w-6 h-6 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 flex items-center justify-center transition cursor-pointer"
+                              className="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer"
                             >
                               <Plus className="w-3 h-3" />
                             </button>
@@ -429,36 +429,36 @@ export const EcommerceCartDrawer = ({
               </div>
 
               {/* Customer Contact & Delivery Info */}
-              <div className="p-4 rounded-2xl bg-stone-950/80 border border-stone-850 space-y-3.5">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-stone-300 flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-amber-400" />
+                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-emerald-600" />
                     <span>{isKhmer ? 'ព័ត៌មានអតិថិជន & ទំនាក់ទំនង' : 'Customer & Contact Details'}</span>
                   </h4>
                   {customerUser && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                       {customerUser.tier || 'VIP Member'}
                     </span>
                   )}
                 </div>
 
                 {!customerUser ? (
-                  <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-950/40 to-stone-900 border border-amber-600/50 space-y-2.5 text-center">
-                    <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5 text-center shadow-xs">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto text-emerald-600">
                       <Lock className="w-4 h-4" />
                     </div>
                     <div className="space-y-0.5">
-                      <p className="font-bold text-xs text-stone-200">
+                      <p className="font-bold text-xs text-slate-800">
                         {isKhmer ? 'សូមចូលគណនីជាមួយ Gmail មុនពេលទិញកាហ្វេ' : 'Sign in with Gmail to order coffee'}
                       </p>
-                      <p className="text-[11px] text-stone-400">
+                      <p className="text-[11px] text-slate-500">
                         {isKhmer ? 'ទទួលបាន ១០០ ពិន្ទុ & ត្រាកាហ្វេឌីជីថល និងតាមដានការដឹកជញ្ជូន Live' : 'Earn 100 points, coffee stamps, and track your coffee rider live'}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={onRequireAuth}
-                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-stone-100 text-stone-900 font-black text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-md border border-stone-200"
+                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-900 font-black text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-xs border border-slate-200"
                     >
                       <svg className="w-4 h-4" viewBox="0 0 24 24">
                         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -472,7 +472,7 @@ export const EcommerceCartDrawer = ({
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-stone-400">
+                      <label className="text-[11px] font-bold text-slate-700">
                         {isKhmer ? 'ឈ្មោះអតិថិជន' : 'Customer Name'} *
                       </label>
                       <input
@@ -480,13 +480,13 @@ export const EcommerceCartDrawer = ({
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="e.g. Sokha Mean"
-                        className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 placeholder-stone-600 focus:outline-none focus:border-amber-500"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                       />
                     </div>
 
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-bold text-stone-400">
+                        <label className="text-[11px] font-bold text-slate-700">
                           {isKhmer ? 'លេខទូរស័ព្ទ' : 'Phone Number'} *
                         </label>
                         {carrier && (
@@ -500,7 +500,7 @@ export const EcommerceCartDrawer = ({
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         placeholder="e.g. 012 888 999"
-                        className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 placeholder-stone-600 focus:outline-none focus:border-amber-500 font-mono"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 font-mono"
                       />
                     </div>
                   </div>
@@ -510,16 +510,16 @@ export const EcommerceCartDrawer = ({
                   <div className="space-y-2.5 pt-1">
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-bold text-stone-400 flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-rose-400" />
+                        <label className="text-[11px] font-bold text-slate-700 flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-rose-500" />
                           <span>{isKhmer ? 'ខណ្ឌ / តំបន់នៅភ្នំពេញ' : 'Phnom Penh District (Khan)'} *</span>
                         </label>
-                        <span className="text-[10px] text-emerald-400 font-mono font-medium">Standard (20-30m)</span>
+                        <span className="text-[10px] text-emerald-700 font-mono font-bold">Standard (20-30m)</span>
                       </div>
                       <select
                         value={district}
                         onChange={(e) => setDistrict(e.target.value)}
-                        className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 cursor-pointer"
                       >
                         {PHNOM_PENH_DISTRICTS.map((d) => (
                           <option key={d} value={d}>{d}</option>
@@ -528,7 +528,7 @@ export const EcommerceCartDrawer = ({
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-stone-400">
+                      <label className="text-[11px] font-bold text-slate-700">
                         {isKhmer ? 'ផ្ទះលេខ & ផ្លូវ' : 'Street & House Number'} *
                       </label>
                       <input
@@ -536,12 +536,12 @@ export const EcommerceCartDrawer = ({
                         value={streetAddress}
                         onChange={(e) => setStreetAddress(e.target.value)}
                         placeholder="e.g. #24B, Street 302, Sangkat BKK1"
-                        className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 placeholder-stone-600 focus:outline-none focus:border-amber-500"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-stone-400">
+                      <label className="text-[11px] font-bold text-slate-700">
                         {isKhmer ? 'ចំណាំសម្រាប់ការដឹកជញ្ជូន' : 'Delivery Instructions'}
                       </label>
                       <input
@@ -549,14 +549,14 @@ export const EcommerceCartDrawer = ({
                         value={deliveryNotes}
                         onChange={(e) => setDeliveryNotes(e.target.value)}
                         placeholder="e.g. Ring the doorbell or call upon arrival"
-                        className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-500"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-2 pt-1">
-                    <label className="text-[11px] font-bold text-stone-400 flex items-center gap-1">
-                      <Store className="w-3 h-3 text-amber-400" />
+                    <label className="text-[11px] font-bold text-slate-700 flex items-center gap-1">
+                      <Store className="w-3 h-3 text-emerald-600" />
                       <span>{isKhmer ? 'ជ្រើសរើសសាខាហាងសម្រាប់មកយក' : 'Select Pickup Branch'} *</span>
                     </label>
                     <div className="space-y-2">
@@ -569,16 +569,16 @@ export const EcommerceCartDrawer = ({
                             onClick={() => setSelectedBranch(b.id)}
                             className={`w-full p-2.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between ${
                               isSelected
-                                ? 'bg-amber-500/15 border-amber-500 text-amber-200'
-                                : 'bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-700'
+                                ? 'bg-emerald-50 border-2 border-emerald-600 text-emerald-800 shadow-sm'
+                                : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                             }`}
                           >
                             <div>
-                              <p className="font-bold text-xs text-stone-100">{b.name}</p>
-                              <p className="text-[10px] text-stone-400">{b.address}</p>
-                              <span className="text-[9px] text-emerald-400 font-mono mt-0.5 block">Open: {b.hours}</span>
+                              <p className="font-bold text-xs text-slate-900">{b.name}</p>
+                              <p className="text-[10px] text-slate-500">{b.address}</p>
+                              <span className="text-[9px] text-emerald-700 font-mono mt-0.5 block font-bold">Open: {b.hours}</span>
                             </div>
-                            {isSelected && <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />}
+                            {isSelected && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
                           </button>
                         );
                       })}
@@ -588,26 +588,26 @@ export const EcommerceCartDrawer = ({
               </div>
 
               {/* Promo Code Accordion */}
-              <div className="p-3.5 rounded-2xl bg-stone-950/80 border border-stone-850 space-y-2">
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-stone-300 flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-emerald-600" />
                     <span>{isKhmer ? 'កូដបញ្ចុះតម្លៃ' : 'Promo Code'}</span>
                   </span>
                   {appliedPromo && (
-                    <span className="text-[10px] text-emerald-400 font-mono font-bold bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
+                    <span className="text-[10px] text-emerald-800 font-mono font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                       ✓ {appliedPromo.code} Applied
                     </span>
                   )}
                 </div>
 
                 {appliedPromo ? (
-                  <div className="p-2 rounded-xl bg-emerald-950/40 border border-emerald-800/60 flex items-center justify-between text-xs text-emerald-300">
+                  <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs text-emerald-800">
                     <span>{appliedPromo.description}</span>
                     <button
                       type="button"
                       onClick={() => setAppliedPromo(null)}
-                      className="text-stone-400 hover:text-rose-400 font-bold ml-2 cursor-pointer"
+                      className="text-slate-400 hover:text-rose-600 font-bold ml-2 cursor-pointer"
                     >
                       ✕
                     </button>
@@ -619,19 +619,19 @@ export const EcommerceCartDrawer = ({
                       value={promoCodeInput}
                       onChange={(e) => setPromoCodeInput(e.target.value)}
                       placeholder="Try 'AROMA20' or 'FREESHIP'"
-                      className="flex-1 bg-stone-900 border border-stone-800 rounded-xl px-3 py-1.5 text-xs text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-500 font-mono uppercase"
+                      className="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 font-mono uppercase"
                     />
                     <button
                       type="submit"
                       disabled={!promoCodeInput.trim()}
-                      className="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 disabled:opacity-40 text-stone-200 font-bold text-xs transition cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 disabled:opacity-40 text-slate-700 font-bold text-xs transition cursor-pointer"
                     >
                       {isKhmer ? 'ប្រើ' : 'Apply'}
                     </button>
                   </form>
                 )}
                 {promoError && (
-                  <p className="text-[10px] text-rose-400 font-medium">{promoError}</p>
+                  <p className="text-[10px] text-rose-500 font-medium">{promoError}</p>
                 )}
               </div>
             </>
@@ -640,53 +640,53 @@ export const EcommerceCartDrawer = ({
 
         {/* Drawer Sticky Footer with Totals & Checkout Button */}
         {cartItems.length > 0 && (
-          <div className="p-4 sm:p-5 bg-stone-950 border-t border-stone-800 space-y-3 shrink-0">
+          <div className="p-4 sm:p-5 bg-white border-t border-slate-200 space-y-3 shrink-0 shadow-lg">
             {/* Bill Summary */}
-            <div className="space-y-1.5 text-xs text-stone-400">
+            <div className="space-y-1.5 text-xs text-slate-600">
               <div className="flex items-center justify-between">
                 <span>{isKhmer ? 'សរុបមុខទំនិញ (Subtotal)' : 'Subtotal'}</span>
-                <span className="font-mono text-stone-200">${subtotal.toFixed(2)}</span>
+                <span className="font-mono text-slate-800">${subtotal.toFixed(2)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex items-center justify-between text-emerald-400">
+                <div className="flex items-center justify-between text-emerald-700 font-bold">
                   <span>{isKhmer ? 'បញ្ចុះតម្លៃ (Promo Discount)' : 'Discount'} ({appliedPromo?.code})</span>
                   <span className="font-mono">-${discount.toFixed(2)}</span>
                 </div>
               )}
               <div className="flex items-center justify-between">
                 <span>{isKhmer ? 'ថ្លៃដឹកជញ្ជូន (Delivery Fee)' : 'Delivery Fee'}</span>
-                <span className="font-mono text-stone-200">
-                  {deliveryFee === 0 ? <span className="text-emerald-400 font-bold">FREE</span> : `$${deliveryFee.toFixed(2)}`}
+                <span className="font-mono text-slate-800">
+                  {deliveryFee === 0 ? <span className="text-emerald-700 font-bold">FREE</span> : `$${deliveryFee.toFixed(2)}`}
                 </span>
               </div>
-              <div className="pt-2 border-t border-stone-800 flex items-center justify-between text-sm sm:text-base font-black text-white">
+              <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-sm sm:text-base font-black text-slate-900">
                 <span>{isKhmer ? 'ទឹកប្រាក់សរុប (Total)' : 'Total Amount'}</span>
                 <div className="text-right">
-                  <span className="font-mono text-amber-400 text-lg">${grandTotal.toFixed(2)}</span>
-                  <span className="text-[11px] text-stone-400 block font-normal">≈ {rielGrandTotal} ៛</span>
+                  <span className="font-mono text-emerald-700 text-lg">${grandTotal.toFixed(2)}</span>
+                  <span className="text-[11px] text-slate-500 block font-normal">≈ {rielGrandTotal} ៛</span>
                 </div>
               </div>
             </div>
 
             {/* Customer Account Requirement Pill */}
             {!customerUser ? (
-              <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-between text-xs text-blue-300">
+              <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs text-blue-800">
                 <div className="flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-blue-400" />
+                  <Lock className="w-3.5 h-3.5 text-blue-600" />
                   <span>{isKhmer ? 'តម្រូវឱ្យចូល Gmail ដើម្បីកុម្ម៉ង់' : 'Gmail login required to order coffee'}</span>
                 </div>
                 <button
                   type="button"
                   onClick={onRequireAuth}
-                  className="font-bold underline text-blue-400 hover:text-blue-300 cursor-pointer"
+                  className="font-bold underline text-blue-700 hover:text-blue-900 cursor-pointer"
                 >
                   {isKhmer ? 'ចូលគណនី Gmail' : 'Sign in with Gmail'}
                 </button>
               </div>
             ) : (
-              <div className="p-2 rounded-xl bg-emerald-950/40 border border-emerald-800/60 flex items-center justify-between text-xs text-emerald-300">
+              <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs text-emerald-800">
                 <span className="truncate">👤 {customerUser.name} ({customerUser.tier || 'Member'})</span>
-                <span className="font-mono font-bold text-amber-400 shrink-0 ml-1">{customerUser.points || 0} pts</span>
+                <span className="font-mono font-bold text-emerald-700 shrink-0 ml-1">{customerUser.points || 0} pts</span>
               </div>
             )}
 
@@ -694,14 +694,14 @@ export const EcommerceCartDrawer = ({
             <button
               type="button"
               onClick={handleCheckoutClick}
-              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-black text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-xl shadow-amber-950/40"
+              className="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-600/30 btn-shimmer"
             >
               <span>{isKhmer ? 'បន្តទៅទូទាត់ប្រាក់' : 'Proceed to Checkout'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center justify-center gap-2 text-[10px] text-stone-500">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="flex items-center justify-center gap-2 text-[10px] text-slate-500">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
               <span>{isKhmer ? 'ការទូទាត់សុវត្ថិភាពតាម Bakong KHQR & សាច់ប្រាក់' : 'Secure Checkout via Bakong KHQR & Cash on Delivery'}</span>
             </div>
           </div>

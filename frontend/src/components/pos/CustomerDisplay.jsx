@@ -82,16 +82,16 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
   const completedOrder = displayState?.completedOrder;
 
   return (
-    <div className={`flex flex-col bg-stone-950 text-stone-100 font-sans select-none overflow-hidden ${
+    <div className={`flex flex-col bg-slate-50 text-slate-900 font-sans select-none overflow-hidden ${
       standalone ? 'min-h-screen w-screen' : 'w-full h-full'
     }`}>
       {/* Top Customer Branding Bar */}
-      <header className="px-6 py-4 bg-stone-900/90 border-b border-stone-800 flex items-center justify-between backdrop-blur-md shrink-0">
+      <header className="px-6 py-4 bg-slate-50/90 border-b border-slate-200 flex items-center justify-between backdrop-blur-md shrink-0">
         <div className="flex items-center gap-3.5">
           <StoreLogo size="lg" customStore={displayState?.storeInfo} />
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-extrabold tracking-tight text-stone-100">
+              <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
                 {isKhmer 
                   ? (displayState?.storeInfo?.nameKhmer || displayState?.storeInfo?.name || 'អាហ្រូម៉ា កាហ្វេ') 
                   : (displayState?.storeInfo?.name || 'Aroma Craft Coffee')}
@@ -100,7 +100,7 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                 {isKhmer ? 'អេក្រង់អតិថិជន' : 'Customer Display'}
               </span>
             </div>
-            <p className="text-xs text-stone-400">
+            <p className="text-xs text-slate-500">
               {isKhmer 
                 ? (displayState?.storeInfo?.taglineKhmer || 'កាហ្វេឈ្ងុយឆ្ងាញ់ • ផលិតដោយក្តីស្រលាញ់') 
                 : (displayState?.storeInfo?.tagline || 'Artisan Roastery & Espresso Bar')}
@@ -111,10 +111,10 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
         {/* Live Clock & Language Pill */}
         <div className="flex items-center gap-4">
           <div className="text-right hidden sm:block">
-            <div className="text-xs font-mono font-bold text-stone-300">
+            <div className="text-xs font-mono font-bold text-slate-700">
               {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </div>
-            <div className="text-[10px] text-stone-500">
+            <div className="text-[10px] text-slate-400">
               {currentTime.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}
             </div>
           </div>
@@ -128,7 +128,7 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
           {onClose && (
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 flex items-center justify-center transition"
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-700 text-slate-500 hover:text-slate-800 flex items-center justify-center transition"
             >
               <X className="w-4 h-4" />
             </button>
@@ -139,12 +139,12 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
       {/* Main Screen Body: Dual Columns */}
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         {/* Left Column: Live Cart Items (or Welcome Showcase if empty) */}
-        <div className="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-stone-800/80 bg-stone-950/60 overflow-hidden">
+        <div className="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200/80 bg-slate-50/80 overflow-hidden">
           {/* Section Header */}
-          <div className="px-6 py-3.5 bg-stone-900/40 border-b border-stone-800/80 flex items-center justify-between">
+          <div className="px-6 py-3.5 bg-slate-50/40 border-b border-slate-200/80 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShoppingBag className="w-4 h-4 text-amber-500" />
-              <h2 className="text-sm font-bold uppercase tracking-wider text-stone-200">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-800">
                 {t('live_ticket')}
               </h2>
               {cart.length > 0 && (
@@ -154,8 +154,8 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
               )}
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-stone-400">
-              <span className="font-semibold text-stone-300">
+            <div className="flex items-center gap-2 text-xs text-slate-500">
+              <span className="font-semibold text-slate-700">
                 {orderType === 'TAKEAWAY' ? t('takeaway') : t('dine_in')}
               </span>
               {customerName && customerName !== 'Walk-in Guest' && (
@@ -180,10 +180,10 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                 </div>
 
                 <div className="max-w-md space-y-2">
-                  <h3 className="text-2xl font-extrabold text-stone-100">
+                  <h3 className="text-2xl font-extrabold text-slate-900">
                     {t('welcome_to')} {isKhmer ? 'អាហ្រូម៉ា កាហ្វេ' : 'Aroma Craft Coffee'}
                   </h3>
-                  <p className="text-sm text-stone-400 leading-relaxed">
+                  <p className="text-sm text-slate-500 leading-relaxed">
                     {isKhmer 
                       ? 'សូមស្វាគមន៍! អ្នកឆុងកាហ្វេរបស់យើងនឹងទទួលការបញ្ជាទិញរបស់លោកអ្នកបន្តិចទៀតនេះ។' 
                       : 'Handcrafted espresso, artisan pour overs, and fresh baked pastries crafted fresh for you.'}
@@ -192,25 +192,25 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
 
                 {/* Promotional Highlights */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg pt-4">
-                  <div className="p-4 rounded-2xl bg-stone-900/60 border border-stone-800 text-left flex items-start gap-3">
+                  <div className="p-4 rounded-2xl bg-slate-50/60 border border-slate-200 text-left flex items-start gap-3">
                     <Flame className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="text-xs font-bold text-stone-200">
+                      <h4 className="text-xs font-bold text-slate-800">
                         {isKhmer ? 'កាហ្វេតម្រងពិសេស' : 'Single-Origin Reserve'}
                       </h4>
-                      <p className="text-[11px] text-stone-400 mt-0.5">
+                      <p className="text-[11px] text-slate-500 mt-0.5">
                         {isKhmer ? 'គ្រាប់កាហ្វេ Ethiopian Guji ឈ្ងុយផ្កាម្លិះ' : 'Ethiopian Guji with jasmine & wild citrus notes'}
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-stone-900/60 border border-stone-800 text-left flex items-start gap-3">
+                  <div className="p-4 rounded-2xl bg-slate-50/60 border border-slate-200 text-left flex items-start gap-3">
                     <QrCode className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="text-xs font-bold text-stone-200">
+                      <h4 className="text-xs font-bold text-slate-800">
                         {isKhmer ? 'ទទួលស្កេន KHQR' : 'Bakong KHQR Accepted'}
                       </h4>
-                      <p className="text-[11px] text-stone-400 mt-0.5">
+                      <p className="text-[11px] text-slate-500 mt-0.5">
                         {isKhmer ? 'ទូទាត់រហ័សជាមួយគ្រប់កម្មវិធីធនាគារ' : 'Instant payments with ABA, Wing, Acleda & all banks'}
                       </p>
                     </div>
@@ -225,7 +225,7 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                 return (
                   <div
                     key={item.cartItemId}
-                    className="p-4 rounded-2xl bg-stone-900/70 border border-stone-800/80 flex items-center justify-between gap-4 transition hover:border-stone-700 animate-slide-up"
+                    className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/80 flex items-center justify-between gap-4 transition hover:border-slate-200 animate-slide-up"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <img
@@ -234,7 +234,7 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                         className="w-14 h-14 rounded-xl object-cover ring-1 ring-amber-500/20 shrink-0"
                       />
                       <div className="min-w-0">
-                        <h4 className="text-sm font-bold text-stone-100 truncate">
+                        <h4 className="text-sm font-bold text-slate-900 truncate">
                           {displayName}
                         </h4>
                         
@@ -244,7 +244,7 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                             {item.modifierLabels.map((mod, i) => (
                               <span
                                 key={i}
-                                className="text-[10px] px-2 py-0.5 rounded-md bg-stone-800 text-amber-400/90 font-medium"
+                                className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-amber-400/90 font-medium"
                               >
                                 {mod}
                               </span>
@@ -253,14 +253,14 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                         )}
 
                         {item.notes && (
-                          <p className="text-[11px] text-stone-400 italic mt-0.5 truncate">
+                          <p className="text-[11px] text-slate-500 italic mt-0.5 truncate">
                             &ldquo;{item.notes}&rdquo;
                           </p>
                         )}
 
-                        <div className="text-xs text-stone-400 mt-1">
-                          <span className="font-mono text-stone-300 font-bold">${item.unitPrice.toFixed(2)}</span>
-                          <span className="mx-1.5 text-stone-600">&times;</span>
+                        <div className="text-xs text-slate-500 mt-1">
+                          <span className="font-mono text-slate-700 font-bold">${item.unitPrice.toFixed(2)}</span>
+                          <span className="mx-1.5 text-slate-600">&times;</span>
                           <span className="font-bold text-amber-400 font-mono">{item.quantity}</span>
                         </div>
                       </div>
@@ -271,7 +271,7 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                       <span className="text-base font-extrabold text-amber-400 font-mono block">
                         ${subtotal.toFixed(2)}
                       </span>
-                      <span className="text-xs font-mono text-stone-500 block">
+                      <span className="text-xs font-mono text-slate-400 block">
                         {formatKHR(subtotal)}
                       </span>
                     </div>
@@ -283,22 +283,22 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
         </div>
 
         {/* Right Column: Financial Summary & Dynamic Payment Screen */}
-        <div className="w-full lg:w-[460px] bg-stone-900/50 flex flex-col justify-between shrink-0">
+        <div className="w-full lg:w-[460px] bg-slate-50/50 flex flex-col justify-between shrink-0">
           {/* Top Payment / KHQR / Status State */}
           <div className="p-6 flex-1 flex flex-col justify-center">
             {checkoutState.isOpen && checkoutState.paymentMethod === 'KHQR' ? (
               /* Bakong KHQR Payment State */
-              <div className="p-6 rounded-3xl bg-stone-950/90 border border-amber-500/30 flex flex-col items-center text-center space-y-4 shadow-2xl animate-fade-in">
+              <div className="p-6 rounded-3xl bg-slate-50/90 border border-amber-500/30 flex flex-col items-center text-center space-y-4 shadow-2xl animate-fade-in">
                 <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/20 border border-red-500/40 text-red-400 text-xs font-bold">
                   <QrCode className="w-4 h-4" />
                   <span>Bakong KHQR</span>
                 </div>
 
                 <div className="space-y-1">
-                  <h3 className="text-lg font-bold text-stone-100">
+                  <h3 className="text-lg font-bold text-slate-900">
                     {t('scan_to_pay')}
                   </h3>
-                  <p className="text-xs text-stone-400 max-w-xs">
+                  <p className="text-xs text-slate-500 max-w-xs">
                     {t('open_banking_app')}
                   </p>
                 </div>
@@ -319,7 +319,7 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                     </span>
                   </div>
                   <div className="p-4 bg-white flex flex-col items-center justify-center relative">
-                    <div className="relative p-2 bg-stone-50 rounded-2xl border border-stone-200/80 shadow-inner">
+                    <div className="relative p-2 bg-slate-50 rounded-2xl border border-slate-200/80 shadow-inner">
                       {/* 4 Camera Focus Brackets */}
                       <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-red-600 rounded-tl-sm pointer-events-none"></div>
                       <div className="absolute top-1 right-1 w-3 h-3 border-t-2 border-r-2 border-red-600 rounded-tr-sm pointer-events-none"></div>
@@ -339,13 +339,13 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                       <span className="text-[9px] font-black tracking-widest text-red-600 block">
                         KHQR • NATIONAL BANK OF CAMBODIA
                       </span>
-                      <span className="text-[10px] font-mono text-stone-600 block font-semibold">
+                      <span className="text-[10px] font-mono text-slate-600 block font-semibold">
                         {checkoutState?.khqrData?.merchantId || 'sophara_len1@bkrt'}
                       </span>
                     </div>
                   </div>
-                  <div className="bg-stone-50 py-1.5 text-center border-t border-stone-200">
-                    <span className="text-[8px] font-bold text-stone-700 tracking-wider">
+                  <div className="bg-slate-50 py-1.5 text-center border-t border-slate-200">
+                    <span className="text-[8px] font-bold text-slate-700 tracking-wider">
                       BAKONG • ABA PAY • ACLEDA • WING • CANADIA
                     </span>
                   </div>
@@ -356,7 +356,7 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                   <span className="text-2xl font-black text-amber-400 font-mono block">
                     ${cartTotals.total.toFixed(2)} USD
                   </span>
-                  <span className="text-base font-bold text-stone-400 font-mono">
+                  <span className="text-base font-bold text-slate-500 font-mono">
                     &asymp; {formatKHR(cartTotals.total)}
                   </span>
                 </div>
@@ -375,16 +375,16 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
               </div>
             ) : checkoutState.isOpen && checkoutState.paymentMethod === 'CASH' ? (
               /* Cash Payment State */
-              <div className="p-6 rounded-3xl bg-stone-950/90 border border-emerald-500/30 flex flex-col items-center text-center space-y-4 shadow-2xl animate-fade-in">
+              <div className="p-6 rounded-3xl bg-slate-50/90 border border-emerald-500/30 flex flex-col items-center text-center space-y-4 shadow-2xl animate-fade-in">
                 <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
                   <Banknote className="w-6 h-6" />
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-bold text-stone-100">
+                  <h3 className="text-lg font-bold text-slate-900">
                     {t('cash')}
                   </h3>
-                  <p className="text-xs text-stone-400 mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     {isKhmer ? 'បេឡាធិការកំពុងទទួល និងរាប់សាច់ប្រាក់' : 'Cashier is tendering cash payment'}
                   </p>
                 </div>
@@ -392,9 +392,9 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                 {/* Amount Received & Change Due */}
                 {checkoutState.amountPaid > 0 && (
                   <div className="w-full grid grid-cols-2 gap-3 pt-2">
-                    <div className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800">
-                      <span className="text-[11px] text-stone-400 block mb-1">{t('amount_paid')}</span>
-                      <span className="text-base font-extrabold text-stone-200 font-mono">
+                    <div className="p-3.5 rounded-2xl bg-white border border-slate-200">
+                      <span className="text-[11px] text-slate-500 block mb-1">{t('amount_paid')}</span>
+                      <span className="text-base font-extrabold text-slate-800 font-mono">
                         ${Number(checkoutState.amountPaid).toFixed(2)}
                       </span>
                     </div>
@@ -412,21 +412,21 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
               </div>
             ) : isCompleted ? (
               /* Order Completed Celebration */
-              <div className="p-6 rounded-3xl bg-stone-950/90 border border-amber-500/40 flex flex-col items-center text-center space-y-4 shadow-2xl animate-fade-in">
+              <div className="p-6 rounded-3xl bg-slate-50/90 border border-amber-500/40 flex flex-col items-center text-center space-y-4 shadow-2xl animate-fade-in">
                 <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-extrabold text-stone-100">
+                  <h3 className="text-xl font-extrabold text-slate-900">
                     {t('thank_you_title')}
                   </h3>
-                  <p className="text-xs text-stone-400 mt-1 max-w-xs">
+                  <p className="text-xs text-slate-500 mt-1 max-w-xs">
                     {t('thank_you_desc')}
                   </p>
                 </div>
                 {completedOrder && (
-                  <div className="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 w-full">
-                    <span className="text-xs text-stone-400 block">{t('order_number')}</span>
+                  <div className="p-3.5 rounded-2xl bg-white border border-slate-200 w-full">
+                    <span className="text-xs text-slate-500 block">{t('order_number')}</span>
                     <span className="text-lg font-black text-amber-400 font-mono">
                       {completedOrder.orderNumber}
                     </span>
@@ -435,12 +435,12 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
               </div>
             ) : (
               /* Normal Idle Banner */
-              <div className="p-6 rounded-3xl bg-stone-950/70 border border-stone-800/80 flex flex-col items-center text-center space-y-3">
+              <div className="p-6 rounded-3xl bg-slate-50/80 border border-slate-200/80 flex flex-col items-center text-center space-y-3">
                 <Coffee className="w-8 h-8 text-amber-500" />
-                <h4 className="text-sm font-bold text-stone-200">
+                <h4 className="text-sm font-bold text-slate-800">
                   {isKhmer ? 'សូមពិនិត្យមើលបញ្ជីមុខទំនិញរបស់អ្នក' : 'Please Review Your Order'}
                 </h4>
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-slate-500">
                   {isKhmer 
                     ? 'រាល់ការកែប្រែកម្រិតស្ករ ទឹកកក និងទំហំនឹងបង្ហាញផ្ទាល់នៅលើអេក្រង់នេះ' 
                     : 'All drink customizations and totals are mirrored live on this screen.'}
@@ -450,11 +450,11 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
           </div>
 
           {/* Bottom Financial Breakdown & Total */}
-          <div className="p-6 bg-stone-950 border-t border-stone-800 space-y-3 shrink-0">
-            <div className="space-y-1.5 text-xs text-stone-400">
+          <div className="p-6 bg-slate-50 border-t border-slate-200 space-y-3 shrink-0">
+            <div className="space-y-1.5 text-xs text-slate-500">
               <div className="flex justify-between">
                 <span>{t('subtotal')}</span>
-                <span className="font-mono text-stone-200">${cartTotals.subtotal.toFixed(2)}</span>
+                <span className="font-mono text-slate-800">${cartTotals.subtotal.toFixed(2)}</span>
               </div>
               {cartTotals.discountAmount > 0 && (
                 <div className="flex justify-between text-emerald-400">
@@ -464,14 +464,14 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
               )}
               <div className="flex justify-between">
                 <span>{t('tax')}</span>
-                <span className="font-mono text-stone-200">${cartTotals.tax.toFixed(2)}</span>
+                <span className="font-mono text-slate-800">${cartTotals.tax.toFixed(2)}</span>
               </div>
             </div>
 
             {/* Glowing Grand Total (USD and KHR) */}
-            <div className="pt-3 border-t border-stone-800 flex items-end justify-between">
+            <div className="pt-3 border-t border-slate-200 flex items-end justify-between">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-stone-400 block">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
                   {t('grand_total')}
                 </span>
                 <span className="text-lg font-bold text-amber-500/90 font-mono block">
@@ -483,7 +483,7 @@ export const CustomerDisplay = ({ standalone = false, onClose = null }) => {
                 <span className="text-3xl font-black text-amber-400 font-mono tracking-tight block">
                   ${cartTotals.total.toFixed(2)}
                 </span>
-                <span className="text-[10px] text-stone-500 font-mono block">
+                <span className="text-[10px] text-slate-400 font-mono block">
                   USD CURRENCY
                 </span>
               </div>

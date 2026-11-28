@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import confetti from 'canvas-confetti';
-import { api, getStoredUser, saveStoredUser, getStoredCategories, saveStoredIngredients, getStoredLoginSessions, recordLoginSession } from '../services/api';
+import { api, getStoredUser, saveStoredUser, getStoredStaff, getStoredCategories, saveStoredIngredients, getStoredLoginSessions, recordLoginSession } from '../services/api';
 import { DEMO_USERS, DEMO_CUSTOMERS, ROLE_PERMISSIONS } from '../services/coffeeData';
 import { storage } from '../utils/storage';
 import { soundService } from '../services/soundService';
@@ -41,7 +41,18 @@ const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
   // Navigation & Auth
-  const [user, setUser] = useState(() => getStoredUser());
+  const [user, setUser] = useState(() => {
+    const stored = getStoredUser();
+    if (!stored) return null;
+    const staffList = getStoredStaff();
+    const matching = staffList.find((s) => s.id === stored.id || (s.email && s.email.toLowerCase() === stored.email?.toLowerCase()));
+    if (matching && matching.role && (matching.role !== stored.role || JSON.stringify(matching.permissions) !== JSON.stringify(stored.permissions))) {
+      const fixed = { ...stored, role: matching.role, permissions: matching.permissions };
+      saveStoredUser(fixed);
+      return fixed;
+    }
+    return stored;
+  });
   const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(getStoredUser()));
   const [activeTab, setActiveTab] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -105,22 +116,23 @@ export const AppProvider = ({ children }) => {
   };
 
   // RBAC Role Separation & Permissions
-  const userRole = useMemo(() => (user?.role || 'ADMIN').toUpperCase(), [user]);
+  const userRole = useMemo(() => (user?.role || 'CASHIER').toUpperCase(), [user]);
 
   const permissions = useMemo(() => {
     const base = ROLE_PERMISSIONS[userRole] || ROLE_PERMISSIONS.CASHIER;
 
     // User custom assigned permissions list
-    const userPermList = Array.isArray(user?.permissions) && user.permissions.length > 0 
+    const hasCustomPermissions = Array.isArray(user?.permissions);
+    const userPermList = hasCustomPermissions 
       ? user.permissions 
       : (base.permissions || []);
 
     // Dynamically derive allowedTabs from both base role and explicit permissions
-    const allowedTabsSet = new Set(base.allowedTabs || []);
+    const allowedTabsSet = new Set();
 
     if (userRole === 'ADMIN') {
       ['pos', 'dashboard', 'inventory', 'orders', 'reports', 'kds', 'staff', 'slideshow'].forEach((t) => allowedTabsSet.add(t));
-    } else {
+    } else if (hasCustomPermissions) {
       if (userPermList.includes('canAccessPos')) allowedTabsSet.add('pos');
       if (userPermList.includes('canAccessKds')) allowedTabsSet.add('kds');
       if (userPermList.includes('canAccessDashboard')) {
@@ -132,16 +144,22 @@ export const AppProvider = ({ children }) => {
       if (userPermList.includes('canAccessOrders')) allowedTabsSet.add('orders');
       if (userPermList.includes('canManageStaff')) allowedTabsSet.add('staff');
       if (userPermList.includes('canManageSlideshow')) allowedTabsSet.add('slideshow');
+    } else {
+      (base.allowedTabs || ['pos']).forEach((t) => allowedTabsSet.add(t));
+    }
+
+    if (allowedTabsSet.size === 0) {
+      allowedTabsSet.add('pos');
     }
 
     return {
       ...base,
       allowedTabs: Array.from(allowedTabsSet),
-      canPerformOverrides: userRole === 'ADMIN' || userRole === 'MANAGER' || userRole === 'SECURITY' || userPermList.includes('canPerformOverrides') || Boolean(base.canPerformOverrides),
-      canSeeExpectedCash: userRole === 'ADMIN' || userRole === 'MANAGER' || userRole === 'SECURITY' || userPermList.includes('canSeeExpectedCash') || Boolean(base.canSeeExpectedCash),
-      canManageStaff: userRole === 'ADMIN' || userRole === 'MANAGER' || userPermList.includes('canManageStaff') || Boolean(base.canManageStaff),
-      canEditInventory: userRole === 'ADMIN' || userRole === 'MANAGER' || userPermList.includes('canEditInventory') || Boolean(base.canEditInventory),
-      canEditMenu: userRole === 'ADMIN' || userPermList.includes('canEditMenu') || Boolean(base.canEditMenu),
+      canPerformOverrides: userRole === 'ADMIN' || (userRole === 'MANAGER' && !hasCustomPermissions) || userPermList.includes('canPerformOverrides'),
+      canSeeExpectedCash: userRole === 'ADMIN' || (userRole === 'MANAGER' && !hasCustomPermissions) || userPermList.includes('canSeeExpectedCash'),
+      canManageStaff: userRole === 'ADMIN' || (userRole === 'MANAGER' && !hasCustomPermissions) || userPermList.includes('canManageStaff'),
+      canEditInventory: userRole === 'ADMIN' || (userRole === 'MANAGER' && !hasCustomPermissions) || userPermList.includes('canEditInventory'),
+      canEditMenu: userRole === 'ADMIN' || userPermList.includes('canEditMenu'),
       permissions: userPermList
     };
   }, [user, userRole]);
@@ -497,17 +515,16 @@ export const AppProvider = ({ children }) => {
   }, [isLiveMode]);
 
   // Application Color Theme: 'white' (clean modern SaaS look - default) vs 'black' (rich espresso dark)
+  // Enforced standard modern white SaaS theme
   const [theme, setTheme] = useState(() => {
     try {
-      const saved = storage.getItem('aromapos_theme_v3') || storage.getItem('aromapos_theme') || storage.getItem('aromapos_theme_v2');
-      if (!saved) {
-        try {
-          storage.setItem('aromapos_theme_v3', 'white');
-          storage.setItem('aromapos_theme', 'white');
-          storage.setItem('aromapos_theme_v2', 'white');
-        } catch {}
-      }
-      return saved === 'black' ? 'black' : 'white';
+      storage.setItem('aromapos_theme_v6', 'white');
+      storage.setItem('aromapos_theme_v5', 'white');
+      storage.setItem('aromapos_theme_v4', 'white');
+      storage.setItem('aromapos_theme_v3', 'white');
+      storage.setItem('aromapos_theme', 'white');
+      storage.setItem('aromapos_theme_v2', 'white');
+      return 'white';
     } catch {
       return 'white';
     }
@@ -517,9 +534,9 @@ export const AppProvider = ({ children }) => {
     setTheme((prev) => {
       const next = prev === 'black' ? 'white' : 'black';
       try {
-        storage.setItem('aromapos_theme_v3', next);
+        storage.setItem('aromapos_theme_v6', next);
+        storage.setItem('aromapos_theme_v5', next);
         storage.setItem('aromapos_theme', next);
-        storage.setItem('aromapos_theme_v2', next);
       } catch {}
       return next;
     });
@@ -550,6 +567,8 @@ export const AppProvider = ({ children }) => {
     }
 
     try {
+      storage.setItem('aromapos_theme_v5', theme);
+      storage.setItem('aromapos_theme_v4', theme);
       storage.setItem('aromapos_theme_v3', theme);
       storage.setItem('aromapos_theme', theme);
       storage.setItem('aromapos_theme_v2', theme);
@@ -1402,6 +1421,38 @@ export const AppProvider = ({ children }) => {
     showToast('ព័ត៌មានគណនីត្រូវបានរក្សាទុកជោគជ័យ!', 'success');
   }, [showToast]);
 
+  const resetCustomerPassword = useCallback((emailAddress, newPassword) => {
+    const cleanEmail = (emailAddress || '').trim().toLowerCase();
+    if (!cleanEmail) throw new Error('Email is required');
+    if (!newPassword || newPassword.trim().length < 6) {
+      throw new Error('Password must be at least 6 characters');
+    }
+
+    setCustomers((prev) => {
+      const updatedList = prev.map((c) => {
+        if (c.email && c.email.toLowerCase() === cleanEmail) {
+          return { ...c, password: newPassword.trim() };
+        }
+        return c;
+      });
+      try {
+        storage.setItem('aromapos_customers', JSON.stringify(updatedList));
+      } catch (e) {}
+      return updatedList;
+    });
+
+    setCustomerUser((prev) => {
+      if (prev && prev.email && prev.email.toLowerCase() === cleanEmail) {
+        const updated = { ...prev, password: newPassword.trim() };
+        try {
+          storage.setItem('aromapos_customer_user', JSON.stringify(updated));
+        } catch (e) {}
+        return updated;
+      }
+      return prev;
+    });
+  }, []);
+
   // Live Totals Calculations with Loyalty Points, Combos, Happy Hour & Stamp Card Free Drink
   const cartTotals = useMemo(() => {
     const subtotal = cart.reduce(
@@ -1719,6 +1770,8 @@ export const AppProvider = ({ children }) => {
           amountPaid: onlineOrder.total || 0,
           discount: onlineOrder.discount || 0,
           orderType: onlineOrder.orderType || 'DELIVERY',
+          customerId: onlineOrder.customerId,
+          customerEmail: onlineOrder.customerEmail,
           customerName: onlineOrder.customerName || 'Online Customer',
           customerPhone: onlineOrder.customerPhone,
           channel: 'ONLINE_ECOMMERCE',
@@ -2355,7 +2408,8 @@ export const AppProvider = ({ children }) => {
         loginCustomerWithGoogle,
         googleLogin,
         logoutCustomer,
-        updateCustomerProfile
+        updateCustomerProfile,
+        resetCustomerPassword
       }}
     >
       {children}

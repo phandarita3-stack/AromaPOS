@@ -3,7 +3,8 @@ package com.example.demo.model;
 public class Ingredient {
     private String id;
     private String name;
-    private String unit; // "g", "ml", "pcs", "cups"
+    private String nameKm;
+    private String unit; // "g", "ml", "pcs", "cups", "lids", "straws"
     private double stock;
     private double minThreshold;
     private double costPerUnit;
@@ -14,6 +15,17 @@ public class Ingredient {
     public Ingredient(String id, String name, String unit, double stock, double minThreshold, double costPerUnit) {
         this.id = id;
         this.name = name;
+        this.nameKm = name;
+        this.unit = unit;
+        this.stock = stock;
+        this.minThreshold = minThreshold;
+        this.costPerUnit = costPerUnit;
+    }
+
+    public Ingredient(String id, String name, String nameKm, String unit, double stock, double minThreshold, double costPerUnit) {
+        this.id = id;
+        this.name = name;
+        this.nameKm = nameKm != null ? nameKm : name;
         this.unit = unit;
         this.stock = stock;
         this.minThreshold = minThreshold;
@@ -34,6 +46,14 @@ public class Ingredient {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getNameKm() {
+        return nameKm != null ? nameKm : name;
+    }
+
+    public void setNameKm(String nameKm) {
+        this.nameKm = nameKm;
     }
 
     public String getUnit() {

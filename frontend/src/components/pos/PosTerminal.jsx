@@ -1,8 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { LanguageSwitcher } from '../common/LanguageSwitcher';
-import { StoreLogo } from '../common/StoreLogo';
 import { 
   Search, 
   Coffee, 
@@ -39,7 +37,8 @@ import {
   ExternalLink,
   ChevronLeft,
   ChevronRight,
-  Copy,
+  Percent,
+  User,
   X
 } from 'lucide-react';
 import { CheckoutModal } from './CheckoutModal';
@@ -64,16 +63,8 @@ export const PosTerminal = () => {
     setCustomerName,
     buzzerNumber,
     setBuzzerNumber,
-    isMorningComboActive,
-    setIsMorningComboActive,
-    isHappyHourActive,
-    setIsHappyHourActive,
-    isRedeemingFreeStampDrink,
-    setIsRedeemingFreeStampDrink,
     discountPercent,
     setDiscountPercent,
-    setAuthorizedDiscount,
-    isCashier,
     customers,
     linkedCustomer,
     appliedPoints,
@@ -97,24 +88,19 @@ export const PosTerminal = () => {
     setReceiptModalOrder
   } = useApp();
 
-  const { t, language, setLanguage, isKhmer, formatKHR, formatUSD } = useLanguage();
+  const { isKhmer, formatKHR, formatUSD } = useLanguage();
 
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [customerPhoneQuery, setCustomerPhoneQuery] = useState('');
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [modifyingProduct, setModifyingProduct] = useState(null);
-  const [editingNoteId, setEditingNoteId] = useState(null);
+  const [editingNoteItem, setEditingNoteItem] = useState(null);
   const [noteInput, setNoteInput] = useState('');
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
-  const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
   const [isTablePickerOpen, setIsTablePickerOpen] = useState(false);
-  const [currentTime, setCurrentTime] = useState(new Date());
-
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const [isDiscountPickerOpen, setIsDiscountPickerOpen] = useState(false);
+  const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
 
   // Horizontal Category Scroll states & refs
   const categoryScrollRef = useRef(null);
@@ -140,7 +126,6 @@ export const PosTerminal = () => {
 
     checkScrollability();
 
-    // Natural wheel to horizontal scroll listener with passive: false so page doesn't scroll vertically
     const handleWheel = (e) => {
       if (el.scrollWidth > el.clientWidth) {
         if (Math.abs(e.deltaY) > Math.abs(e.deltaX) || Math.abs(e.deltaX) > 0) {
@@ -156,9 +141,7 @@ export const PosTerminal = () => {
 
     let ro;
     if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(() => {
-        checkScrollability();
-      });
+      ro = new ResizeObserver(() => checkScrollability());
       ro.observe(el);
     }
     window.addEventListener('resize', checkScrollability);
@@ -173,7 +156,7 @@ export const PosTerminal = () => {
   const scrollCategories = (direction) => {
     const el = categoryScrollRef.current;
     if (!el) return;
-    const amount = direction === 'left' ? -240 : 240;
+    const amount = direction === 'left' ? -220 : 220;
     el.scrollBy({ left: amount, behavior: 'smooth' });
     setTimeout(checkScrollability, 350);
   };
@@ -212,32 +195,7 @@ export const PosTerminal = () => {
     setSelectedCategory(catId);
   };
 
-  const handleNewCategoryClick = () => {
-    if (hasMovedRef.current) {
-      hasMovedRef.current = false;
-      return;
-    }
-    setIsCategoryModalOpen(true);
-  };
-
-  // Category Icon mapper
-  const getCategoryIcon = (iconName) => {
-    switch (iconName) {
-      case 'Flame': return <Flame className="w-4 h-4" />;
-      case 'Snowflake': return <Snowflake className="w-4 h-4" />;
-      case 'Croissant': return <Croissant className="w-4 h-4" />;
-      case 'Sparkles': return <Sparkles className="w-4 h-4" />;
-      case 'CupSoda': return <CupSoda className="w-4 h-4" />;
-      case 'Utensils': return <Utensils className="w-4 h-4" />;
-      case 'Apple': return <Apple className="w-4 h-4" />;
-      case 'Milk': return <Milk className="w-4 h-4" />;
-      case 'Heart': return <Heart className="w-4 h-4" />;
-      case 'Award': return <Award className="w-4 h-4" />;
-      default: return <Coffee className="w-4 h-4" />;
-    }
-  };
-
-  // Filtered products
+  // Filtered products list
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
       const matchesCategory =
@@ -263,13 +221,8 @@ export const PosTerminal = () => {
 
     if (product.isAutoDisabled || product.stock <= 0) return;
 
-    // For drinks, open modifier modal for customization options (size, sweetness, ice, milk, shots)
-    if (
-      product.category === 'Hot Coffee' || 
-      product.category === 'Iced Coffee' || 
-      product.category === 'Specialty' ||
-      (product.category && product.category.toLowerCase().includes('tea'))
-    ) {
+    // For customizable drinks and bakery items, open modifier modal
+    if (product.category !== 'Beans') {
       setModifyingProduct(product);
     } else {
       addToCart(product);
@@ -303,13 +256,15 @@ export const PosTerminal = () => {
   };
 
   const handleOpenNoteModal = (item) => {
-    setEditingNoteId(item.cartItemId);
+    setEditingNoteItem(item);
     setNoteInput(item.notes || '');
   };
 
-  const handleSaveNote = (cartItemId) => {
-    updateItemNotes(cartItemId, noteInput.trim());
-    setEditingNoteId(null);
+  const handleSaveNote = () => {
+    if (editingNoteItem) {
+      updateItemNotes(editingNoteItem.cartItemId, noteInput.trim());
+      setEditingNoteItem(null);
+    }
   };
 
   const handleLinkCustomerSubmit = (e) => {
@@ -317,14 +272,38 @@ export const PosTerminal = () => {
     if (!customerPhoneQuery.trim()) return;
     linkCustomer(customerPhoneQuery.trim());
     setCustomerPhoneQuery('');
+    setIsCustomerModalOpen(false);
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#ececec] text-slate-800 select-none font-sans">
-      {/* Top Bar: Categories Navigation (Coffee, Cake, etc.) + Terminal Info */}
-      <div className="bg-white border-b border-slate-300 px-4 py-2 flex items-center justify-between shrink-0 shadow-xs">
-        {/* Left / Center: Large Touch Category Tabs (matching the photo: "Coffee", "Cake", etc.) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-1 flex-1 min-w-0 pr-3">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 text-slate-800 select-none font-sans">
+      
+      {/* ─────────────────────────────────────────────────────────────
+          1. TOP CATEGORY & SEARCH BAR (Clean, Modern, Standard Layout)
+      ────────────────────────────────────────────────────────────── */}
+      <div className="bg-white border-b border-slate-200 px-4 py-2.5 flex items-center justify-between shrink-0 shadow-xs gap-3">
+        
+        {/* Scroll Left Button (if overflow) */}
+        {canScrollLeft && (
+          <button
+            type="button"
+            onClick={() => scrollCategories('left')}
+            className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 transition shadow-xs cursor-pointer"
+            title="Scroll left"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+        )}
+
+        {/* Category Pills Slider */}
+        <div 
+          ref={categoryScrollRef}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUpOrLeave}
+          onMouseLeave={handleMouseUpOrLeave}
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0 scroll-smooth select-none cursor-grab active:cursor-grabbing"
+        >
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat.id;
             const displayName = isKhmer && cat.nameKm ? cat.nameKm : cat.name;
@@ -333,117 +312,156 @@ export const PosTerminal = () => {
                 key={cat.id}
                 type="button"
                 onClick={() => handleCategoryClick(cat.id)}
-                className={`px-4 sm:px-6 py-2 rounded-lg font-black transition-all cursor-pointer whitespace-nowrap text-sm sm:text-base border-2 ${
+                className={`px-4 py-2 rounded-xl font-bold transition-all whitespace-nowrap text-xs sm:text-sm border cursor-pointer select-none ${
                   isSelected
-                    ? 'bg-[#78350f] text-white border-[#59260b] shadow-md scale-102'
-                    : 'bg-white text-stone-700 hover:text-[#78350f] hover:bg-amber-50 border-slate-300'
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-600/20 ring-1 ring-emerald-500'
+                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 border-slate-200 hover:border-slate-300'
                 }`}
-                style={{
-                  fontFamily: 'Outfit, var(--font-heading), serif',
-                }}
               >
                 {displayName}
               </button>
             );
           })}
+        </div>
 
-          {/* Quick search input */}
-          <div className="relative min-w-[140px] max-w-[200px] ml-2">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+        {/* Scroll Right Button (if overflow) */}
+        {canScrollRight && (
+          <button
+            type="button"
+            onClick={() => scrollCategories('right')}
+            className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 transition shadow-xs cursor-pointer"
+            title="Scroll right"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        )}
+
+        {/* Right Actions: Quick Product Search + Manage Category */}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="relative w-40 sm:w-56">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isKhmer ? 'ស្វែងរក...' : 'Search...'}
-              className="w-full bg-slate-50 border border-slate-300 rounded-lg pl-8 pr-6 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-amber-600 font-sans"
+              placeholder={isKhmer ? 'ស្វែងរកមុខទំនិញ, SKU...' : 'Search items, SKU...'}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-7 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500 transition shadow-xs font-sans"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
               >
                 ×
               </button>
             )}
           </div>
-        </div>
 
-        {/* Right Corner: Terminal Timestamp & Status (matching photo top right) */}
-        <div className="flex items-center gap-3 shrink-0 text-right font-mono text-xs">
-          <div>
-            <span className="text-red-700 font-black block text-xs">
-              {currentTime.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
-            </span>
-            <span className="text-blue-800 font-bold text-[11px] block">
-              {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-            </span>
-          </div>
-          {activeShift && (
-            <span className="hidden md:inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-[10px]">
-              {activeShift.staffName}
-            </span>
-          )}
+          <button
+            type="button"
+            onClick={() => setIsCategoryModalOpen(true)}
+            className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 transition shadow-xs cursor-pointer"
+            title={isKhmer ? 'គ្រប់គ្រងប្រភេទ' : 'Manage Categories'}
+          >
+            <FolderPlus className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
-      {/* Main Work Area: Left Touch Product Grid + Right Thermal Receipt Bill */}
+      {/* ─────────────────────────────────────────────────────────────
+          2. MAIN WORKSPACE: PRODUCT GRID (Left) + ACTIVE TICKET (Right)
+      ────────────────────────────────────────────────────────────── */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Side: Product Grid with Number Badges & Brown Price Ribbons */}
-        <div className="flex-1 flex flex-col bg-[#e5e7eb] overflow-hidden min-w-0">
-          <div className="flex-1 overflow-y-auto p-2 sm:p-3">
+        
+        {/* Left Side: Clean Standard Product Grid */}
+        <div className="flex-1 flex flex-col bg-slate-50/70 overflow-hidden min-w-0">
+          <div className="flex-1 overflow-y-auto p-3 sm:p-4">
             {filteredProducts.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-8 text-slate-500 bg-white rounded-lg border border-slate-300">
-                <Coffee className="w-12 h-12 text-slate-400 mb-2" />
+              <div className="h-full flex flex-col items-center justify-center text-center p-8 text-slate-400 bg-white rounded-2xl border border-slate-200 shadow-xs">
+                <Coffee className="w-12 h-12 text-slate-300 mb-2" />
                 <p className="text-sm font-bold text-slate-700">
-                  {isKhmer ? 'មិនមានទំនិញក្នុងប្រភេទនេះទេ' : 'No items found in this category'}
+                  {isKhmer ? 'រកមិនឃើញទំនិញក្នុងប្រភេទនេះទេ' : 'No menu items found'}
+                </p>
+                <p className="text-xs text-slate-400 mt-1">
+                  {isKhmer ? 'សូមជ្រើសរើសប្រភេទផ្សេង ឬស្វែងរកឈ្មោះទំនិញ' : 'Try selecting another category or clearing search query'}
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5">
-                {filteredProducts.map((product, idx) => {
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-3.5">
+                {filteredProducts.map((product) => {
                   const inCartItem = cart.find((c) => c.product.id === product.id);
                   const inCartCount = inCartItem ? inCartItem.quantity : 0;
                   const displayName = isKhmer && product.nameKm ? product.nameKm : product.name;
+                  const categoryName = isKhmer && product.categoryKm ? product.categoryKm : product.category;
 
                   return (
                     <div
                       key={product.id}
                       onClick={() => handleProductClick(product)}
-                      className="group relative bg-white border-2 border-slate-300 hover:border-[#78350f] rounded-lg shadow-xs hover:shadow-md transition flex flex-col justify-between overflow-hidden cursor-pointer active:scale-95 select-none aspect-square sm:aspect-auto sm:h-36"
+                      className={`group relative bg-white border rounded-2xl shadow-xs hover:shadow-md transition-all duration-200 flex flex-col overflow-hidden cursor-pointer active:scale-98 select-none ${
+                        inCartCount > 0 
+                          ? 'border-emerald-500 ring-2 ring-emerald-500/20' 
+                          : 'border-slate-200 hover:border-emerald-400'
+                      }`}
                     >
-                      {/* Top-Left: Red/Black Item Index Number Badge (matching reference photo!) */}
-                      <div className="absolute top-1 left-1 z-10 w-5 h-5 rounded bg-white/95 border border-slate-300 text-red-600 font-black text-[11px] flex items-center justify-center shadow-xs">
-                        {idx + 1}
-                      </div>
-
-                      {/* Top-Right: In-Cart Count Bubble */}
-                      {inCartCount > 0 && (
-                        <div className="absolute top-1 right-1 z-10 w-6 h-6 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center shadow-md ring-2 ring-white">
-                          {inCartCount}
-                        </div>
-                      )}
-
-                      {/* Product Image */}
-                      <div className="flex-1 w-full bg-slate-50 flex items-center justify-center overflow-hidden p-1.5">
+                      {/* Product Image Area */}
+                      <div className="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden">
                         <img
                           src={product.imageUrl}
                           alt={displayName}
-                          className="w-full h-20 sm:h-24 object-contain group-hover:scale-105 transition-transform duration-150"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           onError={(e) => {
                             e.target.src = 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=300&q=80';
                           }}
                         />
+
+                        {/* Category Label Pill */}
+                        <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-white text-[10px] font-semibold tracking-wide">
+                          {categoryName}
+                        </div>
+
+                        {/* In-Cart Count Bubble */}
+                        {inCartCount > 0 && (
+                          <div className="absolute top-2 right-2 min-w-6 h-6 px-1.5 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center shadow-md ring-2 ring-white">
+                            {inCartCount}
+                          </div>
+                        )}
                       </div>
 
-                      {/* Product Title */}
-                      <div className="px-1 py-0.5 text-center text-[11px] font-bold text-slate-900 truncate bg-slate-50 border-t border-slate-200">
-                        {displayName}
-                      </div>
+                      {/* Product Content */}
+                      <div className="p-3 flex flex-col flex-1 justify-between">
+                        <div>
+                          <h4 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-1">
+                            {displayName}
+                          </h4>
+                          {product.description && (
+                            <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
+                              {product.description}
+                            </p>
+                          )}
+                        </div>
 
-                      {/* Bottom Banner: Rich Brown Price Ribbon (matching photo exactly!) */}
-                      <div className="w-full bg-[#78350f] group-hover:bg-[#92400e] text-white text-center py-0.5 sm:py-1 font-mono font-bold text-xs tracking-wider shadow-inner">
-                        ${product.price.toFixed(2)}
+                        {/* Price & Quick Add Button */}
+                        <div className="flex items-center justify-between pt-2 mt-2 border-t border-slate-100">
+                          <div>
+                            <span className="text-sm sm:text-base font-extrabold text-slate-900 font-mono block leading-none">
+                              ${product.price.toFixed(2)}
+                            </span>
+                            <span className="text-[10px] font-medium text-slate-400 font-mono block mt-0.5">
+                              {formatKHR(product.price)}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={(e) => handleQuickAdd(e, product)}
+                            className="w-7 h-7 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 flex items-center justify-center transition shadow-xs cursor-pointer group-hover:bg-emerald-600 group-hover:text-white"
+                            title="Quick Add 1"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -453,93 +471,220 @@ export const PosTerminal = () => {
           </div>
         </div>
 
-        {/* Right Side: Clean Thermal Paper Receipt Bill (matching photo receipt slip!) */}
-        <div className="w-80 sm:w-88 md:w-96 bg-white border-l-2 border-slate-300 flex flex-col font-mono text-xs shadow-lg shrink-0">
-          {/* Receipt Paper Header */}
-          <div className="p-3 border-b border-dashed border-slate-300 text-center space-y-1 bg-slate-50/50">
-            <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider">
-              {storeInfo?.name || 'Aroma Coffee & Bakery'}
-            </h3>
-            <p className="text-[10px] text-slate-500">
-              {storeInfo?.address || 'Siem Reap / Phnom Penh, Cambodia'}
-            </p>
-            <div className="flex items-center justify-between text-[10px] text-slate-600 pt-1 border-t border-slate-200">
-              <span>{buzzerNumber ? buzzerNumber : (orderType === 'DINE_IN' ? 'Dine In' : 'Takeaway')}</span>
-              <span>Cashier: {user?.name || 'Admin'}</span>
+        {/* ─────────────────────────────────────────────────────────────
+            3. RIGHT SIDE: MODERN ORDER TICKET / CART PANEL
+        ────────────────────────────────────────────────────────────── */}
+        <div className="w-84 sm:w-92 lg:w-96 bg-white border-l border-slate-200 flex flex-col shadow-xs shrink-0">
+          
+          {/* Order Ticket Header */}
+          <div className="p-3.5 border-b border-slate-200 bg-slate-50/70 space-y-2.5 shrink-0">
+            {/* Top row: Active Ticket label & Clear Cart */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ShoppingBag className="w-4 h-4 text-emerald-600" />
+                <h3 className="font-extrabold text-sm text-slate-900">
+                  {isKhmer ? 'បញ្ជីកម្ម៉ង់បច្ចុប្បន្ន' : 'Active Ticket'}
+                </h3>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">
+                  {cart.length} {cart.length === 1 ? 'item' : 'items'}
+                </span>
+              </div>
+
+              {cart.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearCart}
+                  className="text-xs font-semibold text-rose-600 hover:text-rose-800 flex items-center gap-1 transition cursor-pointer"
+                  title="Clear all items in cart"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{isKhmer ? 'លុបទាំងអស់' : 'Clear'}</span>
+                </button>
+              )}
             </div>
-            {/* Dotted Separator */}
-            <div className="text-slate-400 tracking-widest text-[10px] select-none">
-              - - - - - - - - - - - - - - - - - - - - - - - - -
+
+            {/* Order Type Switcher (Dine In vs Takeaway) */}
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl text-xs font-bold border border-slate-200">
+              <button
+                type="button"
+                onClick={() => setOrderType('DINE_IN')}
+                className={`py-1.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                  orderType === 'DINE_IN'
+                    ? 'bg-white text-emerald-700 shadow-xs border border-slate-200 font-black'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Utensils className="w-3.5 h-3.5" />
+                <span>{isKhmer ? 'ញ៉ាំក្នុងហាង' : 'Dine In'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setOrderType('TAKEAWAY')}
+                className={`py-1.5 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                  orderType === 'TAKEAWAY'
+                    ? 'bg-white text-emerald-700 shadow-xs border border-slate-200 font-black'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <ShoppingBag className="w-3.5 h-3.5" />
+                <span>{isKhmer ? 'ខ្ចប់ទៅផ្ទះ' : 'Takeaway'}</span>
+              </button>
             </div>
-            {/* Receipt Table Header Columns */}
-            <div className="grid grid-cols-12 text-[10px] font-bold text-slate-700 text-left pt-0.5">
-              <span className="col-span-2">QTY</span>
-              <span className="col-span-7">ITEM</span>
-              <span className="col-span-3 text-right">PRICE</span>
+
+            {/* Customer & Location Assignment Pills */}
+            <div className="flex items-center gap-2 text-xs">
+              {/* Linked Customer Button */}
+              {linkedCustomer ? (
+                <div className="flex-1 flex items-center justify-between px-2.5 py-1.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 font-bold truncate">
+                  <div className="flex items-center gap-1.5 truncate">
+                    <User className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{linkedCustomer.name}</span>
+                    <span className="text-[10px] px-1.5 py-0.2 bg-emerald-200/60 rounded text-emerald-900 font-mono">
+                      {linkedCustomer.points} pts
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={unlinkCustomer}
+                    className="ml-1 text-emerald-600 hover:text-emerald-900 font-black"
+                  >
+                    ×
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsCustomerModalOpen(true)}
+                  className="flex-1 flex items-center gap-1.5 px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl text-slate-600 font-medium truncate cursor-pointer transition shadow-xs"
+                >
+                  <Phone className="w-3.5 h-3.5 text-slate-400" />
+                  <span className="truncate">{isKhmer ? '+ អតិថិជន (VIP)' : '+ Add Customer'}</span>
+                </button>
+              )}
+
+              {/* Table / Location Badge */}
+              <button
+                type="button"
+                onClick={() => setIsTablePickerOpen(true)}
+                className="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl text-slate-700 font-bold flex items-center gap-1.5 cursor-pointer transition shadow-xs shrink-0"
+              >
+                <Utensils className="w-3.5 h-3.5 text-emerald-600" />
+                <span>{buzzerNumber || (orderType === 'DINE_IN' ? 'Table 01' : 'Takeaway')}</span>
+              </button>
             </div>
           </div>
 
-          {/* Receipt Items Scroll Area */}
-          <div className="flex-1 overflow-y-auto p-2 space-y-1 text-slate-800">
+          {/* Cart Items List */}
+          <div className="flex-1 overflow-y-auto p-3 space-y-2 text-slate-800">
             {cart.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
-                <Receipt className="w-8 h-8 text-slate-300 mb-2" />
-                <p className="text-xs font-mono font-bold">--- READY FOR ORDER ---</p>
-                <p className="text-[10px] text-slate-400 mt-1">Tap items on the left to add to bill</p>
+              <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400 select-none">
+                <div className="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center mb-3 text-slate-400 shadow-xs">
+                  <Coffee className="w-7 h-7" />
+                </div>
+                <p className="text-sm font-bold text-slate-700">
+                  {isKhmer ? 'មិនទាន់មានទំនិញក្នុងបញ្ជី' : 'Ticket is Empty'}
+                </p>
+                <p className="text-xs text-slate-400 mt-1 max-w-[200px]">
+                  {isKhmer ? 'ចុចលើមុខទំនិញនៅខាងឆ្វេង ដើម្បីចាប់ផ្តើមកម្ម៉ង់' : 'Select artisan beverages or pastries to begin.'}
+                </p>
               </div>
             ) : (
               cart.map((item) => {
                 const displayName = isKhmer && item.product.nameKm ? item.product.nameKm : item.product.name;
-                const subtotal = item.unitPrice * item.quantity;
+                const lineTotal = item.unitPrice * item.quantity;
+
                 return (
                   <div
                     key={item.cartItemId}
-                    className="p-1.5 rounded hover:bg-amber-50/60 border border-transparent hover:border-amber-200 transition group"
+                    className="p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-slate-300 shadow-xs transition space-y-2 group"
                   >
-                    <div className="grid grid-cols-12 items-start text-xs leading-tight">
-                      <span className="col-span-2 font-bold text-slate-900">{item.quantity}x</span>
-                      <div className="col-span-7 pr-1">
-                        <span className="font-bold text-slate-900 block truncate">{displayName}</span>
+                    {/* Top Row: Item Details & Line Total */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-1.5">
+                          <h5 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
+                            {displayName}
+                          </h5>
+                        </div>
+
+                        {/* Modifiers List */}
                         {item.modifierLabels && item.modifierLabels.length > 0 && (
-                          <span className="text-[10px] text-slate-500 block">
-                            {item.modifierLabels.join(', ')}
-                          </span>
+                          <p className="text-[11px] text-slate-500 font-medium leading-tight mt-0.5">
+                            {item.modifierLabels.join(' • ')}
+                          </p>
                         )}
+
+                        {/* Custom Item Note */}
                         {item.notes && (
-                          <span className="text-[10px] text-amber-700 italic block">
-                            *{item.notes}
-                          </span>
+                          <p className="text-[11px] text-emerald-700 italic flex items-center gap-1 mt-0.5">
+                            <span>Note:</span> <span>{item.notes}</span>
+                          </p>
                         )}
                       </div>
-                      <span className="col-span-3 text-right font-bold text-slate-900">
-                        ${subtotal.toFixed(2)}
-                      </span>
+
+                      {/* Right: Line Total */}
+                      <div className="text-right shrink-0">
+                        <span className="font-mono font-extrabold text-sm text-slate-900 block">
+                          ${lineTotal.toFixed(2)}
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400 block">
+                          ${item.unitPrice.toFixed(2)}/ea
+                        </span>
+                      </div>
                     </div>
 
-                    {/* Touch line item stepper controls */}
-                    <div className="flex items-center justify-end gap-1 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
-                        type="button"
-                        onClick={() => updateCartQuantity(item.cartItemId, item.quantity - 1)}
-                        className="w-5 h-5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-xs flex items-center justify-center"
-                      >
-                        -
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => updateCartQuantity(item.cartItemId, item.quantity + 1)}
-                        className="w-5 h-5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-xs flex items-center justify-center"
-                      >
-                        +
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => voidCartItem(item.cartItemId)}
-                        className="w-5 h-5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs flex items-center justify-center"
-                        title="Delete"
-                      >
-                        ×
-                      </button>
+                    {/* Bottom Row: Stepper Controls + Note & Delete Actions */}
+                    <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+                      {/* Interactive Stepper */}
+                      <div className="flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => updateCartQuantity(item.cartItemId, item.quantity - 1)}
+                          className="w-6 h-6 rounded bg-white hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shadow-xs cursor-pointer active:scale-95 transition"
+                          title="Decrease"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+
+                        <span className="min-w-7 text-center font-mono font-bold text-xs text-slate-900 px-1.5">
+                          {item.quantity}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => updateCartQuantity(item.cartItemId, item.quantity + 1)}
+                          className="w-6 h-6 rounded bg-white hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shadow-xs cursor-pointer active:scale-95 transition"
+                          title="Increase"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+
+                      {/* Line Item Actions: Add Note + Remove Item */}
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenNoteModal(item)}
+                          className={`p-1.5 rounded-lg border text-xs transition cursor-pointer flex items-center gap-1 ${
+                            item.notes 
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                              : 'bg-slate-50 hover:bg-slate-100 text-slate-500 border-slate-200 hover:text-slate-800'
+                          }`}
+                          title="Add/Edit Note for Kitchen"
+                        >
+                          <FileEdit className="w-3.5 h-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => voidCartItem(item.cartItemId)}
+                          className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition cursor-pointer"
+                          title="Remove item"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -547,78 +692,125 @@ export const PosTerminal = () => {
             )}
           </div>
 
-          {/* Receipt Financial Summary (matching bottom receipt table!) */}
-          <div className="p-3 border-t border-dashed border-slate-300 bg-slate-50/70 text-xs space-y-1">
-            <div className="flex justify-between text-slate-600 text-[11px]">
-              <span>Sub Total:</span>
-              <span className="font-bold text-slate-900">${cartTotals.subtotal.toFixed(2)}</span>
-            </div>
-            {cartTotals.discountAmount > 0 && (
-              <div className="flex justify-between text-emerald-700 text-[11px]">
-                <span>Discount ({discountPercent}%):</span>
-                <span className="font-bold">-${cartTotals.discountAmount.toFixed(2)}</span>
+          {/* Ticket Financial Summary & Checkout Action */}
+          <div className="p-3.5 border-t border-slate-200 bg-slate-50/80 space-y-2.5 shrink-0">
+            {/* Financial Ledger Rows */}
+            <div className="space-y-1 text-xs">
+              <div className="flex justify-between text-slate-600">
+                <span>{isKhmer ? 'តម្លៃសរុប (Subtotal):' : 'Subtotal:'}</span>
+                <span className="font-mono font-bold text-slate-800">
+                  ${cartTotals.subtotal.toFixed(2)}
+                </span>
               </div>
+
+              {cartTotals.discountAmount > 0 && (
+                <div className="flex justify-between text-emerald-700 font-semibold">
+                  <span>{isKhmer ? `បញ្ចុះតម្លៃ (${discountPercent}%):` : `Discount (${discountPercent}%):`}</span>
+                  <span className="font-mono font-bold">
+                    -${cartTotals.discountAmount.toFixed(2)}
+                  </span>
+                </div>
+              )}
+
+              <div className="flex justify-between text-slate-600">
+                <span>{isKhmer ? 'ពន្ធអាករ (VAT 10%):' : 'Tax / VAT (10%):'}</span>
+                <span className="font-mono font-bold text-slate-800">
+                  ${cartTotals.tax.toFixed(2)}
+                </span>
+              </div>
+
+              <div className="border-t border-slate-200 my-1 pt-1 flex items-baseline justify-between">
+                <div>
+                  <span className="text-sm font-black text-slate-900 block leading-tight">
+                    {isKhmer ? 'សរុបត្រូវទូទាត់:' : 'Grand Total:'}
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-500 font-mono">
+                    ≈ {formatKHR(cartTotals.total)}
+                  </span>
+                </div>
+
+                <div className="text-right">
+                  <span className="text-xl font-black text-emerald-600 font-mono leading-none">
+                    ${cartTotals.total.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Primary Charge / Checkout Action Button */}
+            {cart.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setIsCheckoutOpen(true)}
+                className="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-extrabold text-base rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-between cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  <CreditCard className="w-5 h-5 text-emerald-100" />
+                  <span>{isKhmer ? 'គិតប្រាក់ / Pay' : 'Pay / Charge'}</span>
+                </div>
+                <span className="font-mono font-black text-lg">
+                  ${cartTotals.total.toFixed(2)}
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="w-full py-3 px-4 bg-slate-100 text-slate-400 font-bold text-sm rounded-xl border border-slate-200 flex items-center justify-center gap-2 cursor-not-allowed"
+              >
+                <CreditCard className="w-4 h-4 text-slate-400" />
+                <span>{isKhmer ? 'គិតប្រាក់ $0.00' : 'Charge $0.00'}</span>
+              </button>
             )}
-            <div className="flex justify-between text-slate-600 text-[11px]">
-              <span>VAT / Tax (10%):</span>
-              <span className="font-bold text-slate-900">${cartTotals.tax.toFixed(2)}</span>
-            </div>
-            <div className="text-slate-400 tracking-widest text-[10px] select-none">
-              - - - - - - - - - - - - - - - - - - - - - - - - -
-            </div>
-            <div className="flex items-center justify-between text-sm font-black text-slate-900 pt-0.5">
-              <span>TOTAL DUE:</span>
-              <span className="text-base text-[#15803d] font-mono">${cartTotals.total.toFixed(2)}</span>
-            </div>
-            <div className="text-right text-[11px] font-bold text-amber-800">
-              ≈ {formatKHR(cartTotals.total)}
-            </div>
           </div>
         </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          BOTTOM FUNCTION / ACTION BAR (MATCHING THE SCREEN IN THE PHOTO!)
-          [ TOTAL (Green) ] [ White Display Box ] [ Table ] [ Receipt ] [ Reset ] [ Exit ] [ Keypad Cells ]
+          4. BOTTOM QUICK-ACTIONS TOOLBAR (Clean, Unified SaaS Layout)
       ────────────────────────────────────────────────────────────── */}
-      <div className="bg-[#fef3c7] border-t-2 border-amber-300/80 p-2 sm:p-2.5 flex items-center justify-between gap-2 shadow-lg select-none shrink-0">
-        {/* Left Side: Big Green TOTAL Button + Digital Amount Readout Display Box */}
-        <div className="flex items-center gap-2">
-          {/* Big Green Total Action Button */}
-          <button
-            type="button"
-            disabled={cart.length === 0}
-            onClick={() => setIsCheckoutOpen(true)}
-            className="px-6 sm:px-8 py-3 sm:py-3.5 bg-[#15803d] hover:bg-[#166534] active:scale-95 text-white font-black text-base sm:text-lg rounded-lg shadow-md cursor-pointer transition border-2 border-green-800 uppercase disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
-          >
-            <span>Total</span>
-          </button>
-
-          {/* Big White Digital Readout Display Box */}
-          <div className="bg-white border-2 border-slate-400 rounded-lg px-4 sm:px-5 py-1.5 sm:py-2 min-w-[130px] sm:min-w-[150px] text-center shadow-inner flex flex-col justify-center">
-            <span className="font-mono font-black text-xl sm:text-2xl text-slate-900 tracking-tight leading-none">
-              ${cartTotals.total.toFixed(2)}
-            </span>
-            <span className="text-[10px] font-bold text-amber-800 leading-tight mt-0.5">
-              {formatKHR(cartTotals.total)}
-            </span>
-          </div>
-        </div>
-
-        {/* Center: Colored Function Buttons (Table, Receipt, Reset, Exit) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center">
-          {/* Table / តុ Button (Orange) */}
+      <div className="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between gap-3 shadow-xs select-none shrink-0">
+        
+        {/* Left: Quick Register Operations */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Table / Location Selector */}
           <button
             type="button"
             onClick={() => setIsTablePickerOpen(true)}
-            className="px-4 sm:px-5 py-2.5 sm:py-3 bg-[#ea580c] hover:bg-[#c2410c] active:scale-95 text-white font-bold text-xs sm:text-sm rounded-lg shadow-md cursor-pointer transition border border-orange-800 flex items-center gap-1.5"
+            className="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 hover:border-slate-300 transition shadow-xs flex items-center gap-1.5 cursor-pointer"
             title="Select Table or Buzzer Number"
           >
-            <Utensils className="w-4 h-4" />
-            <span>{buzzerNumber ? buzzerNumber : (isKhmer ? 'តុ / Table' : 'Table')}</span>
+            <Utensils className="w-3.5 h-3.5 text-emerald-600" />
+            <span>{buzzerNumber || (orderType === 'DINE_IN' ? 'Table 01' : 'Takeaway')}</span>
           </button>
 
-          {/* Receipt / វិក្កយបត្រ Button (Brown/Amber) */}
+          {/* Quick Discount Selector */}
+          <button
+            type="button"
+            onClick={() => setIsDiscountPickerOpen(true)}
+            className={`px-3.5 py-2 font-bold text-xs rounded-xl border transition shadow-xs flex items-center gap-1.5 cursor-pointer ${
+              discountPercent > 0
+                ? 'bg-amber-50 text-amber-800 border-amber-300'
+                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200 hover:border-slate-300'
+            }`}
+            title="Apply Discount"
+          >
+            <Percent className="w-3.5 h-3.5 text-amber-600" />
+            <span>{discountPercent > 0 ? `${discountPercent}% Off` : (isKhmer ? 'បញ្ចុះតម្លៃ' : 'Discount')}</span>
+          </button>
+
+          {/* Customer Display Screen Trigger */}
+          <button
+            type="button"
+            onClick={openCustomerDisplayWindow}
+            className="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 hover:border-slate-300 transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+            title="Open 2nd Screen for Customer"
+          >
+            <Tv className="w-3.5 h-3.5 text-sky-600" />
+            <span>{isKhmer ? 'អេក្រង់ភ្ញៀវ' : 'Customer Display'}</span>
+          </button>
+
+          {/* Reprint Last Receipt */}
           <button
             type="button"
             onClick={() => {
@@ -627,58 +819,61 @@ export const PosTerminal = () => {
               } else if (orders.length > 0 && setReceiptModalOrder) {
                 setReceiptModalOrder(orders[0]);
               } else {
-                showToast(isKhmer ? 'មិនមានវិក្កយបត្រទេ' : 'No recent receipt found', 'info');
+                showToast(isKhmer ? 'មិនមានវិក្កយបត្រថ្មីៗទេ' : 'No recent receipt found', 'info');
               }
             }}
-            className="px-4 sm:px-5 py-2.5 sm:py-3 bg-[#b45309] hover:bg-[#92400e] active:scale-95 text-white font-bold text-xs sm:text-sm rounded-lg shadow-md cursor-pointer transition border border-amber-800 flex items-center gap-1.5"
-            title="View Receipt or Quick Checkout"
+            className="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 hover:border-slate-300 transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+            title="View or Reprint Recent Receipt"
           >
-            <Receipt className="w-4 h-4" />
-            <span>Receipt</span>
+            <Receipt className="w-3.5 h-3.5 text-slate-500" />
+            <span>{isKhmer ? 'វិក្កយបត្រ' : 'Receipt'}</span>
           </button>
 
-          {/* Reset / កំណត់ឡើងវិញ Button (Dark Brown) */}
+          {/* Reset Ticket */}
           <button
             type="button"
             onClick={clearCart}
             disabled={cart.length === 0}
-            className="px-4 sm:px-5 py-2.5 sm:py-3 bg-[#78350f] hover:bg-[#59260b] active:scale-95 text-white font-bold text-xs sm:text-sm rounded-lg shadow-md cursor-pointer transition border border-stone-800 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
-            title="Reset Ticket / Clear Cart"
+            className="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl border border-rose-200 transition shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            title="Clear Current Order"
           >
-            <Trash2 className="w-4 h-4" />
-            <span>Reset</span>
+            <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+            <span>{isKhmer ? 'សម្អាត' : 'Reset'}</span>
           </button>
 
-          {/* Exit / ចាកចេញ Button (Red) */}
+          {/* Lock Screen */}
           <button
             type="button"
             onClick={lockScreen}
-            className="px-4 sm:px-5 py-2.5 sm:py-3 bg-[#dc2626] hover:bg-[#b91c1c] active:scale-95 text-white font-bold text-xs sm:text-sm rounded-lg shadow-md cursor-pointer transition border border-red-800 flex items-center gap-1.5"
-            title="Lock POS Screen or Exit"
+            className="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 hover:border-slate-300 transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+            title="Lock POS Terminal"
           >
-            <Lock className="w-4 h-4" />
-            <span>Exit</span>
+            <Lock className="w-3.5 h-3.5 text-slate-500" />
+            <span>{isKhmer ? 'ចាក់សោ' : 'Lock'}</span>
           </button>
         </div>
 
-        {/* Right: Financial Keypad / Summary Cells (matching the photo's right corner table!) */}
-        <div className="hidden lg:grid grid-cols-2 gap-1 bg-white p-1 rounded-lg border border-slate-300 text-[11px] font-mono shadow-xs shrink-0">
-          <div className="px-2 py-0.5 bg-slate-100 rounded text-slate-600 font-bold">Service:</div>
-          <div className="px-2 py-0.5 bg-white border border-slate-200 rounded text-right font-black">$0.00</div>
-          <div className="px-2 py-0.5 bg-slate-100 rounded text-slate-600 font-bold">VAT:</div>
-          <div className="px-2 py-0.5 bg-white border border-slate-200 rounded text-right font-black">${cartTotals.tax.toFixed(2)}</div>
-          <div className="px-2 py-0.5 bg-slate-100 rounded text-slate-600 font-bold">Sub Total:</div>
-          <div className="px-2 py-0.5 bg-white border border-slate-200 rounded text-right font-black">${cartTotals.subtotal.toFixed(2)}</div>
+        {/* Right Info: Terminal & Cashier Badge */}
+        <div className="flex items-center gap-3 text-xs">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-medium">
+            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Terminal #01</span>
+            {user?.name && <span className="font-bold text-slate-900">• {user.name}</span>}
+          </div>
         </div>
       </div>
 
-      {/* Quick Table Picker Modal */}
+      {/* ─────────────────────────────────────────────────────────────
+          5. MODALS & SUB-POPOVERS
+      ────────────────────────────────────────────────────────────── */}
+      
+      {/* Table Picker Modal */}
       {isTablePickerOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border-2 border-slate-300 space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
-                <Utensils className="w-5 h-5 text-[#ea580c]" />
+                <Utensils className="w-5 h-5 text-emerald-600" />
                 <h3 className="font-black text-base text-slate-900">
                   {isKhmer ? 'ជ្រើសរើសលេខតុ (Table Selection)' : 'Select Table / Location'}
                 </h3>
@@ -686,13 +881,12 @@ export const PosTerminal = () => {
               <button
                 type="button"
                 onClick={() => setIsTablePickerOpen(false)}
-                className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold"
+                className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold cursor-pointer"
               >
                 ×
               </button>
             </div>
 
-            {/* Quick Presets */}
             <div className="grid grid-cols-4 gap-2">
               {['Table 01', 'Table 02', 'Table 03', 'Table 04', 'Table 05', 'Table 06', 'Table 07', 'Table 08', 'VIP 01', 'VIP 02', 'Bar 01', 'Takeaway'].map((tbl) => (
                 <button
@@ -707,10 +901,10 @@ export const PosTerminal = () => {
                     }
                     setIsTablePickerOpen(false);
                   }}
-                  className={`py-2 px-1 rounded-xl font-bold text-xs border text-center transition cursor-pointer ${
+                  className={`py-2.5 px-1 rounded-xl font-bold text-xs border text-center transition cursor-pointer ${
                     buzzerNumber === tbl
-                      ? 'bg-[#ea580c] text-white border-orange-700 shadow-md'
-                      : 'bg-slate-50 hover:bg-orange-50 text-slate-800 border-slate-300 hover:border-orange-400'
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-md'
+                      : 'bg-slate-50 hover:bg-emerald-50/60 text-slate-800 border-slate-200 hover:border-emerald-400'
                   }`}
                 >
                   {tbl}
@@ -718,22 +912,185 @@ export const PosTerminal = () => {
               ))}
             </div>
 
-            {/* Custom Input */}
             <div className="pt-2 border-t border-slate-200 flex items-center gap-2">
               <input
                 type="text"
                 placeholder={isKhmer ? 'ឬវាយលេខតុផ្ទាល់ខ្លួន...' : 'Or enter custom table #...'}
                 value={buzzerNumber}
                 onChange={(e) => setBuzzerNumber(e.target.value)}
-                className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-orange-500 font-mono"
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500 font-mono"
               />
               <button
                 type="button"
                 onClick={() => setIsTablePickerOpen(false)}
-                className="px-4 py-2 bg-[#ea580c] hover:bg-[#c2410c] text-white font-bold text-xs rounded-xl cursor-pointer"
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer"
               >
                 {isKhmer ? 'យល់ព្រម' : 'Done'}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Discount Picker Modal */}
+      {isDiscountPickerOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div className="flex items-center gap-2">
+                <Percent className="w-5 h-5 text-amber-600" />
+                <h3 className="font-black text-base text-slate-900">
+                  {isKhmer ? 'បញ្ចុះតម្លៃវិក្កយបត្រ' : 'Apply Order Discount'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsDiscountPickerOpen(false)}
+                className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {[0, 5, 10, 15, 20, 50].map((pct) => (
+                <button
+                  key={pct}
+                  type="button"
+                  onClick={() => {
+                    setDiscountPercent(pct);
+                    setIsDiscountPickerOpen(false);
+                    showToast(pct === 0 ? 'Discount removed' : `Applied ${pct}% discount`, 'info');
+                  }}
+                  className={`py-3 rounded-xl font-bold text-sm border text-center transition cursor-pointer ${
+                    discountPercent === pct
+                      ? 'bg-amber-600 text-white border-amber-600 shadow-md'
+                      : 'bg-slate-50 hover:bg-amber-50 text-slate-800 border-slate-200 hover:border-amber-400'
+                  }`}
+                >
+                  {pct === 0 ? (isKhmer ? 'គ្មាន (0%)' : 'None (0%)') : `${pct}%`}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Customer Phone Search / Link Modal */}
+      {isCustomerModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div className="flex items-center gap-2">
+                <User className="w-5 h-5 text-emerald-600" />
+                <h3 className="font-black text-base text-slate-900">
+                  {isKhmer ? 'ភ្ជាប់អតិថិជនសមាជិក (VIP)' : 'Link Loyalty Member'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCustomerModalOpen(false)}
+                className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleLinkCustomerSubmit} className="space-y-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block mb-1">
+                  {isKhmer ? 'លេខទូរស័ព្ទ ឬឈ្មោះអតិថិជន:' : 'Enter Phone Number or Name:'}
+                </label>
+                <input
+                  type="text"
+                  autoFocus
+                  placeholder="012 345 678 / Sophea"
+                  value={customerPhoneQuery}
+                  onChange={(e) => setCustomerPhoneQuery(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-emerald-500 font-sans"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsCustomerModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50"
+                >
+                  {isKhmer ? 'បោះបង់' : 'Cancel'}
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs"
+                >
+                  {isKhmer ? 'ភ្ជាប់' : 'Link Customer'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Item Note Modal */}
+      {editingNoteItem && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div className="flex items-center gap-2">
+                <FileEdit className="w-5 h-5 text-emerald-600" />
+                <h3 className="font-black text-base text-slate-900">
+                  {isKhmer ? 'កំណត់ចំណាំផ្ទះបាយ (Kitchen Note)' : 'Add Kitchen Note'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingNoteItem(null)}
+                className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <textarea
+                autoFocus
+                rows={3}
+                placeholder={isKhmer ? 'ឧទាហរណ៍៖ ក្ដៅខ្លាំង, ដាក់ស្ករដាច់ដោយឡែក...' : 'e.g. Extra hot, syrup on the side, oat milk...'}
+                value={noteInput}
+                onChange={(e) => setNoteInput(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-900 focus:outline-none focus:border-emerald-500 font-sans"
+              />
+
+              {/* Quick Preset Buttons */}
+              <div className="flex flex-wrap gap-1.5">
+                {['Extra Hot', 'Less Ice', 'Separate Cup', 'For Table'].map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setNoteInput((prev) => prev ? `${prev}, ${tag}` : tag)}
+                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer"
+                  >
+                    +{tag}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingNoteItem(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50"
+                >
+                  {isKhmer ? 'បោះបង់' : 'Cancel'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveNote}
+                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs"
+                >
+                  {isKhmer ? 'រក្សាទុក' : 'Save Note'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

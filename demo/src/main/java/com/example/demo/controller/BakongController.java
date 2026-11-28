@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import com.example.demo.config.BakongConfig;
 import com.example.demo.service.BakongService;
+import com.example.demo.service.BakongTokenRefreshService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,19 +14,23 @@ public class BakongController {
 
     private final BakongService bakongService;
     private final BakongConfig bakongConfig;
+    private final BakongTokenRefreshService tokenRefreshService;
 
-    public BakongController(BakongService bakongService, BakongConfig bakongConfig) {
-        this.bakongService = bakongService;
-        this.bakongConfig = bakongConfig;
+    public BakongController(BakongService bakongService,
+                            BakongConfig bakongConfig,
+                            BakongTokenRefreshService tokenRefreshService) {
+        this.bakongService       = bakongService;
+        this.bakongConfig        = bakongConfig;
+        this.tokenRefreshService = tokenRefreshService;
     }
 
     @GetMapping("/config")
     public ResponseEntity<?> getConfig() {
         return ResponseEntity.ok(Map.of(
-                "merchantId", bakongConfig.getMerchantId(),
-                "merchantName", bakongConfig.getMerchantName(),
-                "merchantCity", bakongConfig.getMerchantCity(),
-                "acquiringBank", bakongConfig.getAcquiringBank(),
+                "merchantId",      bakongConfig.getMerchantId(),
+                "merchantName",    bakongConfig.getMerchantName(),
+                "merchantCity",    bakongConfig.getMerchantCity(),
+                "acquiringBank",   bakongConfig.getAcquiringBank(),
                 "telegramEnabled", bakongConfig.isTelegramEnabled()
         ));
     }
@@ -53,5 +58,39 @@ public class BakongController {
         String md5 = body.get("md5");
         Map<String, Object> result = bakongService.checkTransactionByMd5(md5);
         return ResponseEntity.ok(result);
+    }
+
+    // ─── Token Management Endpoints ───────────────────────────────────────────
+
+    /**
+     * GET /api/bakong/token-status
+     * Returns the current token expiry info. No sensitive token value is exposed.
+     */
+    @GetMapping("/token-status")
+    public ResponseEntity<?> tokenStatus() {
+        return ResponseEntity.ok(tokenRefreshService.getTokenStatus());
+    }
+
+    /**
+     * POST /api/bakong/renew-token
+     * Manually triggers an immediate token renewal using the configured email.
+     * Response: {"success": true, "message": "..."} or {"success": false, "message": "..."}
+     */
+    @PostMapping("/renew-token")
+    public ResponseEntity<?> renewToken() {
+        boolean success = tokenRefreshService.renewNow();
+        if (success) {
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "message", "Bakong token renewed successfully. New token is live.",
+                    "tokenStatus", tokenRefreshService.getTokenStatus()
+            ));
+        } else {
+            return ResponseEntity.ok(Map.of(
+                    "success", false,
+                    "message", "Token renewal attempted. If NBC emailed you, update bakong.token in application.properties.",
+                    "tokenStatus", tokenRefreshService.getTokenStatus()
+            ));
+        }
     }
 }

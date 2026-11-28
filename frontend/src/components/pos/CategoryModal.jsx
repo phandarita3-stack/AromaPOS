@@ -121,19 +121,19 @@ export const CategoryModal = ({ isOpen, onClose, categoryToEdit = null, onCatego
   const selectedColorConfig = AVAILABLE_COLORS.find((c) => c.id === color) || AVAILABLE_COLORS[0];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-stone-900 border border-stone-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
+      <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-5 border-b border-stone-800 flex items-center justify-between bg-stone-950/60">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-600/20 border border-amber-500/30 flex items-center justify-center text-amber-500">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-500">
               <FolderPlus className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-stone-100">
+              <h3 className="text-base font-bold text-slate-900">
                 {categoryToEdit ? t('edit_category') : t('create_category')}
               </h3>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 {isKhmer 
                   ? 'បង្កើតប្រភេទមុខទំនិញថ្មីសម្រាប់បង្ហាញលើ POS និងរបាយការណ៍' 
                   : 'Add custom product categories for POS tabs and sales reports'}
@@ -142,7 +142,7 @@ export const CategoryModal = ({ isOpen, onClose, categoryToEdit = null, onCatego
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 flex items-center justify-center transition"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -158,8 +158,8 @@ export const CategoryModal = ({ isOpen, onClose, categoryToEdit = null, onCatego
           )}
 
           {/* Live Preview Card */}
-          <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800/80 flex items-center justify-between">
-            <span className="text-xs text-stone-400 uppercase tracking-wider font-semibold">
+          <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between">
+            <span className="text-xs text-slate-500 uppercase tracking-wider font-semibold">
               {isKhmer ? 'ការមើលគំរូ (Preview)' : 'POS Tab Preview'}:
             </span>
             <div className={`flex items-center gap-2.5 px-4 py-2 rounded-xl border text-sm font-medium ${selectedColorConfig.bg} ${selectedColorConfig.border} ${selectedColorConfig.text}`}>
@@ -170,7 +170,7 @@ export const CategoryModal = ({ isOpen, onClose, categoryToEdit = null, onCatego
 
           {/* Category Name (English) */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
               {t('category_name_en')} <span className="text-amber-500">*</span>
             </label>
             <input
@@ -178,28 +178,28 @@ export const CategoryModal = ({ isOpen, onClose, categoryToEdit = null, onCatego
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Artisan Tea, Smoothies, Breakfast"
-              className="w-full bg-stone-950/80 border border-stone-800 focus:border-amber-500 rounded-xl py-2.5 px-3.5 text-sm text-stone-100 focus:outline-none transition"
+              className="w-full bg-slate-50/80 border border-slate-200 focus:border-amber-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 focus:outline-none transition"
               required
             />
           </div>
 
           {/* Category Name (Khmer) */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-1.5">
-              {t('category_name_km')} <span className="text-stone-500">(ភាសាខ្មែរ)</span>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+              {t('category_name_km')} <span className="text-slate-400">(ភាសាខ្មែរ)</span>
             </label>
             <input
               type="text"
               value={nameKm}
               onChange={(e) => setNameKm(e.target.value)}
               placeholder="e.g. តែធម្មជាតិ, ទឹកផ្លែឈើក្រឡុក, អាហារពេលព្រឹក"
-              className="w-full bg-stone-950/80 border border-stone-800 focus:border-amber-500 rounded-xl py-2.5 px-3.5 text-sm text-stone-100 focus:outline-none transition"
+              className="w-full bg-slate-50/80 border border-slate-200 focus:border-amber-500 rounded-xl py-2.5 px-3.5 text-sm text-slate-900 focus:outline-none transition"
             />
           </div>
 
           {/* Icon Picker */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
               {t('category_icon')}
             </label>
             <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
@@ -213,8 +213,8 @@ export const CategoryModal = ({ isOpen, onClose, categoryToEdit = null, onCatego
                     onClick={() => setIcon(item.name)}
                     className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition ${
                       isSelected
-                        ? 'bg-amber-600/20 border-amber-500 text-amber-400 ring-2 ring-amber-500/20'
-                        : 'bg-stone-950/60 border-stone-800 text-stone-400 hover:text-stone-200 hover:border-stone-700'
+                        ? 'bg-amber-50 border-amber-500 text-amber-400 ring-2 ring-amber-500/20'
+                        : 'bg-slate-50/80 border-slate-200 text-slate-500 hover:text-slate-800 hover:border-slate-200'
                     }`}
                   >
                     <IconComponent className="w-5 h-5" />
@@ -227,7 +227,7 @@ export const CategoryModal = ({ isOpen, onClose, categoryToEdit = null, onCatego
 
           {/* Color Badge Picker */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-stone-300 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
               {t('category_color')}
             </label>
             <div className="flex items-center gap-3">
@@ -250,7 +250,7 @@ export const CategoryModal = ({ isOpen, onClose, categoryToEdit = null, onCatego
           </div>
 
           {/* Actions */}
-          <div className="pt-3 border-t border-stone-800 flex items-center justify-between gap-3">
+          <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
             {categoryToEdit && categoryToEdit.id !== 'all' ? (
               <button
                 type="button"
@@ -266,14 +266,14 @@ export const CategoryModal = ({ isOpen, onClose, categoryToEdit = null, onCatego
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-medium transition"
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-100 text-slate-700 text-xs font-medium transition"
               >
                 {t('cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-amber-600/20 transition disabled:opacity-50"
+                className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-900 font-bold text-xs flex items-center gap-2 shadow-lg shadow-amber-600/20 transition disabled:opacity-50"
               >
                 <Check className="w-4 h-4" />
                 <span>{isSubmitting ? (isKhmer ? 'កំពុងរក្សាទុក...' : 'Saving...') : t('save')}</span>

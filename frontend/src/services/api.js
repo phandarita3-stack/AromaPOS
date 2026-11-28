@@ -17,7 +17,49 @@ const STORAGE_CATEGORIES_KEY = 'aromapos_categories';
 export const getStoredCategories = () => {
   try {
     const raw = storage.getItem(STORAGE_CATEGORIES_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      let parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        let updated = false;
+        parsed = parsed.map((c) => {
+          if (c.id === 'all' || c.name === 'All Items' || c.name === 'All Menu') {
+            return {
+              ...c,
+              id: 'all',
+              name: 'All Menu',
+              nameKm: 'មុខទំនិញទាំងអស់'
+            };
+          }
+          if (c.id === 'Tube Signatures' || c.name === 'Tube Signatures') {
+            updated = true;
+            return {
+              ...c,
+              id: 'Aroma Signatures',
+              name: 'Aroma Signatures',
+              nameKm: 'កាហ្វេពិសេស Aroma'
+            };
+          }
+          if (c.id === 'Machiato' || c.name === 'Machiato') {
+            updated = true;
+            return {
+              ...c,
+              id: 'Macchiato',
+              name: 'Macchiato',
+              nameKm: 'ម៉ាគីយ៉ាតូ'
+            };
+          }
+          return c;
+        });
+        const existingIds = new Set(parsed.map((c) => c.id));
+        const missing = CATEGORIES.filter((c) => !existingIds.has(c.id));
+        if (missing.length > 0 || updated) {
+          const merged = [...parsed, ...missing];
+          storage.setItem(STORAGE_CATEGORIES_KEY, JSON.stringify(merged));
+          return merged;
+        }
+        return parsed;
+      }
+    }
   } catch (e) {}
   return CATEGORIES;
 };
@@ -32,12 +74,40 @@ export const getStoredProducts = () => {
   try {
     const raw = storage.getItem(STORAGE_PRODUCTS_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
+      let parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        // Ensure new signature products (e.g. prod-espresso-coffee, prod-cappuccino-choco) are available
+        let updated = false;
+        parsed = parsed.map((p) => {
+          let pCopy = p;
+          if (p.category === 'Tube Signatures') {
+            updated = true;
+            pCopy = {
+              ...pCopy,
+              category: 'Aroma Signatures',
+              categoryKm: 'កាហ្វេពិសេស Aroma'
+            };
+          }
+          if (p.category === 'Machiato') {
+            updated = true;
+            pCopy = {
+              ...pCopy,
+              category: 'Macchiato',
+              categoryKm: 'ម៉ាគីយ៉ាតូ'
+            };
+          }
+          if (p.name && p.name.includes('(Tube Signature)')) {
+            updated = true;
+            pCopy = {
+              ...pCopy,
+              name: p.name.replace('(Tube Signature)', '(Aroma Signature)'),
+              nameKm: (p.nameKm || '').replace('(Tube Signature)', '(Aroma Signature)')
+            };
+          }
+          return pCopy;
+        });
         const existingIds = new Set(parsed.map((p) => p.id));
         const missing = INITIAL_PRODUCTS.filter((ip) => !existingIds.has(ip.id));
-        if (missing.length > 0) {
+        if (missing.length > 0 || updated) {
           const merged = [...missing, ...parsed];
           storage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(merged));
           return merged;
@@ -62,7 +132,19 @@ export const saveStoredProducts = (products) => {
 export const getStoredIngredients = () => {
   try {
     const raw = storage.getItem(STORAGE_INGREDIENTS_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const existingIds = new Set(parsed.map((i) => i.id));
+        const missing = INITIAL_INGREDIENTS.filter((i) => !existingIds.has(i.id));
+        if (missing.length > 0) {
+          const merged = [...parsed, ...missing];
+          storage.setItem(STORAGE_INGREDIENTS_KEY, JSON.stringify(merged));
+          return merged;
+        }
+        return parsed;
+      }
+    }
   } catch (e) {
     console.warn('LocalStorage error', e);
   }
@@ -141,6 +223,26 @@ export const saveStoredUser = (user) => {
   } catch (e) {
     console.warn('LocalStorage error', e);
   }
+};
+
+const STORAGE_TOKEN_KEY = 'aromapos_auth_token';
+
+export const getStoredToken = () => {
+  try {
+    return storage.getItem(STORAGE_TOKEN_KEY) || '';
+  } catch (e) {
+    return '';
+  }
+};
+
+export const saveStoredToken = (token) => {
+  try {
+    if (token) {
+      storage.setItem(STORAGE_TOKEN_KEY, token);
+    } else {
+      storage.removeItem(STORAGE_TOKEN_KEY);
+    }
+  } catch (e) {}
 };
 
 export const getStoredStaff = () => {
@@ -486,11 +588,21 @@ export const getStoredLoginSessions = () => {
     const raw = storage.getItem('aromapos_login_sessions');
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((s) => ({
+          ...s,
+          location: (s.location && s.location.includes('GPS')) ? 'Phnom Penh, Cambodia 🇰🇭' : (s.location || 'Phnom Penh, Cambodia 🇰🇭'),
+          mapsUrl: undefined
+        }));
+      }
     }
   } catch (e) {}
 
-  return getInitialLoginSessions();
+  return getInitialLoginSessions().map((s) => ({
+    ...s,
+    location: (s.location && s.location.includes('GPS')) ? 'Phnom Penh, Cambodia 🇰🇭' : (s.location || 'Phnom Penh, Cambodia 🇰🇭'),
+    mapsUrl: undefined
+  }));
 };
 
 export const saveStoredLoginSessions = (sessions) => {
@@ -524,7 +636,7 @@ export const recordLoginSession = async (user, loginMethod = 'PASSWORD', clientI
       screen: info.screen || '1920x1080',
       terminalId: info.terminalId || 'AROMA-POS-01',
       loginMethod,
-      location: loc.displayLocation || 'Phnom Penh, Cambodia 🇰🇭',
+      location: (loc.city && !loc.city.includes('GPS')) ? `${loc.city}, Cambodia 🇰🇭` : 'Phnom Penh, Cambodia 🇰🇭',
       city: loc.city || 'Phnom Penh',
       country: loc.country || 'Cambodia',
       countryCode: loc.countryCode || 'KH',
@@ -532,7 +644,6 @@ export const recordLoginSession = async (user, loginMethod = 'PASSWORD', clientI
       latitude: loc.latitude || 11.5564,
       longitude: loc.longitude || 104.9282,
       isp: loc.isp || 'Smart Axiata / CamNet',
-      mapsUrl: loc.mapsUrl || `https://www.google.com/maps?q=${loc.latitude || 11.5564},${loc.longitude || 104.9282}`,
       status: 'ACTIVE',
       isDemo: false,
       isReal: true,
@@ -834,9 +945,10 @@ export const api = {
         (found.pinCode && p === found.pinCode);
 
       if (isMatch) {
-        // Guarantee ADMIN role & Dashboard access
-        found.role = 'ADMIN';
-        found.permissions = ['canAccessPos', 'canAccessKds', 'canAccessDashboard', 'canAccessInventory', 'canAccessOrders', 'canAccessReports', 'canPerformOverrides', 'canSeeExpectedCash', 'canManageStaff', 'canEditInventory', 'canEditMenu'];
+        if (isOwner) {
+          found.role = 'ADMIN';
+          found.permissions = ['canAccessPos', 'canAccessKds', 'canAccessDashboard', 'canAccessInventory', 'canAccessOrders', 'canAccessReports', 'canPerformOverrides', 'canSeeExpectedCash', 'canManageStaff', 'canEditInventory', 'canEditMenu'];
+        }
 
         await recordLoginSession(found, 'PASSWORD', liveIp, devInfo, liveLoc);
         addStoredDeviceTravelBreadcrumb({
@@ -951,10 +1063,13 @@ export const api = {
       });
       if (res.ok) {
         const data = await res.json();
-        data.user.role = 'ADMIN';
-        data.user.permissions = ['canAccessPos', 'canAccessKds', 'canAccessDashboard', 'canAccessInventory', 'canAccessOrders', 'canAccessReports', 'canPerformOverrides', 'canSeeExpectedCash', 'canManageStaff', 'canEditInventory', 'canEditMenu'];
+        if (isOwner) {
+          data.user.role = 'ADMIN';
+          data.user.permissions = ['canAccessPos', 'canAccessKds', 'canAccessDashboard', 'canAccessInventory', 'canAccessOrders', 'canAccessReports', 'canPerformOverrides', 'canSeeExpectedCash', 'canManageStaff', 'canEditInventory', 'canEditMenu'];
+        }
         await recordLoginSession(data.user, 'PASSWORD', liveIp, devInfo, liveLoc);
         saveStoredUser(data.user);
+        if (data.token) saveStoredToken(data.token);
         return { success: true, user: data.user, token: data.token, ipAddress: liveIp, deviceInfo: devInfo, location: liveLoc };
       }
     } catch (err) {}
@@ -989,9 +1104,10 @@ export const api = {
       if (response.ok) {
         const data = await response.json();
         if (data && data.user) {
-          // Guarantee full ADMIN and Dashboard access
-          data.user.role = 'ADMIN';
-          data.user.permissions = ['canAccessPos', 'canAccessKds', 'canAccessDashboard', 'canAccessInventory', 'canAccessOrders', 'canAccessReports', 'canPerformOverrides', 'canSeeExpectedCash', 'canManageStaff', 'canEditInventory', 'canEditMenu'];
+          if (isOwner) {
+            data.user.role = 'ADMIN';
+            data.user.permissions = ['canAccessPos', 'canAccessKds', 'canAccessDashboard', 'canAccessInventory', 'canAccessOrders', 'canAccessReports', 'canPerformOverrides', 'canSeeExpectedCash', 'canManageStaff', 'canEditInventory', 'canEditMenu'];
+          }
           await recordLoginSession(data.user, 'GOOGLE_OAUTH', liveIp, devInfo, liveLoc);
           saveStoredUser(data.user);
           return data;
@@ -1023,9 +1139,11 @@ export const api = {
       };
       saveStoredStaff([...staffList, found]);
     } else {
-      found.role = 'ADMIN';
-      found.title = isOwner ? 'System Owner & Lead Architect' : (found.title || 'Store Administrator');
-      found.permissions = ['canAccessPos', 'canAccessKds', 'canAccessDashboard', 'canAccessInventory', 'canAccessOrders', 'canAccessReports', 'canPerformOverrides', 'canSeeExpectedCash', 'canManageStaff', 'canEditInventory', 'canEditMenu'];
+      if (isOwner) {
+        found.role = 'ADMIN';
+        found.title = 'System Owner & Lead Architect';
+        found.permissions = ['canAccessPos', 'canAccessKds', 'canAccessDashboard', 'canAccessInventory', 'canAccessOrders', 'canAccessReports', 'canPerformOverrides', 'canSeeExpectedCash', 'canManageStaff', 'canEditInventory', 'canEditMenu'];
+      }
       if (googleUser.picture) found.avatar = googleUser.picture;
     }
 
@@ -1036,6 +1154,47 @@ export const api = {
       user: found,
       authMethod: 'GOOGLE_OAUTH'
     };
+  },
+
+  async forgotPassword(email) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const liveAudit = await getFullDeviceAuditSnapshot().catch(() => ({}));
+    const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: cleanEmail,
+        ipAddress: liveAudit.ipAddress || '127.0.0.1',
+        deviceInfo: `${liveAudit.os || 'Desktop'} (${liveAudit.browser || 'Browser'})`
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.message || 'Failed to request verification code');
+    }
+    return data;
+  },
+
+  async resetPassword(email, code, newPassword) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const cleanCode = (code || '').trim();
+    const liveAudit = await getFullDeviceAuditSnapshot().catch(() => ({}));
+    const res = await fetch(`${BASE_URL}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: cleanEmail,
+        code: cleanCode,
+        newPassword: (newPassword || '').trim(),
+        ipAddress: liveAudit.ipAddress || '127.0.0.1',
+        deviceInfo: `${liveAudit.os || 'Desktop'} (${liveAudit.browser || 'Browser'})`
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.message || 'Failed to reset password');
+    }
+    return data;
   },
 
   async pinLogin(pin) {
@@ -1139,6 +1298,7 @@ export const api = {
         const data = await res.json();
         await recordLoginSession(data.user, 'PIN', liveIp, devInfo, liveLoc);
         saveStoredUser(data.user);
+        if (data.token) saveStoredToken(data.token);
         return { success: true, user: data.user, token: data.token, ipAddress: liveIp, deviceInfo: devInfo, location: liveLoc };
       }
     } catch (e) {}
@@ -1447,6 +1607,10 @@ export const api = {
         const updated = await res.json();
         const current = getStoredStaff().map((u) => (u.id === id ? updated : u));
         saveStoredStaff(current);
+        const currentStored = getStoredUser();
+        if (currentStored && (currentStored.id === id || (currentStored.email && currentStored.email.toLowerCase() === updated.email?.toLowerCase()))) {
+          saveStoredUser({ ...currentStored, ...updated });
+        }
         return updated;
       }
     } catch (e) {}
@@ -1454,6 +1618,10 @@ export const api = {
     const current = getStoredStaff();
     const updated = current.map((u) => (u.id === id ? { ...u, ...payload } : u));
     saveStoredStaff(updated);
+    const currentStored = getStoredUser();
+    if (currentStored && (currentStored.id === id || (currentStored.email && currentStored.email.toLowerCase() === staffData.email?.toLowerCase()))) {
+      saveStoredUser({ ...currentStored, ...payload });
+    }
     return updated.find((u) => u.id === id);
   },
 
@@ -2204,8 +2372,10 @@ export const api = {
       const storedUser = getStoredUser();
       const role = storedUser?.role || 'ADMIN';
       const perms = (storedUser?.permissions || []).join(',');
+      const token = getStoredToken();
       const res = await fetch(`${BASE_URL}/reports/full${queryString}`, {
         headers: {
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
           'X-User-Role': role,
           'X-User-Permissions': perms
         }

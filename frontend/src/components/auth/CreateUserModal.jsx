@@ -18,8 +18,7 @@ import {
   EyeOff, 
   Upload,
   Trash2,
-  Loader2,
-  ScanFace
+  Loader2
 } from 'lucide-react';
 import { ROLE_PERMISSIONS, SYSTEM_PERMISSIONS } from '../../services/coffeeData';
 import { UserAvatar } from '../common/UserAvatar';
@@ -163,22 +162,22 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md select-none">
-      <div className="bg-stone-900 border border-stone-800 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs select-none">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-stone-800 bg-stone-950/80 shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50/90 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
               <UserPlus className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-stone-100 flex items-center gap-2">
+              <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                 <span>{isKhmer ? 'បង្កើតគណនីបុគ្គលិកថ្មី' : 'Create New User & Staff Member'}</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">
                   POS Staff
                 </span>
               </h3>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 {isKhmer 
                   ? 'កំណត់សិទ្ធិ តួនាទី និងលេខកូដ PIN សម្ងាត់សម្រាប់បុគ្គលិក' 
                   : 'Grant role-based credentials, 4-digit PIN, and account access'}
@@ -188,7 +187,7 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-stone-400 hover:text-stone-200 hover:bg-stone-800 rounded-lg transition cursor-pointer"
+            className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -198,15 +197,15 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
           {/* Section 1: Basic Information */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
               <UserIcon className="w-3.5 h-3.5" />
               <span>{isKhmer ? 'ព័ត៌មានគណនី & អត្តសញ្ញាណ' : 'Identity & Account Credentials'}</span>
             </h4>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-[11px] font-bold text-stone-300 block mb-1">
-                  {isKhmer ? 'ឈ្មោះពេញ' : 'Full Name'} <span className="text-rose-400">*</span>
+                <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                  {isKhmer ? 'ឈ្មោះពេញ' : 'Full Name'} <span className="text-rose-600">*</span>
                 </label>
                 <input
                   type="text"
@@ -223,12 +222,12 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
                       return updated;
                     });
                   }}
-                  className="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-stone-300 block mb-1">
+                <label className="text-[11px] font-bold text-slate-700 block mb-1">
                   {isKhmer ? 'អ៊ីមែល / ឈ្មោះចូលប្រព័ន្ធ' : 'Email / Web Login'}
                 </label>
                 <input
@@ -236,28 +235,28 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
                   placeholder="name@cafe.com"
                   value={formData.email}
                   onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-                  className="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs font-mono text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-stone-300 block mb-1">
+                <label className="text-[11px] font-bold text-slate-700 block mb-1">
                   {isKhmer ? 'លេខទូរស័ព្ទ' : 'Phone Number'}
                 </label>
                 <div className="relative">
-                  <Phone className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" />
+                  <Phone className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     placeholder="+855 12 345 678"
                     value={formData.phone}
                     onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
-                    className="w-full bg-stone-950 border border-stone-700 rounded-xl pl-9 pr-3 py-2 text-xs font-mono text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-stone-300 block mb-1">
+                <label className="text-[11px] font-bold text-slate-700 block mb-1">
                   {isKhmer ? 'ពាក្យសម្ងាត់' : 'Initial Password'}
                 </label>
                 <div className="relative">
@@ -265,12 +264,12 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
                     type={showPassword ? 'text' : 'password'}
                     value={formData.password}
                     onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
-                    className="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 pr-9 text-xs font-mono text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 pr-9 text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-200 cursor-pointer"
+                    className="absolute right-2.5 top-2.5 text-slate-500 hover:text-slate-800 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
@@ -280,21 +279,21 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
           </div>
 
           {/* Section 2: Role, PIN & Wage */}
-          <div className="space-y-3 pt-3 border-t border-stone-800">
-            <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+          <div className="space-y-3 pt-3 border-t border-slate-200">
+            <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>{isKhmer ? 'តួនាទី លេខកូដ PIN & ប្រាក់ឈ្នួល' : 'Role, Quick PIN & Compensation'}</span>
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div className="sm:col-span-1">
-                <label className="text-[11px] font-bold text-stone-300 block mb-1">
-                  {isKhmer ? 'តួនាទី' : 'Role'} <span className="text-rose-400">*</span>
+                <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                  {isKhmer ? 'តួនាទី' : 'Role'} <span className="text-rose-600">*</span>
                 </label>
                 <select
                   value={formData.role}
                   onChange={(e) => handleRoleChange(e.target.value)}
-                  className="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs font-semibold text-stone-100 focus:outline-none focus:border-amber-500 cursor-pointer"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-500 cursor-pointer"
                 >
                   <option value="CASHIER">💵 Cashier</option>
                   <option value="BARISTA">☕ Barista / Kitchen</option>
@@ -305,8 +304,8 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-stone-300 block mb-1">
-                  {isKhmer ? 'លេខកូដ PIN' : '4-Digit PIN'} <span className="text-rose-400">*</span>
+                <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                  {isKhmer ? 'លេខកូដ PIN' : '4-Digit PIN'} <span className="text-rose-600">*</span>
                 </label>
                 <input
                   type="text"
@@ -315,35 +314,35 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
                   placeholder="4444"
                   value={formData.pin}
                   onChange={(e) => setFormData((prev) => ({ ...prev, pin: e.target.value.replace(/\D/g, '').slice(0, 4) }))}
-                  className="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs font-mono font-bold tracking-widest text-amber-400 text-center focus:outline-none focus:border-amber-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold tracking-widest text-emerald-700 text-center focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-stone-300 block mb-1">
+                <label className="text-[11px] font-bold text-slate-700 block mb-1">
                   {isKhmer ? 'ប្រាក់ឈ្នួល ($/ម៉ោង)' : 'Wage ($/hr)'}
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-2 text-xs text-stone-400 font-bold">$</span>
+                  <span className="absolute left-3 top-2 text-xs text-slate-500 font-bold">$</span>
                   <input
                     type="number"
                     step="0.5"
                     min="0"
                     value={formData.hourlyRate}
                     onChange={(e) => setFormData((prev) => ({ ...prev, hourlyRate: e.target.value }))}
-                    className="w-full bg-stone-950 border border-stone-700 rounded-xl pl-7 pr-3 py-2 text-xs font-mono text-stone-100 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-7 pr-3 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:border-amber-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-stone-300 block mb-1">
+                <label className="text-[11px] font-bold text-slate-700 block mb-1">
                   {isKhmer ? 'ស្ថានភាព' : 'Status'}
                 </label>
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value }))}
-                  className="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs font-semibold text-stone-100 focus:outline-none focus:border-amber-500 cursor-pointer"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-amber-500 cursor-pointer"
                 >
                   <option value="ACTIVE">{isKhmer ? 'សកម្ម (Active)' : 'Active'}</option>
                   <option value="INACTIVE">{isKhmer ? 'អសកម្ម (Inactive)' : 'Inactive'}</option>
@@ -353,17 +352,17 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
           </div>
 
           {/* Section 3: Profile Photo Upload */}
-          <div className="p-4 rounded-xl bg-stone-950/80 border border-stone-800 space-y-3">
+          <div className="p-4 rounded-xl bg-slate-50/90 border border-slate-200 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-950 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
                   <Camera className="w-4 h-4" />
                 </div>
                 <div>
-                  <h5 className="text-xs font-bold text-stone-200">
+                  <h5 className="text-xs font-bold text-slate-800">
                     {isKhmer ? 'រូបភាពប្រវត្តិរូប (Profile Photo)' : 'Staff Profile Photo'}
                   </h5>
-                  <p className="text-[11px] text-stone-400">
+                  <p className="text-[11px] text-slate-500">
                     {isKhmer 
                       ? 'ផ្ទុកឡើងរូបថតបុគ្គលិកពីកុំព្យូទ័រ' 
                       : 'Upload staff avatar photo from local files'}
@@ -372,12 +371,12 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
               </div>
 
               {formData.avatar ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] font-bold">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
                   <Check className="w-3 h-3" />
                   <span>{isKhmer ? 'មានរូបថត' : 'Photo Set'}</span>
                 </span>
               ) : (
-                <span className="text-[10px] font-semibold text-stone-500 bg-stone-900 px-2 py-0.5 rounded-full border border-stone-800">
+                <span className="text-[10px] font-semibold text-slate-400 bg-white px-2 py-0.5 rounded-full border border-slate-200">
                   {isKhmer ? 'មិនទាន់មានរូបភាព' : 'No Photo Yet'}
                 </span>
               )}
@@ -410,15 +409,15 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
               <div className="flex-1 flex items-center gap-2">
                 <label
                   htmlFor="create-user-upload-input"
-                  className={`py-2 px-4 rounded-xl bg-stone-900 hover:bg-stone-850 border border-stone-700 text-stone-300 text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+                  className={`py-2 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
                     isUploadingPhoto ? 'opacity-50 pointer-events-none' : ''
                   }`}
                   title="Upload image file from storage"
                 >
                   {isUploadingPhoto ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
                   ) : (
-                    <Upload className="w-3.5 h-3.5 text-amber-400" />
+                    <Upload className="w-3.5 h-3.5 text-emerald-600" />
                   )}
                   <span>{isUploadingPhoto ? (isKhmer ? 'កំពុងផ្ទុក...' : 'Uploading...') : (isKhmer ? 'ផ្ទុកឡើងរូបថត' : 'Upload Photo')}</span>
                 </label>
@@ -431,27 +430,12 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
                 />
               </div>
             </div>
-
-            {/* Informational Callout: Face ID enrollment is only for created accounts */}
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-cyan-950/40 border border-cyan-800/40 text-xs text-cyan-300">
-              <ScanFace className="w-4 h-4 shrink-0 text-cyan-400 mt-0.5" />
-              <div className="space-y-0.5">
-                <span className="font-bold text-[11px] text-cyan-200">
-                  {isKhmer ? 'ការចុះឈ្មោះស្កេនផ្ទៃមុខ Face ID (Biometric Enrollment)' : 'Biometric Face ID Enrollment Notice'}
-                </span>
-                <p className="text-[11px] text-stone-400 leading-relaxed">
-                  {isKhmer 
-                    ? 'សម្រាប់ការ save ផ្ទៃមុខ Face ID ទាល់តែគណនីនេះត្រូវបានបង្កើតរួចរាល់ជាមុនសិន។ បន្ទាប់ពីបង្កើតរួច សូមចុចប៊ូតុង [ 📷 ស្កេនមុខ Face ID ] នៅលើជួរឈ្មោះបុគ្គលិកក្នុងបញ្ជី Staff Management ដើម្បីស្កេនមុខពិតប្រាកដ។'
-                    : 'Face ID biometric enrollment is only permitted for accounts that are already created. After creating this account, click [ 📷 Enroll Face ID ] on their row in Staff Management to capture live face biometrics.'}
-                </p>
-              </div>
-            </div>
           </div>
 
           {/* Section 4: Permissions Granular Matrix */}
-          <div className="space-y-2 pt-3 border-t border-stone-800">
+          <div className="space-y-2 pt-3 border-t border-slate-200">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
+              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
                 {isKhmer 
                   ? `សិទ្ធិអនុញ្ញាតប្រព័ន្ធ (${formData.permissions.length} បានបើក)` 
                   : `Assigned Security Permissions (${formData.permissions.length} Enabled)`}
@@ -460,18 +444,18 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
                 <button
                   type="button"
                   onClick={() => setFormData((prev) => ({ ...prev, permissions: SYSTEM_PERMISSIONS.map((p) => p.id) }))}
-                  className="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer"
+                  className="text-emerald-600 hover:text-emerald-700 font-semibold cursor-pointer"
                 >
                   {isKhmer ? 'ផ្ដល់ទាំងអស់' : 'Grant All'}
                 </button>
-                <span className="text-stone-600">•</span>
+                <span className="text-slate-400">•</span>
                 <button
                   type="button"
                   onClick={() => setFormData((prev) => ({ 
                     ...prev, 
                     permissions: ROLE_PERMISSIONS[prev.role]?.permissions || ['canAccessPos', 'canAccessOrders'] 
                   }))}
-                  className="text-stone-400 hover:text-stone-200 font-semibold cursor-pointer"
+                  className="text-slate-500 hover:text-slate-800 font-semibold cursor-pointer"
                 >
                   {isKhmer ? 'តាមតួនាទី' : 'Reset'}
                 </button>
@@ -488,12 +472,12 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
                     onClick={() => togglePermission(perm.id)}
                     className={`flex items-center gap-2 p-2 rounded-xl border text-left text-[11px] transition cursor-pointer ${
                       isAssigned
-                        ? 'bg-amber-950/40 border-amber-600/60 text-amber-200'
-                        : 'bg-stone-950 border-stone-800 text-stone-500 hover:border-stone-700'
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-semibold'
+                        : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-300'
                     }`}
                   >
                     <div className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
-                      isAssigned ? 'bg-amber-600 border-amber-500 text-stone-950 font-bold' : 'border-stone-700 bg-stone-900'
+                      isAssigned ? 'bg-emerald-600 border-emerald-600 text-white font-bold' : 'border-slate-300 bg-white'
                     }`}>
                       {isAssigned && <Check className="w-3 h-3 stroke-[3]" />}
                     </div>
@@ -505,18 +489,18 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }) => {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-stone-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-stone-400 hover:text-stone-200 text-xs font-bold transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 text-xs font-bold transition cursor-pointer"
             >
               {isKhmer ? 'បោះបង់' : 'Cancel'}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 text-xs font-extrabold flex items-center gap-2 shadow-lg shadow-amber-950/50 transition cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-50"
             >
               <UserPlus className="w-4 h-4" />
               <span>

@@ -124,21 +124,21 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-stone-900 border border-stone-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="relative w-full max-w-xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-stone-800/80 bg-stone-950/40">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-200/80 bg-slate-50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-600/20 text-amber-400 flex items-center justify-center border border-amber-600/30">
+            <div className="w-10 h-10 rounded-2xl bg-amber-600/20 text-amber-600 flex items-center justify-center border border-amber-600/30">
               <Layers className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-black text-stone-100">
+              <h2 className="text-base font-black text-slate-900">
                 {ingredientToEdit 
                   ? (isKhmer ? 'កែប្រែព័ត៌មានវត្ថុធាតុដើម' : 'Edit Raw Material') 
                   : (isKhmer ? 'បង្កើតវត្ថុធាតុដើម / គ្រឿងផ្សំថ្មី' : 'Add New Raw Material')}
               </h2>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 {isKhmer 
                   ? 'កំណត់ខ្នាតរង្វាស់ កម្រិតសុវត្ថិភាព និងថ្លៃដើមរូបមន្តផលិត' 
                   : 'Configure UOM, safety threshold, and recipe BOM unit costs'}
@@ -147,7 +147,7 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-700 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -158,7 +158,7 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
           {/* Names (Khmer & English) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-stone-300">
+              <label className="text-xs font-bold text-slate-700">
                 {isKhmer ? 'ឈ្មោះជាភាសាអង់គ្លេស' : 'Raw Material Name (EN)'} *
               </label>
               <input
@@ -166,15 +166,15 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Colombian Supremo Beans"
-                className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border text-xs text-stone-100 placeholder:text-stone-600 focus:outline-none transition ${
-                  errors.name ? 'border-rose-500' : 'border-stone-800 focus:border-amber-500'
+                className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none transition ${
+                  errors.name ? 'border-rose-500' : 'border-slate-200 focus:border-amber-500'
                 }`}
               />
-              {errors.name && <p className="text-[10px] text-rose-400">{errors.name}</p>}
+              {errors.name && <p className="text-[10px] text-rose-600">{errors.name}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-stone-300">
+              <label className="text-xs font-bold text-slate-700">
                 {isKhmer ? 'ឈ្មោះជាភាសាខ្មែរ' : 'Raw Material Name (Khmer)'}
               </label>
               <input
@@ -182,7 +182,7 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
                 value={nameKm}
                 onChange={(e) => setNameKm(e.target.value)}
                 placeholder="ឧ. គ្រាប់កាហ្វេ Colombian Supremo"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 text-xs text-stone-100 placeholder:text-stone-600 focus:outline-none transition"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-500 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none transition"
               />
             </div>
           </div>
@@ -190,13 +190,13 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
           {/* Category & Unit */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-stone-300">
+              <label className="text-xs font-bold text-slate-700">
                 {isKhmer ? 'ប្រភេទវត្ថុធាតុដើម' : 'Category'}
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 text-xs text-stone-100 focus:outline-none transition cursor-pointer"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-500 text-xs text-slate-900 focus:outline-none transition cursor-pointer"
               >
                 {INGREDIENT_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -207,7 +207,7 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-stone-300">
+              <label className="text-xs font-bold text-slate-700">
                 {isKhmer ? 'ខ្នាតរង្វាស់ (UOM)' : 'Unit of Measurement'} *
               </label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -218,8 +218,8 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
                     onClick={() => setUnit(u.id)}
                     className={`px-2 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                       unit === u.id
-                        ? 'bg-amber-600 text-stone-950 border-amber-500 shadow-md shadow-amber-950/40'
-                        : 'bg-stone-950 text-stone-400 border-stone-800 hover:border-stone-700'
+                        ? 'bg-amber-600 text-slate-900 border-amber-500 shadow-md shadow-amber-950/40'
+                        : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-200'
                     }`}
                   >
                     {u.label}
@@ -233,9 +233,9 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Initial / Current Stock */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-stone-300 flex items-center justify-between">
+              <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
                 <span>{isKhmer ? 'ស្តុកបច្ចុប្បន្ន' : 'Current Stock'}</span>
-                <span className="text-[10px] text-stone-500 font-mono">{unit}</span>
+                <span className="text-[10px] text-slate-400 font-mono">{unit}</span>
               </label>
               <input
                 type="number"
@@ -243,18 +243,18 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
                 value={stock}
                 onChange={(e) => setStock(e.target.value)}
                 placeholder="0"
-                className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border text-xs text-stone-100 font-mono placeholder:text-stone-600 focus:outline-none transition ${
-                  errors.stock ? 'border-rose-500' : 'border-stone-800 focus:border-amber-500'
+                className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-xs text-slate-900 font-mono placeholder:text-slate-600 focus:outline-none transition ${
+                  errors.stock ? 'border-rose-500' : 'border-slate-200 focus:border-amber-500'
                 }`}
               />
-              {errors.stock && <p className="text-[10px] text-rose-400">{errors.stock}</p>}
+              {errors.stock && <p className="text-[10px] text-rose-600">{errors.stock}</p>}
             </div>
 
             {/* Min Threshold */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-stone-300 flex items-center justify-between">
+              <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
                 <span>{isKhmer ? 'កម្រិតសុវត្ថិភាព' : 'Safety Min'}</span>
-                <span className="text-[10px] text-amber-400 font-mono">Alert</span>
+                <span className="text-[10px] text-amber-600 font-mono">Alert</span>
               </label>
               <input
                 type="number"
@@ -262,41 +262,41 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
                 value={minThreshold}
                 onChange={(e) => setMinThreshold(e.target.value)}
                 placeholder="100"
-                className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border text-xs text-stone-100 font-mono placeholder:text-stone-600 focus:outline-none transition ${
-                  errors.minThreshold ? 'border-rose-500' : 'border-stone-800 focus:border-amber-500'
+                className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-xs text-slate-900 font-mono placeholder:text-slate-600 focus:outline-none transition ${
+                  errors.minThreshold ? 'border-rose-500' : 'border-slate-200 focus:border-amber-500'
                 }`}
               />
-              {errors.minThreshold && <p className="text-[10px] text-rose-400">{errors.minThreshold}</p>}
+              {errors.minThreshold && <p className="text-[10px] text-rose-600">{errors.minThreshold}</p>}
             </div>
 
             {/* Cost Per Unit */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-stone-300 flex items-center justify-between">
+              <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
                 <span>{isKhmer ? 'ថ្លៃដើម/ខ្នាត ($)' : 'Unit Cost ($)'}</span>
-                <span className="text-[10px] text-emerald-400 font-mono">{costKHR}៛</span>
+                <span className="text-[10px] text-emerald-600 font-mono">{costKHR}៛</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-2.5 text-stone-500 text-xs">$</span>
+                <span className="absolute left-3 top-2.5 text-slate-400 text-xs">$</span>
                 <input
                   type="number"
                   step="0.001"
                   value={costPerUnit}
                   onChange={(e) => setCostPerUnit(e.target.value)}
                   placeholder="0.05"
-                  className={`w-full pl-7 pr-3 py-2.5 rounded-xl bg-stone-950 border text-xs text-stone-100 font-mono placeholder:text-stone-600 focus:outline-none transition ${
-                    errors.costPerUnit ? 'border-rose-500' : 'border-stone-800 focus:border-amber-500'
+                  className={`w-full pl-7 pr-3 py-2.5 rounded-xl bg-slate-50 border text-xs text-slate-900 font-mono placeholder:text-slate-600 focus:outline-none transition ${
+                    errors.costPerUnit ? 'border-rose-500' : 'border-slate-200 focus:border-amber-500'
                   }`}
                 />
               </div>
-              {errors.costPerUnit && <p className="text-[10px] text-rose-400">{errors.costPerUnit}</p>}
+              {errors.costPerUnit && <p className="text-[10px] text-rose-600">{errors.costPerUnit}</p>}
             </div>
           </div>
 
           {/* Supplier & Valuation Summary Card */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-stone-300 flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5 text-stone-400" />
+              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <Truck className="w-3.5 h-3.5 text-slate-500" />
                 <span>{isKhmer ? 'អ្នកផ្គត់ផ្គង់ទំនិញ' : 'Primary Supplier / Vendor'}</span>
               </label>
               <input
@@ -304,25 +304,25 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
                 value={supplier}
                 onChange={(e) => setSupplier(e.target.value)}
                 placeholder="e.g. Mondulkiri Coffee Farm / Angkor Dairy"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-amber-500 text-xs text-stone-100 placeholder:text-stone-600 focus:outline-none transition"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-amber-500 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none transition"
               />
             </div>
 
             {/* Asset Valuation Preview */}
-            <div className="p-3 rounded-2xl bg-stone-950/70 border border-stone-800/80 flex items-center justify-between">
+            <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   {isKhmer ? 'តម្លៃទ្រព្យសកម្មស្តុកសរុប' : 'Total Stock Asset Value'}
                 </p>
-                <p className="text-base font-extrabold text-emerald-400 font-mono mt-0.5">
+                <p className="text-base font-extrabold text-emerald-600 font-mono mt-0.5">
                   ${totalValUSD.toFixed(2)}
                 </p>
-                <p className="text-[10px] text-stone-500 font-mono">
+                <p className="text-[10px] text-slate-400 font-mono">
                   ៛{totalValKHR.toLocaleString()} KHR
                 </p>
               </div>
               <div className="text-right">
-                <span className="text-[10px] px-2 py-1 rounded-md bg-stone-900 border border-stone-800 text-stone-300 font-mono">
+                <span className="text-[10px] px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-700 font-mono">
                   {stock || 0} {unit} @ ${costNum.toFixed(3)}
                 </span>
               </div>
@@ -331,11 +331,11 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
         </form>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-stone-800 bg-stone-950/60 flex items-center justify-between">
+        <div className="px-6 py-4 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl border border-stone-800 hover:bg-stone-800 text-stone-300 font-bold text-xs transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs transition cursor-pointer"
           >
             {isKhmer ? 'បោះបង់' : 'Cancel'}
           </button>
@@ -344,7 +344,7 @@ export const IngredientFormModal = ({ isOpen, onClose, ingredientToEdit = null }
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-stone-950 font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-amber-950/40 transition active:scale-95 cursor-pointer disabled:opacity-50"
+            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-amber-950/40 transition active:scale-95 cursor-pointer disabled:opacity-50"
           >
             <Check className="w-4 h-4" />
             <span>

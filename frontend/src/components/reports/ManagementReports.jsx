@@ -66,6 +66,8 @@ import {
 import { CreateUserModal } from '../auth/CreateUserModal';
 import { soundService } from '../../services/soundService';
 import { StoreLogo } from '../common/StoreLogo';
+import { DataAnalysisProcessBar } from './DataAnalysisProcessBar';
+import { BUSINESS_QUESTIONS } from '../../services/dataAnalysisPipeline';
 
 export const ManagementReports = () => {
   const { 
@@ -97,6 +99,24 @@ export const ManagementReports = () => {
   const [isCreateUserOpen, setIsCreateUserOpen] = useState(false);
   const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
+
+  // Standard 5-Step Data Analysis Process State
+  const [selectedQuestionId, setSelectedQuestionId] = useState('REVENUE_GROWTH');
+  const [activeProcessStep, setActiveProcessStep] = useState(1);
+
+  const handleSelectQuestion = (q) => {
+    soundService.playBeepSound();
+    setSelectedQuestionId(q.id);
+    if (q.recommendedTab) {
+      setActiveTab(q.recommendedTab);
+      if (q.recommendedTab !== 'overview') {
+        setReportViewMode('tabbed');
+      }
+    }
+    if (q.recommendedPreset) {
+      handleApplyPreset(q.recommendedPreset);
+    }
+  };
 
   // Search & Filter Sub-states
   const [salesSearch, setSalesSearch] = useState('');
@@ -955,10 +975,10 @@ export const ManagementReports = () => {
 
   if (loading && !reportData) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-stone-900/40 p-12">
+      <div className="flex-1 flex items-center justify-center bg-slate-50 p-12">
         <div className="flex flex-col items-center gap-3">
           <div className="w-9 h-9 border-3 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-xs font-semibold text-stone-400">
+          <p className="text-xs font-semibold text-slate-500">
             {isKhmer ? 'កំពុងទាញយកទិន្នន័យរបាយការណ៍ POS ទាំង ១០...' : 'Loading Standard 10-Report POS Suite...'}
           </p>
         </div>
@@ -967,22 +987,22 @@ export const ManagementReports = () => {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-5 bg-stone-900/40 select-none">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 bg-slate-50 text-slate-800 select-none">
       {/* ========================================================================= */}
       {/* 1. TOP HEADER & GLOBAL ACTIONS */}
       {/* ========================================================================= */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-stone-800 pb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-xl font-black text-stone-100 flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-amber-500" />
+            <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 text-emerald-600" />
               <span>{isKhmer ? 'ប្រព័ន្ធរបាយការណ៍អាជីវកម្មទាំង ១០ (10-Report Suite)' : 'POS 10-Report Business Intelligence Suite'}</span>
             </h2>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-950 text-amber-400 border border-amber-800 uppercase tracking-wide">
+            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase tracking-wide">
               10 Core Reports
             </span>
           </div>
-          <p className="text-xs text-stone-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             {isKhmer 
               ? 'របាយការណ៍គ្រប់គ្រងហាងកាហ្វេ & ភោជនីយដ្ឋានពេញលេញ • នាំចេញ Excel (.xlsx) ១០ សន្លឹក & បោះពុម្ព A4' 
               : 'Complete coffee shop & retail management reports • 10-Sheet native Excel (.xlsx) & 1-page A4 print'}
@@ -992,7 +1012,7 @@ export const ManagementReports = () => {
         {/* Global Toolbar */}
         <div className="flex flex-wrap items-center gap-2.5">
           {/* View Mode Toggle: 1-Page Consolidated vs Detailed 10-Tabs */}
-          <div className="flex items-center p-1 rounded-xl bg-stone-900 border border-stone-800 text-xs shadow-inner">
+          <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs shadow-xs">
             <button
               type="button"
               onClick={() => {
@@ -1002,8 +1022,8 @@ export const ManagementReports = () => {
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                 reportViewMode === 'one-page'
-                  ? 'bg-amber-600 text-stone-950 shadow-md font-extrabold ring-1 ring-amber-400'
-                  : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800'
+                  ? 'bg-white text-emerald-700 shadow-xs font-black border border-slate-200'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -1018,8 +1038,8 @@ export const ManagementReports = () => {
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                 reportViewMode === 'tabbed'
-                  ? 'bg-amber-600 text-stone-950 shadow-md font-extrabold ring-1 ring-amber-400'
-                  : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800'
+                  ? 'bg-white text-emerald-700 shadow-xs font-black border border-slate-200'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
@@ -1037,8 +1057,8 @@ export const ManagementReports = () => {
               }}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-l-xl text-xs font-bold transition border cursor-pointer ${
                 isLiveMode
-                  ? 'bg-emerald-950/80 border-emerald-600/80 text-emerald-300 shadow-md shadow-emerald-950/40 hover:bg-emerald-900/80 ring-1 ring-emerald-500/30'
-                  : 'bg-stone-900 border-stone-700 text-stone-400 hover:text-stone-200'
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700 shadow-xs hover:bg-emerald-100/70 ring-1 ring-emerald-500/20'
+                  : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50'
               }`}
               title={isLiveMode ? (isKhmer ? 'របៀបផ្ទាល់ (Live) កំពុងធ្វើបច្ចុប្បន្នភាពរៀងរាល់ ៥ វិនាទី' : 'Live Mode Active: Auto-refreshing every 5s') : (isKhmer ? 'របៀបផ្ទាល់ត្រូវបានផ្អាក' : 'Live Mode Paused')}
             >
@@ -1046,7 +1066,7 @@ export const ManagementReports = () => {
                 {isLiveMode && (
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 )}
-                <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${isLiveMode ? 'bg-emerald-500' : 'bg-stone-500'}`}></span>
+                <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${isLiveMode ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
               </span>
               <span className="font-extrabold tracking-wide">
                 {isKhmer 
@@ -1064,21 +1084,21 @@ export const ManagementReports = () => {
               }}
               className={`px-2.5 py-1.5 rounded-r-xl border-y border-r transition text-xs cursor-pointer ${
                 isLiveMode
-                  ? 'bg-emerald-950/60 border-emerald-600/70 text-emerald-400 hover:text-emerald-200 hover:bg-emerald-900/60'
-                  : 'bg-stone-900 border-stone-700 text-stone-400 hover:text-stone-200'
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-600 hover:text-emerald-800 hover:bg-emerald-100/70'
+                  : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50'
               }`}
               title={isKhmer ? 'ទាញទិន្នន័យរបាយការណ៍ថ្មីភ្លាមៗ (Refresh Now)' : 'Refresh Report Now'}
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isFiltering ? 'animate-spin text-amber-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isFiltering ? 'animate-spin text-amber-700' : ''}`} />
             </button>
           </div>
 
           <button
             type="button"
             onClick={() => setIsCreateUserOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-850 border border-stone-700 text-stone-300 font-bold text-xs transition cursor-pointer shadow-sm hover:border-amber-500/50"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs transition cursor-pointer shadow-xs"
           >
-            <UserPlus className="w-3.5 h-3.5 text-amber-400" />
+            <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
             <span>{isKhmer ? 'បង្កើតគណនី' : 'Add User'}</span>
           </button>
 
@@ -1088,10 +1108,10 @@ export const ManagementReports = () => {
               soundService.playBeepSound();
               setIsPrintPreviewOpen(true);
             }}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-850 border border-stone-700 hover:border-cyan-500/60 text-stone-200 font-bold text-xs transition cursor-pointer shadow-sm active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs transition cursor-pointer shadow-xs active:scale-95"
             title="Preview and print clean 1-page A4 summary"
           >
-            <Printer className="w-3.5 h-3.5 text-cyan-400" />
+            <Printer className="w-3.5 h-3.5 text-slate-600" />
             <span>{isKhmer ? 'បោះពុម្ព ១ទំព័រ' : 'Print 1-Page'}</span>
           </button>
 
@@ -1100,7 +1120,7 @@ export const ManagementReports = () => {
             <button
               type="button"
               onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs shadow-lg shadow-emerald-950/50 transition cursor-pointer active:scale-95"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition cursor-pointer active:scale-95"
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-100" />
               <span>{isKhmer ? 'នាំចេញ Excel (.xlsx)' : 'Export to Excel (.xlsx)'}</span>
@@ -1108,8 +1128,8 @@ export const ManagementReports = () => {
             </button>
 
             {isExportMenuOpen && (
-              <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-stone-900 border border-stone-700 shadow-2xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                <div className="px-3 py-2 border-b border-stone-800 text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+              <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-slate-200 shadow-xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-800">
+                <div className="px-3 py-2 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                   {isKhmer ? 'ជម្រើសនាំចេញ Excel (.xlsx)' : 'Choose Export Format (.xlsx)'}
                 </div>
 
@@ -1118,17 +1138,17 @@ export const ManagementReports = () => {
                   <button
                     type="button"
                     onClick={() => exportToExcel('all', false)}
-                    className="w-full p-2.5 rounded-xl hover:bg-emerald-950/40 text-left transition flex items-start gap-2.5 group cursor-pointer"
+                    className="w-full p-2.5 rounded-xl hover:bg-emerald-50 text-left transition flex items-start gap-2.5 group cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
                       <FileSpreadsheet className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-100 group-hover:text-emerald-300 flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-slate-900 group-hover:text-emerald-800 flex items-center gap-1.5">
                         <span>{isKhmer ? 'កញ្ចប់ Excel ពេញលេញ (ពណ៌ស្តង់ដា)' : 'Complete 10-Sheet Workbook (Color)'}</span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 font-mono">10 Sheets</span>
+                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-700 font-mono">10 Sheets</span>
                       </p>
-                      <p className="text-[10px] text-stone-400 leading-tight">
+                      <p className="text-[10px] text-slate-500 leading-tight">
                         {isKhmer ? 'ពណ៌ Espresso, Amber & ផ្នែកសញ្ញេរផ្លូវការ' : 'Rich Coffee & Amber Palette with sign-off'}
                       </p>
                     </div>
@@ -1138,17 +1158,17 @@ export const ManagementReports = () => {
                   <button
                     type="button"
                     onClick={() => exportToExcel('all', true)}
-                    className="w-full p-2.5 rounded-xl hover:bg-stone-800/80 text-left transition flex items-start gap-2.5 group cursor-pointer border border-zinc-700/60 bg-stone-950/40"
+                    className="w-full p-2.5 rounded-xl hover:bg-slate-100/80 text-left transition flex items-start gap-2.5 group cursor-pointer border border-slate-200 bg-slate-50"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-zinc-200 text-zinc-950 flex items-center justify-center shrink-0 mt-0.5 font-bold shadow-sm">
+                    <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center shrink-0 mt-0.5 font-bold shadow-sm">
                       <Printer className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-zinc-100 group-hover:text-white flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-slate-900 group-hover:text-white flex items-center gap-1.5">
                         <span>{isKhmer ? 'កញ្ចប់ Excel ពេញលេញ (ស-ខ្មៅ សន្សំថ្នាំព្រីន)' : 'Complete 10-Sheet Workbook (B&W)'}</span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-zinc-700 text-zinc-200 font-mono">Print-Ready</span>
+                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 font-mono">Print-Ready</span>
                       </p>
-                      <p className="text-[10px] text-stone-400 leading-tight">
+                      <p className="text-[10px] text-slate-500 leading-tight">
                         {isKhmer ? 'ម៉ូដស-ខ្មៅ គ្មានពណ៌ខ្ជះខ្ជាយថ្នាំព្រីន ងាយស្រួលព្រីនក្រដាស A4' : 'Pure B&W high-contrast lines for laser printers & photocopying'}
                       </p>
                     </div>
@@ -1158,13 +1178,13 @@ export const ManagementReports = () => {
                   <button
                     type="button"
                     onClick={() => exportToExcel(activeTab, false)}
-                    className="w-full p-2 rounded-xl hover:bg-stone-800 text-left transition flex items-start gap-2.5 group cursor-pointer"
+                    className="w-full p-2 rounded-xl hover:bg-slate-100 text-left transition flex items-start gap-2.5 group cursor-pointer"
                   >
-                    <div className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
                       <Download className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-200 group-hover:text-amber-300">
+                      <p className="text-xs font-bold text-slate-800 group-hover:text-amber-800">
                         {isKhmer ? 'នាំចេញរបាយការណ៍បច្ចុប្បន្ន (ពណ៌)' : 'Export Current Active Report (Color)'}
                       </p>
                     </div>
@@ -1174,13 +1194,13 @@ export const ManagementReports = () => {
                   <button
                     type="button"
                     onClick={() => exportToExcel(activeTab, true)}
-                    className="w-full p-2 rounded-xl hover:bg-stone-800 text-left transition flex items-start gap-2.5 group cursor-pointer"
+                    className="w-full p-2 rounded-xl hover:bg-slate-100 text-left transition flex items-start gap-2.5 group cursor-pointer"
                   >
-                    <div className="w-6 h-6 rounded-lg bg-zinc-800 text-zinc-300 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 mt-0.5">
                       <Printer className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-200 group-hover:text-white">
+                      <p className="text-xs font-bold text-slate-800 group-hover:text-white">
                         {isKhmer ? 'នាំចេញរបាយការណ៍បច្ចុប្បន្ន (ស-ខ្មៅ)' : 'Export Current Active Report (B&W)'}
                       </p>
                     </div>
@@ -1194,16 +1214,16 @@ export const ManagementReports = () => {
                       setIsExportMenuOpen(false);
                       showToast(isKhmer ? 'កំពុងទាញយករបាយការណ៍ទំនិញលក់ដាច់...' : 'Downloading Top Products CSV...', 'info');
                     }}
-                    className="w-full p-2.5 rounded-xl hover:bg-amber-950/30 text-left transition flex items-start gap-2.5 group cursor-pointer border-t border-stone-800"
+                    className="w-full p-2.5 rounded-xl hover:bg-amber-50 text-left transition flex items-start gap-2.5 group cursor-pointer border-t border-slate-200"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
                       <ShoppingBag className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-200 group-hover:text-amber-300">
+                      <p className="text-xs font-bold text-slate-800 group-hover:text-amber-800">
                         {isKhmer ? 'ទាញយកទំនិញលក់ដាច់ (.csv)' : 'Top Products Report (.csv)'}
                       </p>
-                      <p className="text-[10px] text-stone-400 leading-tight">
+                      <p className="text-[10px] text-slate-500 leading-tight">
                         Ranked units sold, revenue & margin
                       </p>
                     </div>
@@ -1217,16 +1237,16 @@ export const ManagementReports = () => {
                       setIsExportMenuOpen(false);
                       showToast(isKhmer ? 'កំពុងទាញយករបាយការណ៍បុគ្គលិកឆ្នើម...' : 'Downloading Top Staff CSV...', 'info');
                     }}
-                    className="w-full p-2.5 rounded-xl hover:bg-sky-950/30 text-left transition flex items-start gap-2.5 group cursor-pointer"
+                    className="w-full p-2.5 rounded-xl hover:bg-sky-50 text-left transition flex items-start gap-2.5 group cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-700 flex items-center justify-center shrink-0 mt-0.5">
                       <Users className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-200 group-hover:text-sky-300">
+                      <p className="text-xs font-bold text-slate-800 group-hover:text-sky-800">
                         {isKhmer ? 'ទាញយកបុគ្គលិកឆ្នើម (.csv)' : 'Top Staff Leaderboard (.csv)'}
                       </p>
-                      <p className="text-[10px] text-stone-400 leading-tight">
+                      <p className="text-[10px] text-slate-500 leading-tight">
                         Cashier velocity, sales volume & audit
                       </p>
                     </div>
@@ -1235,16 +1255,16 @@ export const ManagementReports = () => {
                   <button
                     type="button"
                     onClick={exportToCSV}
-                    className="w-full p-2.5 rounded-xl hover:bg-stone-800 text-left transition flex items-start gap-2.5 group cursor-pointer border-t border-stone-800"
+                    className="w-full p-2.5 rounded-xl hover:bg-slate-100 text-left transition flex items-start gap-2.5 group cursor-pointer border-t border-slate-200"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-stone-800 text-stone-300 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 mt-0.5">
                       <FileDown className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-200 group-hover:text-stone-100">
+                      <p className="text-xs font-bold text-slate-800 group-hover:text-slate-900">
                         {isKhmer ? 'ឯកសារ CSV ស្ដង់ដារ (.csv)' : 'Standard CSV File (.csv)'}
                       </p>
-                      <p className="text-[10px] text-stone-400 leading-tight">
+                      <p className="text-[10px] text-slate-500 leading-tight">
                         Universal UTF-8 CSV summary
                       </p>
                     </div>
@@ -1257,12 +1277,28 @@ export const ManagementReports = () => {
       </div>
 
       {/* ========================================================================= */}
+      {/* THE DATA ANALYSIS PROCESS (5 Standard Steps Pipeline) */}
+      {/* ========================================================================= */}
+      <DataAnalysisProcessBar
+        activeStep={activeProcessStep}
+        onSelectStep={(step) => setActiveProcessStep(step)}
+        selectedQuestionId={selectedQuestionId}
+        onSelectQuestion={handleSelectQuestion}
+        dataHealthScore={100}
+        totalRecords={(orders?.length || 0) + (products?.length || 0) + (ingredients?.length || 0)}
+        cleanedRecords={orders?.length || 0}
+        onExportExcel={() => exportToExcel('all', false)}
+        onPrintPreview={() => setIsPrintPreviewOpen(true)}
+        isKhmer={isKhmer}
+      />
+
+      {/* ========================================================================= */}
       {/* 2. DATE SCOPE & FILTER CONTROLS */}
       {/* ========================================================================= */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 rounded-2xl bg-stone-950/70 border border-stone-800 text-xs">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-slate-200 text-xs shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-bold text-stone-400 flex items-center gap-1 mr-1">
-            <Calendar className="w-3.5 h-3.5 text-amber-500" />
+          <span className="text-[11px] font-bold text-slate-500 flex items-center gap-1 mr-1">
+            <Calendar className="w-3.5 h-3.5 text-emerald-600" />
             <span>{isKhmer ? 'កាលបរិច្ឆេទ:' : 'Date Scope:'}</span>
           </span>
 
@@ -1278,27 +1314,27 @@ export const ManagementReports = () => {
               onClick={() => handleApplyPreset(p.id)}
               className={`py-1 px-3 rounded-xl font-bold transition cursor-pointer ${
                 filters.datePreset === p.id
-                  ? 'bg-amber-600 text-stone-950 shadow-sm'
-                  : 'bg-stone-900 text-stone-400 hover:text-stone-200 border border-stone-800'
+                  ? 'bg-emerald-600 text-white shadow-xs font-bold'
+                  : 'bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/80 border border-slate-200/60'
               }`}
             >
               {p.label}
             </button>
           ))}
 
-          <div className="flex items-center gap-1.5 ml-1 bg-stone-900 px-2.5 py-1 rounded-xl border border-stone-800">
+          <div className="flex items-center gap-1.5 ml-1 bg-slate-50 px-2.5 py-1 rounded-xl border border-slate-200 text-slate-800">
             <input
               type="date"
               value={filters.startDate}
               onChange={(e) => handleCustomDateChange('startDate', e.target.value)}
-              className="bg-transparent text-stone-200 text-xs focus:outline-none"
+              className="bg-transparent text-slate-800 text-xs focus:outline-none"
             />
-            <span className="text-stone-500 text-[10px]">→</span>
+            <span className="text-slate-400 text-[10px]">→</span>
             <input
               type="date"
               value={filters.endDate}
               onChange={(e) => handleCustomDateChange('endDate', e.target.value)}
-              className="bg-transparent text-stone-200 text-xs focus:outline-none"
+              className="bg-transparent text-slate-800 text-xs focus:outline-none"
             />
           </div>
         </div>
@@ -1307,7 +1343,7 @@ export const ManagementReports = () => {
           <select
             value={filters.cashier}
             onChange={(e) => setFilters(prev => ({ ...prev, cashier: e.target.value }))}
-            className="bg-stone-900 border border-stone-800 rounded-xl px-2.5 py-1 text-xs text-stone-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+            className="bg-white border border-slate-200 rounded-xl px-2.5 py-1 text-xs text-slate-700 focus:outline-none focus:border-emerald-500 shadow-xs cursor-pointer"
           >
             <option value="all">{isKhmer ? '👥 បុគ្គលិកទាំងអស់' : '👥 All Cashiers'}</option>
             <option value="Liam Vance">Liam Vance (Barista)</option>
@@ -1319,7 +1355,7 @@ export const ManagementReports = () => {
           {(filters.startDate || filters.endDate || filters.datePreset !== 'all' || filters.cashier !== 'all') && (
             <button
               onClick={handleResetFilters}
-              className="p-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 cursor-pointer"
+              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 border border-slate-200 cursor-pointer"
               title="Reset Filters"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -1337,7 +1373,7 @@ export const ManagementReports = () => {
           <button
             type="button"
             onClick={() => scrollTabs(-250)}
-            className="flex absolute left-1 z-10 w-8 h-8 rounded-full bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-stone-300 hover:text-amber-400 items-center justify-center shadow-xl transition active:scale-95 cursor-pointer backdrop-blur-sm"
+            className="flex absolute left-1 z-10 w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 hover:text-emerald-600 items-center justify-center shadow-md transition active:scale-95 cursor-pointer"
             title="Scroll left"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -1351,7 +1387,7 @@ export const ManagementReports = () => {
                 tabsContainerRef.current.scrollLeft += e.deltaY;
               }
             }}
-            className="flex-1 flex items-center gap-1.5 p-1.5 px-10 bg-stone-950/80 rounded-2xl border border-stone-800 overflow-x-auto text-xs scroll-smooth shadow-inner"
+            className="flex-1 flex items-center gap-1.5 p-1.5 px-10 bg-white rounded-2xl border border-slate-200 overflow-x-auto text-xs scroll-smooth shadow-xs"
             style={{
               scrollbarWidth: 'none',
               msOverflowStyle: 'none'
@@ -1370,8 +1406,8 @@ export const ManagementReports = () => {
                   }}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold transition whitespace-nowrap cursor-pointer shrink-0 select-none ${
                     isSelected
-                      ? 'bg-amber-600 text-stone-950 shadow-md font-extrabold ring-1 ring-amber-400'
-                      : 'text-stone-400 hover:text-stone-200 hover:bg-stone-900'
+                      ? 'bg-emerald-600 text-white shadow-xs font-bold ring-1 ring-emerald-500'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1385,7 +1421,7 @@ export const ManagementReports = () => {
           <button
             type="button"
             onClick={() => scrollTabs(250)}
-            className="flex absolute right-1 z-10 w-8 h-8 rounded-full bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-stone-300 hover:text-amber-400 items-center justify-center shadow-xl transition active:scale-95 cursor-pointer backdrop-blur-sm"
+            className="flex absolute right-1 z-10 w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 hover:text-emerald-600 items-center justify-center shadow-md transition active:scale-95 cursor-pointer"
             title="Scroll right"
           >
             <ChevronRight className="w-4 h-4" />
@@ -1405,119 +1441,119 @@ export const ManagementReports = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-lg bg-amber-500/20 text-amber-400 font-black text-xs flex items-center justify-center border border-amber-500/30">1</span>
-                <h3 className="text-xs font-bold text-stone-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <BarChart3 className="w-3.5 h-3.5 text-amber-400" />
+                <span className="w-5 h-5 rounded-lg bg-amber-500/20 text-amber-700 font-black text-xs flex items-center justify-center border border-amber-500/30">1</span>
+                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <BarChart3 className="w-3.5 h-3.5 text-amber-700" />
                   <span>{isKhmer ? 'សូចនាករហិរញ្ញវត្ថុចម្បង (Executive Financial KPIs)' : 'Executive Financial KPI Matrix'}</span>
                 </h3>
               </div>
-              <span className="text-[10px] text-stone-400 font-mono">
+              <span className="text-[10px] text-slate-500 font-mono">
                 {isKhmer ? 'អត្រាប្តូរប្រាក់៖ 1 USD = 4,100 KHR' : 'FX Rate: $1.00 = 4,100 KHR'}
               </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {/* 1. Gross Sales */}
-              <div className="p-3.5 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-1 hover:border-amber-500/40 transition">
+              <div className="p-3.5 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1 hover:border-amber-500/40 transition">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     {isKhmer ? 'ចំណូលដុល' : 'Gross Sales'}
                   </span>
-                  <DollarSign className="w-3.5 h-3.5 text-stone-400" />
+                  <DollarSign className="w-3.5 h-3.5 text-slate-500" />
                 </div>
-                <p className="text-xl font-black text-stone-100 font-mono">
+                <p className="text-xl font-black text-slate-900 font-mono">
                   ${grossSales.toFixed(2)}
                 </p>
-                <div className="flex items-center justify-between text-[10px] text-stone-500 font-mono">
+                <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
                   <span className="truncate">៛{Math.round(grossSales * 4100).toLocaleString()}</span>
-                  <span className="text-[9px] text-stone-500">{isKhmer ? 'មុនកាត់' : 'Pre-cut'}</span>
+                  <span className="text-[9px] text-slate-400">{isKhmer ? 'មុនកាត់' : 'Pre-cut'}</span>
                 </div>
               </div>
 
               {/* 2. Discounts Given */}
-              <div className="p-3.5 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-1 hover:border-rose-500/40 transition">
+              <div className="p-3.5 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1 hover:border-rose-500/40 transition">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700">
                     {isKhmer ? 'បញ្ចុះតម្លៃ' : 'Discounts'}
                   </span>
-                  <Gift className="w-3.5 h-3.5 text-rose-400" />
+                  <Gift className="w-3.5 h-3.5 text-rose-700" />
                 </div>
-                <p className="text-xl font-black text-rose-400 font-mono">
+                <p className="text-xl font-black text-rose-700 font-mono">
                   -${totalDiscounts.toFixed(2)}
                 </p>
-                <div className="flex items-center justify-between text-[10px] text-stone-500 font-mono">
+                <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
                   <span className="truncate">៛{Math.round(totalDiscounts * 4100).toLocaleString()}</span>
-                  <span className="text-[9px] text-rose-400">{isKhmer ? 'ប្រូម៉ូសិន' : 'Promo'}</span>
+                  <span className="text-[9px] text-rose-700">{isKhmer ? 'ប្រូម៉ូសិន' : 'Promo'}</span>
                 </div>
               </div>
 
               {/* 3. Net Cleared Revenue */}
-              <div className="p-3.5 rounded-2xl bg-stone-950/70 border border-emerald-900/60 space-y-1 hover:border-emerald-500/60 transition shadow-sm">
+              <div className="p-3.5 rounded-2xl bg-white shadow-xs border border-emerald-900/60 space-y-1 hover:border-emerald-500/60 transition shadow-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                     {isKhmer ? 'ចំណូលសុទ្ធ' : 'Net Revenue'}
                   </span>
-                  <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+                  <TrendingUp className="w-3.5 h-3.5 text-emerald-700" />
                 </div>
-                <p className="text-xl font-black text-emerald-400 font-mono">
+                <p className="text-xl font-black text-emerald-700 font-mono">
                   ${netSales.toFixed(2)}
                 </p>
                 <div className="flex items-center justify-between text-[10px] text-emerald-500 font-mono">
                   <span className="truncate">៛{Math.round(netSales * 4100).toLocaleString()}</span>
-                  <span className="text-[9px] px-1 py-0.2 bg-emerald-950 border border-emerald-800 rounded text-emerald-300 font-bold">
+                  <span className="text-[9px] px-1 py-0.2 bg-emerald-50 border border-emerald-200 rounded text-emerald-800 font-bold">
                     Cleared
                   </span>
                 </div>
               </div>
 
               {/* 4. Total COGS */}
-              <div className="p-3.5 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-1 hover:border-amber-500/40 transition">
+              <div className="p-3.5 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1 hover:border-amber-500/40 transition">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
                     {isKhmer ? 'ថ្លៃដើម COGS' : 'Cost of Goods'}
                   </span>
                   <Package className="w-3.5 h-3.5 text-amber-500" />
                 </div>
-                <p className="text-xl font-black text-amber-400 font-mono">
+                <p className="text-xl font-black text-amber-700 font-mono">
                   ${totalCOGS.toFixed(2)}
                 </p>
-                <div className="flex items-center justify-between text-[10px] text-stone-500 font-mono">
+                <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
                   <span className="truncate">៛{Math.round(totalCOGS * 4100).toLocaleString()}</span>
-                  <span className="text-[9px] text-amber-400 font-bold">{overallCogsPercentage.toFixed(1)}%</span>
+                  <span className="text-[9px] text-amber-700 font-bold">{overallCogsPercentage.toFixed(1)}%</span>
                 </div>
               </div>
 
               {/* 5. Gross Profit */}
-              <div className="p-3.5 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-1 hover:border-purple-500/40 transition">
+              <div className="p-3.5 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1 hover:border-purple-500/40 transition">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-purple-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
                     {isKhmer ? 'ចំណេញដុល' : 'Gross Profit'}
                   </span>
-                  <Percent className="w-3.5 h-3.5 text-purple-400" />
+                  <Percent className="w-3.5 h-3.5 text-purple-700" />
                 </div>
-                <p className="text-xl font-black text-stone-100 font-mono">
+                <p className="text-xl font-black text-slate-900 font-mono">
                   ${totalGrossProfit.toFixed(2)}
                 </p>
                 <div className="flex items-center justify-between text-[10px] text-purple-300 font-mono">
                   <span className="truncate">៛{Math.round(totalGrossProfit * 4100).toLocaleString()}</span>
-                  <span className="text-[9px] text-stone-400">{(100 - overallCogsPercentage).toFixed(1)}%</span>
+                  <span className="text-[9px] text-slate-500">{(100 - overallCogsPercentage).toFixed(1)}%</span>
                 </div>
               </div>
 
               {/* 6. Total Orders & Avg Check */}
-              <div className="p-3.5 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-1 hover:border-sky-500/40 transition">
+              <div className="p-3.5 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1 hover:border-sky-500/40 transition">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700">
                     {isKhmer ? 'កុម្ម៉ង់ & មធ្យម' : 'Tickets & Avg'}
                   </span>
-                  <Receipt className="w-3.5 h-3.5 text-sky-400" />
+                  <Receipt className="w-3.5 h-3.5 text-sky-700" />
                 </div>
-                <p className="text-xl font-black text-stone-100 font-mono">
-                  {customerCount} <span className="text-xs font-semibold text-stone-400">{isKhmer ? 'កុម្ម៉ង់' : 'tix'}</span>
+                <p className="text-xl font-black text-slate-900 font-mono">
+                  {customerCount} <span className="text-xs font-semibold text-slate-500">{isKhmer ? 'កុម្ម៉ង់' : 'tix'}</span>
                 </p>
-                <div className="flex items-center justify-between text-[10px] text-sky-400/90 font-mono">
+                <div className="flex items-center justify-between text-[10px] text-sky-700/90 font-mono">
                   <span>${avgSpend.toFixed(2)} / tix</span>
-                  <span className="text-[9px] text-stone-500">៛{Math.round(avgSpend * 4100).toLocaleString()}</span>
+                  <span className="text-[9px] text-slate-400">៛{Math.round(avgSpend * 4100).toLocaleString()}</span>
                 </div>
               </div>
             </div>
@@ -1529,89 +1565,89 @@ export const ManagementReports = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-lg bg-emerald-500/20 text-emerald-400 font-black text-xs flex items-center justify-center border border-emerald-500/30">2</span>
-                <h3 className="text-xs font-bold text-stone-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <Banknote className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="w-5 h-5 rounded-lg bg-emerald-500/20 text-emerald-700 font-black text-xs flex items-center justify-center border border-emerald-500/30">2</span>
+                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <Banknote className="w-3.5 h-3.5 text-emerald-700" />
                   <span>{isKhmer ? 'ការផ្ទៀងផ្ទាត់ការទូទាត់ & តុល្យការហិរញ្ញវត្ថុ (Payment & Financial Reconciliation)' : 'Financial Balance & Payment Settlement'}</span>
                 </h3>
               </div>
-              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800 font-mono">
+              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-mono">
                 {cashlessRate}% {isKhmer ? 'មិនប្រើសាច់ប្រាក់' : 'Cashless Adoption'}
               </span>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
               {/* Left Column: Payment Tender Settlement */}
-              <div className="lg:col-span-6 p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-3">
+              <div className="lg:col-span-6 p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-stone-200 flex items-center gap-1.5">
+                  <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                     <QrCode className="w-4 h-4 text-pink-400" />
                     <span>{isKhmer ? 'ចំណូលតាមវិធីសាស្ត្រទូទាត់ (Payment Methods Breakdown)' : 'Settlement by Payment Tender'}</span>
                   </h4>
-                  <span className="text-[10px] text-stone-500 font-mono">
+                  <span className="text-[10px] text-slate-400 font-mono">
                     Total: ${(cashTotal + khqrTotal + cardTotal).toFixed(2)}
                   </span>
                 </div>
 
                 <div className="space-y-2.5 pt-1">
                   {/* Cash */}
-                  <div className="p-3 rounded-xl bg-stone-900/80 border border-stone-800 space-y-1.5">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-1.5 font-bold text-emerald-400">
+                      <span className="flex items-center gap-1.5 font-bold text-emerald-700">
                         <Banknote className="w-4 h-4" />
                         <span>{isKhmer ? 'សាច់ប្រាក់ (Cash Register)' : 'Physical Cash (USD & KHR)'}</span>
                       </span>
                       <div className="text-right">
-                        <span className="font-mono font-bold text-stone-100">${cashTotal.toFixed(2)}</span>
-                        <span className="text-[10px] text-stone-500 font-mono ml-1.5">({cashPct}%)</span>
+                        <span className="font-mono font-bold text-slate-900">${cashTotal.toFixed(2)}</span>
+                        <span className="text-[10px] text-slate-400 font-mono ml-1.5">({cashPct}%)</span>
                       </div>
                     </div>
-                    <div className="w-full h-2 bg-stone-950 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-white rounded-full overflow-hidden">
                       <div className="h-full bg-emerald-500 rounded-full transition-all duration-500" style={{ width: `${cashPct}%` }}></div>
                     </div>
-                    <div className="flex justify-between text-[10px] text-stone-500 font-mono">
+                    <div className="flex justify-between text-[10px] text-slate-400 font-mono">
                       <span>៛{Math.round(cashTotal * 4100).toLocaleString()}</span>
                       <span>{isKhmer ? 'រាប់ក្នុងថតប្រាក់' : 'In Register Drawer'}</span>
                     </div>
                   </div>
 
                   {/* Bakong KHQR */}
-                  <div className="p-3 rounded-xl bg-stone-900/80 border border-stone-800 space-y-1.5">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="flex items-center gap-1.5 font-bold text-pink-400">
                         <QrCode className="w-4 h-4" />
                         <span>{isKhmer ? 'បាគង KHQR (Bakong NBC QR)' : 'Bakong KHQR Instant Pay'}</span>
                       </span>
                       <div className="text-right">
-                        <span className="font-mono font-bold text-stone-100">${khqrTotal.toFixed(2)}</span>
-                        <span className="text-[10px] text-stone-500 font-mono ml-1.5">({khqrPct}%)</span>
+                        <span className="font-mono font-bold text-slate-900">${khqrTotal.toFixed(2)}</span>
+                        <span className="text-[10px] text-slate-400 font-mono ml-1.5">({khqrPct}%)</span>
                       </div>
                     </div>
-                    <div className="w-full h-2 bg-stone-950 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-white rounded-full overflow-hidden">
                       <div className="h-full bg-pink-500 rounded-full transition-all duration-500" style={{ width: `${khqrPct}%` }}></div>
                     </div>
-                    <div className="flex justify-between text-[10px] text-stone-500 font-mono">
+                    <div className="flex justify-between text-[10px] text-slate-400 font-mono">
                       <span>៛{Math.round(khqrTotal * 4100).toLocaleString()}</span>
                       <span className="text-pink-400 font-semibold">{isKhmer ? 'ស្វ័យប្រវត្តិកុងធនាគារ' : 'Direct Bank Settled'}</span>
                     </div>
                   </div>
 
                   {/* Credit / Debit Card */}
-                  <div className="p-3 rounded-xl bg-stone-900/80 border border-stone-800 space-y-1.5">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-1.5 font-bold text-sky-400">
+                      <span className="flex items-center gap-1.5 font-bold text-sky-700">
                         <CreditCard className="w-4 h-4" />
                         <span>{isKhmer ? 'កាតធនាគារ (Visa / Mastercard)' : 'Credit & Debit Cards'}</span>
                       </span>
                       <div className="text-right">
-                        <span className="font-mono font-bold text-stone-100">${cardTotal.toFixed(2)}</span>
-                        <span className="text-[10px] text-stone-500 font-mono ml-1.5">({cardPct}%)</span>
+                        <span className="font-mono font-bold text-slate-900">${cardTotal.toFixed(2)}</span>
+                        <span className="text-[10px] text-slate-400 font-mono ml-1.5">({cardPct}%)</span>
                       </div>
                     </div>
-                    <div className="w-full h-2 bg-stone-950 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-white rounded-full overflow-hidden">
                       <div className="h-full bg-sky-500 rounded-full transition-all duration-500" style={{ width: `${cardPct}%` }}></div>
                     </div>
-                    <div className="flex justify-between text-[10px] text-stone-500 font-mono">
+                    <div className="flex justify-between text-[10px] text-slate-400 font-mono">
                       <span>៛{Math.round(cardTotal * 4100).toLocaleString()}</span>
                       <span>POS Terminal</span>
                     </div>
@@ -1620,58 +1656,58 @@ export const ManagementReports = () => {
               </div>
 
               {/* Right Column: Executive Financial Balance Sheet */}
-              <div className="lg:col-span-6 p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-2.5 flex flex-col justify-between">
+              <div className="lg:col-span-6 p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-2.5 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between border-b border-stone-800 pb-2 mb-2">
-                    <h4 className="text-xs font-bold text-stone-200 flex items-center gap-1.5">
-                      <Receipt className="w-4 h-4 text-emerald-400" />
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+                    <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <Receipt className="w-4 h-4 text-emerald-700" />
                       <span>{isKhmer ? 'តុល្យការហិរញ្ញវត្ថុផ្លូវការ (Financial Balance Ledger)' : 'Executive Financial Statement'}</span>
                     </h4>
-                    <span className="text-[10px] text-stone-500 font-mono">
+                    <span className="text-[10px] text-slate-400 font-mono">
                       {isKhmer ? 'បានផ្ទៀងផ្ទាត់' : 'Audited'}
                     </span>
                   </div>
 
-                  <div className="divide-y divide-stone-800 text-xs">
+                  <div className="divide-y divide-slate-200 text-xs">
                     <div className="py-2 flex items-center justify-between">
-                      <span className="text-stone-300 font-medium">{isKhmer ? 'ចំណូលលក់ដុល (Gross Sales Volume)' : 'Gross Sales Volume'}</span>
-                      <span className="font-mono font-bold text-stone-100">+${grossSales.toFixed(2)}</span>
+                      <span className="text-slate-700 font-medium">{isKhmer ? 'ចំណូលលក់ដុល (Gross Sales Volume)' : 'Gross Sales Volume'}</span>
+                      <span className="font-mono font-bold text-slate-900">+${grossSales.toFixed(2)}</span>
                     </div>
-                    <div className="py-2 flex items-center justify-between text-rose-400">
+                    <div className="py-2 flex items-center justify-between text-rose-700">
                       <span>{isKhmer ? 'ការបញ្ចុះតម្លៃ & VIP (Discounts Deducted)' : 'Total Discounts Given'}</span>
                       <span className="font-mono font-bold">-${totalDiscounts.toFixed(2)}</span>
                     </div>
-                    <div className="py-2 flex items-center justify-between text-stone-300">
+                    <div className="py-2 flex items-center justify-between text-slate-700">
                       <span>{isKhmer ? 'ពន្ធអាកររដ្ឋ (VAT 8% Sales Tax)' : 'Government Sales Tax (VAT 8%)'}</span>
-                      <span className="font-mono font-bold text-stone-300">+${totalTax.toFixed(2)}</span>
+                      <span className="font-mono font-bold text-slate-700">+${totalTax.toFixed(2)}</span>
                     </div>
-                    <div className="py-2 flex items-center justify-between text-amber-400/90">
+                    <div className="py-2 flex items-center justify-between text-amber-700/90">
                       <span>{isKhmer ? 'ថ្លៃដើមវត្ថុធាតុដើម (COGS / Recipe Costs)' : 'Cost of Goods Sold (COGS)'}</span>
                       <span className="font-mono font-bold">-${totalCOGS.toFixed(2)}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-2 border-t-2 border-stone-800">
-                  <div className="p-2.5 rounded-xl bg-stone-900 border border-stone-800 flex items-center justify-between">
+                <div className="space-y-2 pt-2 border-t-2 border-slate-200">
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-black text-emerald-400 block">{isKhmer ? 'ចំណូលសុទ្ធបានទូទាត់' : 'Net Cleared Intake'}</span>
-                      <span className="text-[9px] text-stone-400">{isKhmer ? 'សរុបសាច់ប្រាក់ & ឌីជីថល' : 'Cash + KHQR + Cards'}</span>
+                      <span className="text-xs font-black text-emerald-700 block">{isKhmer ? 'ចំណូលសុទ្ធបានទូទាត់' : 'Net Cleared Intake'}</span>
+                      <span className="text-[9px] text-slate-500">{isKhmer ? 'សរុបសាច់ប្រាក់ & ឌីជីថល' : 'Cash + KHQR + Cards'}</span>
                     </div>
                     <div className="text-right">
-                      <span className="text-base font-black font-mono text-emerald-400">${netSales.toFixed(2)}</span>
+                      <span className="text-base font-black font-mono text-emerald-700">${netSales.toFixed(2)}</span>
                       <span className="text-[10px] text-emerald-500 font-mono block">៛{Math.round(netSales * 4100).toLocaleString()}</span>
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-purple-950/30 border border-purple-900/50 flex items-center justify-between">
+                  <div className="p-2.5 rounded-xl bg-purple-50 border border-purple-900/50 flex items-center justify-between">
                     <div>
                       <span className="text-xs font-black text-purple-300 block">{isKhmer ? 'ប្រាក់ចំណេញប្រតិបត្តិការដុល' : 'Gross Operating Profit'}</span>
-                      <span className="text-[9px] text-stone-400">{isKhmer ? 'ចំណូលសុទ្ធ - ថ្លៃដើម COGS' : 'Net Revenue - Raw COGS'}</span>
+                      <span className="text-[9px] text-slate-500">{isKhmer ? 'ចំណូលសុទ្ធ - ថ្លៃដើម COGS' : 'Net Revenue - Raw COGS'}</span>
                     </div>
                     <div className="text-right">
                       <span className="text-base font-black font-mono text-purple-300">${totalGrossProfit.toFixed(2)}</span>
-                      <span className="text-[10px] text-purple-400 font-mono block">Margin: {(100 - overallCogsPercentage).toFixed(1)}%</span>
+                      <span className="text-[10px] text-purple-700 font-mono block">Margin: {(100 - overallCogsPercentage).toFixed(1)}%</span>
                     </div>
                   </div>
                 </div>
@@ -1685,9 +1721,9 @@ export const ManagementReports = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-lg bg-sky-500/20 text-sky-400 font-black text-xs flex items-center justify-center border border-sky-500/30">3</span>
-                <h3 className="text-xs font-bold text-stone-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-sky-400" />
+                <span className="w-5 h-5 rounded-lg bg-sky-500/20 text-sky-700 font-black text-xs flex items-center justify-center border border-sky-500/30">3</span>
+                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-sky-700" />
                   <span>{isKhmer ? 'និន្នាការលក់តាមម៉ោង & ពេលវេលាមមាញឹក (Hourly Sales & Peak Demand)' : '24-Hour Velocity & Rush Hours'}</span>
                 </h3>
               </div>
@@ -1697,25 +1733,25 @@ export const ManagementReports = () => {
                   setReportViewMode('tabbed');
                   setActiveTab('peak-hours');
                 }}
-                className="text-[11px] text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 cursor-pointer"
+                className="text-[11px] text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 cursor-pointer"
               >
                 <span>{isKhmer ? 'មើលផ្ទាំងម៉ោងលម្អិត' : 'View Rush Hours Tab'}</span>
                 <ArrowUpRight className="w-3 h-3" />
               </button>
             </div>
 
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-3">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h4 className="text-xs font-bold text-stone-200">
+                  <h4 className="text-xs font-bold text-slate-800">
                     {isKhmer ? 'ខ្សែកោងចំណូលលក់ ២៤ ម៉ោង (24-Hour Revenue Demand Curve)' : 'Hourly Revenue Velocity & Customer Footfall'}
                   </h4>
-                  <p className="text-[10px] text-stone-500">
+                  <p className="text-[10px] text-slate-400">
                     {isKhmer ? 'កំណត់ម៉ោងភ្ញៀវច្រើនដើម្បីត្រៀមបុគ្គលិក និងវត្ថុធាតុដើម' : 'Identify peak ordering windows to optimize barista scheduling'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-amber-400 bg-amber-950/60 px-2.5 py-0.5 rounded-full border border-amber-800 flex items-center gap-1">
+                  <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 flex items-center gap-1">
                     <Flame className="w-3 h-3" />
                     <span>{isKhmer ? 'ម៉ោងលក់ដាច់ខ្លាំង (Rush Hour)' : 'Peak Hours Monitored'}</span>
                   </span>
@@ -1731,9 +1767,9 @@ export const ManagementReports = () => {
                         <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#292524" vertical={false} />
-                    <XAxis dataKey="hour" stroke="#78716c" fontSize={10} tickLine={false} />
-                    <YAxis stroke="#78716c" fontSize={10} tickLine={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                    <XAxis dataKey="hour" stroke="#64748b" fontSize={10} tickLine={false} />
+                    <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
                     <Tooltip
                       contentStyle={{ backgroundColor: '#1c1917', borderColor: '#44403c', borderRadius: '12px', fontSize: '11px' }}
                       formatter={(val) => [`$${val}`, 'Sales']}
@@ -1744,22 +1780,22 @@ export const ManagementReports = () => {
               </div>
 
               {/* Peak Insights Quick Chips */}
-              <div className="pt-2 border-t border-stone-850 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                <div className="p-2 rounded-xl bg-stone-900/60 border border-stone-850">
-                  <span className="text-[9px] text-stone-500 block uppercase font-bold">{isKhmer ? 'ម៉ោងភ្ញៀវច្រើន' : 'Busiest Window'}</span>
-                  <span className="font-bold text-amber-400 font-mono">08:00 - 10:00</span>
+              <div className="pt-2 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+                <div className="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-[9px] text-slate-400 block uppercase font-bold">{isKhmer ? 'ម៉ោងភ្ញៀវច្រើន' : 'Busiest Window'}</span>
+                  <span className="font-bold text-amber-700 font-mono">08:00 - 10:00</span>
                 </div>
-                <div className="p-2 rounded-xl bg-stone-900/60 border border-stone-850">
-                  <span className="text-[9px] text-stone-500 block uppercase font-bold">{isKhmer ? 'ពេលរសៀល' : 'Afternoon Peak'}</span>
-                  <span className="font-bold text-stone-300 font-mono">13:00 - 15:00</span>
+                <div className="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-[9px] text-slate-400 block uppercase font-bold">{isKhmer ? 'ពេលរសៀល' : 'Afternoon Peak'}</span>
+                  <span className="font-bold text-slate-700 font-mono">13:00 - 15:00</span>
                 </div>
-                <div className="p-2 rounded-xl bg-stone-900/60 border border-stone-850">
-                  <span className="text-[9px] text-stone-500 block uppercase font-bold">{isKhmer ? 'បុគ្គលិកណែនាំ' : 'Suggested Staff'}</span>
-                  <span className="font-bold text-emerald-400">3 - 4 Baristas</span>
+                <div className="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-[9px] text-slate-400 block uppercase font-bold">{isKhmer ? 'បុគ្គលិកណែនាំ' : 'Suggested Staff'}</span>
+                  <span className="font-bold text-emerald-700">3 - 4 Baristas</span>
                 </div>
-                <div className="p-2 rounded-xl bg-stone-900/60 border border-stone-850">
-                  <span className="text-[9px] text-stone-500 block uppercase font-bold">{isKhmer ? 'កុម្ម៉ង់/ម៉ោង' : 'Peak Velocity'}</span>
-                  <span className="font-bold text-sky-400 font-mono">~35 tix / hr</span>
+                <div className="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-[9px] text-slate-400 block uppercase font-bold">{isKhmer ? 'កុម្ម៉ង់/ម៉ោង' : 'Peak Velocity'}</span>
+                  <span className="font-bold text-sky-700 font-mono">~35 tix / hr</span>
                 </div>
               </div>
             </div>
@@ -1771,9 +1807,9 @@ export const ManagementReports = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-lg bg-amber-500/20 text-amber-400 font-black text-xs flex items-center justify-center border border-amber-500/30">4</span>
-                <h3 className="text-xs font-bold text-stone-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <ShoppingBag className="w-3.5 h-3.5 text-amber-400" />
+                <span className="w-5 h-5 rounded-lg bg-amber-500/20 text-amber-700 font-black text-xs flex items-center justify-center border border-amber-500/30">4</span>
+                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <ShoppingBag className="w-3.5 h-3.5 text-amber-700" />
                   <span>{isKhmer ? 'ចំណាត់ថ្នាក់ទំនិញលក់ដាច់ & មុខទំនិញទាំងអស់ (Top Products & Performance)' : 'Top Selling Products & Menu Performance'}</span>
                 </h3>
               </div>
@@ -1783,7 +1819,7 @@ export const ManagementReports = () => {
                   setReportViewMode('tabbed');
                   setActiveTab('products');
                 }}
-                className="text-[11px] text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 cursor-pointer"
+                className="text-[11px] text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 cursor-pointer"
               >
                 <span>{isKhmer ? 'ផ្ទាំងលម្អិតមុខទំនិញ' : 'View Products Tab'}</span>
                 <ArrowUpRight className="w-3 h-3" />
@@ -1794,30 +1830,30 @@ export const ManagementReports = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* 1st Gold */}
               {filteredProducts[0] && (
-                <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-950/40 via-stone-950/70 to-stone-950/90 border-2 border-amber-500/60 shadow-xl relative overflow-hidden group">
+                <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-50 via-white to-amber-50/40 border-2 border-amber-300 shadow-sm relative overflow-hidden group">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                      <Crown className="w-3.5 h-3.5 text-amber-400" />
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 border border-amber-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                      <Crown className="w-3.5 h-3.5 text-amber-700" />
                       <span>#1 {isKhmer ? 'លក់ដាច់បំផុត (មាស)' : 'Top Seller (Gold)'}</span>
                     </span>
                     <span className="text-xl">🥇</span>
                   </div>
                   <div className="mt-3">
-                    <h5 className="text-base font-black text-stone-100 group-hover:text-amber-300 transition truncate">{filteredProducts[0].name}</h5>
-                    <p className="text-[11px] text-stone-400">{filteredProducts[0].category}</p>
+                    <h5 className="text-base font-black text-slate-900 group-hover:text-amber-800 transition truncate">{filteredProducts[0].name}</h5>
+                    <p className="text-[11px] text-slate-500">{filteredProducts[0].category}</p>
                   </div>
-                  <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                  <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                     <div>
-                      <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
-                      <p className="text-sm font-black text-amber-400 font-mono">{filteredProducts[0].unitsSold || 0}</p>
+                      <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
+                      <p className="text-sm font-black text-amber-700 font-mono">{filteredProducts[0].unitsSold || 0}</p>
                     </div>
                     <div>
-                      <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
-                      <p className="text-sm font-black text-stone-200 font-mono">${(filteredProducts[0].revenue || ((filteredProducts[0].retailPrice || 0) * (filteredProducts[0].unitsSold || 0))).toFixed(2)}</p>
+                      <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
+                      <p className="text-sm font-black text-slate-800 font-mono">${(filteredProducts[0].revenue || ((filteredProducts[0].retailPrice || 0) * (filteredProducts[0].unitsSold || 0))).toFixed(2)}</p>
                     </div>
                     <div>
-                      <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណេញ' : 'Profit'}</span>
-                      <p className="text-sm font-black text-emerald-400 font-mono">${(filteredProducts[0].grossProfit || 0).toFixed(2)}</p>
+                      <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណេញ' : 'Profit'}</span>
+                      <p className="text-sm font-black text-emerald-700 font-mono">${(filteredProducts[0].grossProfit || 0).toFixed(2)}</p>
                     </div>
                   </div>
                 </div>
@@ -1825,30 +1861,30 @@ export const ManagementReports = () => {
 
               {/* 2nd Silver */}
               {filteredProducts[1] && (
-                <div className="p-4 rounded-2xl bg-gradient-to-b from-stone-850/50 via-stone-950/70 to-stone-950/90 border border-stone-700/80 shadow-lg relative overflow-hidden group">
+                <div className="p-4 rounded-2xl bg-gradient-to-b from-slate-100 via-white to-slate-50 border border-slate-200 shadow-xs relative overflow-hidden group">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-stone-700/40 text-stone-300 border border-stone-600 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                      <Award className="w-3.5 h-3.5 text-stone-300" />
+                    <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                      <Award className="w-3.5 h-3.5 text-slate-700" />
                       <span>#2 {isKhmer ? 'ចំណាត់ថ្នាក់ទី២ (ប្រាក់)' : 'Runner Up (Silver)'}</span>
                     </span>
                     <span className="text-xl">🥈</span>
                   </div>
                   <div className="mt-3">
-                    <h5 className="text-base font-black text-stone-200 group-hover:text-stone-100 transition truncate">{filteredProducts[1].name}</h5>
-                    <p className="text-[11px] text-stone-400">{filteredProducts[1].category}</p>
+                    <h5 className="text-base font-black text-slate-800 group-hover:text-slate-900 transition truncate">{filteredProducts[1].name}</h5>
+                    <p className="text-[11px] text-slate-500">{filteredProducts[1].category}</p>
                   </div>
-                  <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                  <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                     <div>
-                      <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
-                      <p className="text-sm font-black text-stone-200 font-mono">{filteredProducts[1].unitsSold || 0}</p>
+                      <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
+                      <p className="text-sm font-black text-slate-800 font-mono">{filteredProducts[1].unitsSold || 0}</p>
                     </div>
                     <div>
-                      <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
-                      <p className="text-sm font-black text-stone-200 font-mono">${(filteredProducts[1].revenue || ((filteredProducts[1].retailPrice || 0) * (filteredProducts[1].unitsSold || 0))).toFixed(2)}</p>
+                      <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
+                      <p className="text-sm font-black text-slate-800 font-mono">${(filteredProducts[1].revenue || ((filteredProducts[1].retailPrice || 0) * (filteredProducts[1].unitsSold || 0))).toFixed(2)}</p>
                     </div>
                     <div>
-                      <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ភាគរយ' : 'Margin'}</span>
-                      <p className="text-sm font-black text-emerald-400 font-mono">{filteredProducts[1].profitMarginPct || 70}%</p>
+                      <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ភាគរយ' : 'Margin'}</span>
+                      <p className="text-sm font-black text-emerald-700 font-mono">{filteredProducts[1].profitMarginPct || 70}%</p>
                     </div>
                   </div>
                 </div>
@@ -1856,30 +1892,30 @@ export const ManagementReports = () => {
 
               {/* 3rd Bronze */}
               {filteredProducts[2] && (
-                <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-950/20 via-stone-950/70 to-stone-950/90 border border-amber-800/40 shadow-lg relative overflow-hidden group">
+                <div className="p-4 rounded-2xl bg-gradient-to-b from-orange-50 via-white to-orange-50/40 border border-orange-200 shadow-xs relative overflow-hidden group">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-900/20 text-amber-400 border border-amber-800 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-900/20 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
                       <Flame className="w-3.5 h-3.5 text-amber-500" />
                       <span>#3 {isKhmer ? 'ចំណាត់ថ្នាក់ទី៣ (សំរឹទ្ធ)' : 'Third Place (Bronze)'}</span>
                     </span>
                     <span className="text-xl">🥉</span>
                   </div>
                   <div className="mt-3">
-                    <h5 className="text-base font-black text-stone-200 group-hover:text-amber-200 transition truncate">{filteredProducts[2].name}</h5>
-                    <p className="text-[11px] text-stone-400">{filteredProducts[2].category}</p>
+                    <h5 className="text-base font-black text-slate-800 group-hover:text-amber-200 transition truncate">{filteredProducts[2].name}</h5>
+                    <p className="text-[11px] text-slate-500">{filteredProducts[2].category}</p>
                   </div>
-                  <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                  <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                     <div>
-                      <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
-                      <p className="text-sm font-black text-stone-200 font-mono">{filteredProducts[2].unitsSold || 0}</p>
+                      <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
+                      <p className="text-sm font-black text-slate-800 font-mono">{filteredProducts[2].unitsSold || 0}</p>
                     </div>
                     <div>
-                      <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
-                      <p className="text-sm font-black text-stone-200 font-mono">${(filteredProducts[2].revenue || ((filteredProducts[2].retailPrice || 0) * (filteredProducts[2].unitsSold || 0))).toFixed(2)}</p>
+                      <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
+                      <p className="text-sm font-black text-slate-800 font-mono">${(filteredProducts[2].revenue || ((filteredProducts[2].retailPrice || 0) * (filteredProducts[2].unitsSold || 0))).toFixed(2)}</p>
                     </div>
                     <div>
-                      <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ភាគរយ' : 'Margin'}</span>
-                      <p className="text-sm font-black text-emerald-400 font-mono">{filteredProducts[2].profitMarginPct || 70}%</p>
+                      <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ភាគរយ' : 'Margin'}</span>
+                      <p className="text-sm font-black text-emerald-700 font-mono">{filteredProducts[2].profitMarginPct || 70}%</p>
                     </div>
                   </div>
                 </div>
@@ -1888,62 +1924,62 @@ export const ManagementReports = () => {
 
             {/* Subsection 4B: Category Contribution Mix Chips */}
             {categoryStats.length > 0 && (
-              <div className="p-3 rounded-2xl bg-stone-950/70 border border-stone-800 flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-bold text-stone-400 flex items-center gap-1 mr-1">
+              <div className="p-3 rounded-2xl bg-white shadow-xs border border-slate-200 flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold text-slate-500 flex items-center gap-1 mr-1">
                   <Layers className="w-3.5 h-3.5 text-amber-500" />
                   <span>{isKhmer ? 'ចំណែកតាមក្រុម:' : 'Category Mix:'}</span>
                 </span>
                 {categoryStats.slice(0, 5).map((cat, idx) => (
-                  <div key={idx} className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-stone-900 border border-stone-800 text-xs">
+                  <div key={idx} className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs">
                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: cat.color }}></span>
-                    <span className="font-bold text-stone-200">{cat.name}</span>
-                    <span className="text-stone-400 font-mono">${cat.revenue.toFixed(0)}</span>
-                    <span className="text-[10px] text-amber-400 font-mono font-bold">({cat.sharePct}%)</span>
+                    <span className="font-bold text-slate-800">{cat.name}</span>
+                    <span className="text-slate-500 font-mono">${cat.revenue.toFixed(0)}</span>
+                    <span className="text-[10px] text-amber-700 font-mono font-bold">({cat.sharePct}%)</span>
                   </div>
                 ))}
               </div>
             )}
 
             {/* Subsection 4C: Complete Menu Products Performance Table */}
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-3">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
                   <Package className="w-4 h-4 text-amber-500" />
-                  <h4 className="text-xs font-bold text-stone-200">
+                  <h4 className="text-xs font-bold text-slate-800">
                     {isKhmer 
                       ? `តារាងមុខទំនិញលក់ទាំងអស់ (${overviewProducts.length} មុខ)` 
                       : `All Menu Products & Performance (${overviewProducts.length} Items)`}
                   </h4>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 font-bold">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 border border-amber-500/30 font-bold">
                     {isKhmer ? 'បញ្ជីពេញលេញ' : 'List All'}
                   </span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative">
-                    <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500" />
+                    <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       placeholder={isKhmer ? 'ស្វែងរកមុខទំនិញ...' : 'Filter products...'}
                       value={overviewProductSearch}
                       onChange={(e) => setOverviewProductSearch(e.target.value)}
-                      className="bg-stone-900 border border-stone-800 rounded-xl pl-7 pr-2.5 py-1 text-[11px] text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-500 w-32 sm:w-44"
+                      className="bg-slate-50 border border-slate-200 rounded-xl pl-7 pr-2.5 py-1 text-[11px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500 w-32 sm:w-44"
                     />
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setOverviewProductsLimit(prev => prev >= 1000 ? 5 : 1000)}
-                    className="px-2.5 py-1 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-amber-400 text-[11px] font-bold cursor-pointer transition whitespace-nowrap"
+                    className="px-2.5 py-1 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-amber-700 text-[11px] font-bold cursor-pointer transition whitespace-nowrap"
                   >
                     {overviewProductsLimit >= 1000 ? (isKhmer ? 'ទាំងអស់ ✓' : 'All Items ✓') : (isKhmer ? 'បង្ហាញទាំងអស់' : 'Show All')}
                   </button>
                 </div>
               </div>
 
-              <div className="overflow-x-auto max-h-[380px] overflow-y-auto rounded-xl border border-stone-850/80">
+              <div className="overflow-x-auto max-h-[380px] overflow-y-auto rounded-xl border border-slate-200">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-stone-900/95 backdrop-blur z-10 border-b border-stone-800 text-stone-400 text-[10px] uppercase font-bold">
+                  <thead className="sticky top-0 bg-white backdrop-blur z-10 border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold">
                     <tr>
                       <th className="py-2.5 px-3"># Rank</th>
                       <th className="py-2.5 px-3">{isKhmer ? 'ឈ្មោះទំនិញ' : 'Item Name'}</th>
@@ -1955,29 +1991,29 @@ export const ManagementReports = () => {
                       <th className="py-2.5 px-3 text-right">{isKhmer ? 'ចំណេញ' : 'Margin'}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-800/60 font-medium">
+                  <tbody className="divide-y divide-slate-200 font-medium">
                     {overviewProducts.slice(0, overviewProductsLimit).map((p, idx) => {
                       const price = p.retailPrice || p.unitPrice || 0;
                       const units = p.unitsSold || 0;
                       const rev = p.revenue || (price * units);
                       const margin = p.profitMarginPct || p.marginPercentage || 70;
                       return (
-                        <tr key={idx} className="hover:bg-stone-900/60 transition">
-                          <td className="py-2 px-3 text-stone-500 font-mono text-[11px]">
+                        <tr key={idx} className="hover:bg-slate-50 transition">
+                          <td className="py-2 px-3 text-slate-400 font-mono text-[11px]">
                             {idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : (idx + 1)}
                           </td>
-                          <td className="py-2 px-3 font-bold text-stone-200">{p.name}</td>
+                          <td className="py-2 px-3 font-bold text-slate-800">{p.name}</td>
                           <td className="py-2 px-3">
-                            <span className="px-1.5 py-0.5 rounded bg-stone-900 border border-stone-800 text-stone-400 text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-500 text-[10px]">
                               {p.category}
                             </span>
                           </td>
-                          <td className="py-2 px-3 text-right font-mono text-stone-400 text-[11px]">${price.toFixed(2)}</td>
-                          <td className="py-2 px-3 text-center font-bold text-amber-400 font-mono">{units}</td>
-                          <td className="py-2 px-3 text-right font-mono font-bold text-stone-100">${rev.toFixed(2)}</td>
-                          <td className="py-2 px-3 text-right font-mono text-stone-400 text-[11px]">៛{Math.round(rev * 4100).toLocaleString()}</td>
+                          <td className="py-2 px-3 text-right font-mono text-slate-500 text-[11px]">${price.toFixed(2)}</td>
+                          <td className="py-2 px-3 text-center font-bold text-amber-700 font-mono">{units}</td>
+                          <td className="py-2 px-3 text-right font-mono font-bold text-slate-900">${rev.toFixed(2)}</td>
+                          <td className="py-2 px-3 text-right font-mono text-slate-500 text-[11px]">៛{Math.round(rev * 4100).toLocaleString()}</td>
                           <td className="py-2 px-3 text-right font-mono">
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-400 text-[10px] font-bold border border-emerald-800/60">
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200/60">
                               {margin}%
                             </span>
                           </td>
@@ -1988,7 +2024,7 @@ export const ManagementReports = () => {
                 </table>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-stone-400 px-1 pt-1">
+              <div className="flex items-center justify-between text-xs text-slate-500 px-1 pt-1">
                 <span>
                   {isKhmer 
                     ? `បង្ហាញ ${Math.min(overviewProductsLimit, overviewProducts.length)} នៃ ${overviewProducts.length} មុខទំនិញ` 
@@ -1997,7 +2033,7 @@ export const ManagementReports = () => {
                 <button
                   type="button"
                   onClick={() => setOverviewProductsLimit(prev => prev >= 1000 ? 5 : 1000)}
-                  className="text-amber-400 hover:text-amber-300 font-bold text-[11px] cursor-pointer"
+                  className="text-amber-700 hover:text-amber-800 font-bold text-[11px] cursor-pointer"
                 >
                   {overviewProductsLimit >= 1000 ? (isKhmer ? 'បង្រួមត្រឹម ៥' : 'Show Top 5 Only') : (isKhmer ? 'បង្ហាញទាំងអស់' : 'Show All Items')}
                 </button>
@@ -2011,13 +2047,13 @@ export const ManagementReports = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-lg bg-purple-500/20 text-purple-400 font-black text-xs flex items-center justify-center border border-purple-500/30">5</span>
-                <h3 className="text-xs font-bold text-stone-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-purple-400" />
+                <span className="w-5 h-5 rounded-lg bg-purple-500/20 text-purple-700 font-black text-xs flex items-center justify-center border border-purple-500/30">5</span>
+                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-purple-700" />
                   <span>{isKhmer ? 'សវនកម្មបុគ្គលិក & វេនបម្រើការងារ (Staff Productivity & Shift Audit)' : 'Staff Velocity & Cashier Shift Audit'}</span>
                 </h3>
               </div>
-              <span className="text-[10px] text-purple-400 bg-purple-950/60 px-2.5 py-0.5 rounded-full border border-purple-800 font-bold">
+              <span className="text-[10px] text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200 font-bold">
                 Store Labor: {reportData?.storeLaborCostPercentage || 24.5}%
               </span>
             </div>
@@ -2029,30 +2065,30 @@ export const ManagementReports = () => {
                 {(() => {
                   const mvp = [...staffPerformance].sort((a, b) => (b.salesGenerated || 0) - (a.salesGenerated || 0))[0];
                   return mvp ? (
-                    <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-950/40 via-stone-950/70 to-stone-950/90 border-2 border-amber-500/60 shadow-xl relative overflow-hidden group">
+                    <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-50 via-white to-amber-50/40 border-2 border-amber-300 shadow-sm relative overflow-hidden group">
                       <div className="flex items-center justify-between">
-                        <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                          <Crown className="w-3.5 h-3.5 text-amber-400" />
+                        <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 border border-amber-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                          <Crown className="w-3.5 h-3.5 text-amber-700" />
                           <span>🏆 {isKhmer ? 'បុគ្គលិកឆ្នើមផ្នែកលក់ (MVP)' : 'MVP Sales Champion'}</span>
                         </span>
                         <span className="text-xl">🥇</span>
                       </div>
                       <div className="mt-3">
-                        <h5 className="text-base font-black text-stone-100 group-hover:text-amber-300 transition truncate">{mvp.name}</h5>
-                        <p className="text-[11px] text-amber-400 font-semibold">{mvp.role}</p>
+                        <h5 className="text-base font-black text-slate-900 group-hover:text-amber-800 transition truncate">{mvp.name}</h5>
+                        <p className="text-[11px] text-amber-700 font-semibold">{mvp.role}</p>
                       </div>
-                      <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                      <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                         <div>
-                          <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Sales'}</span>
-                          <p className="text-sm font-black text-emerald-400 font-mono">${(mvp.salesGenerated || 0).toFixed(2)}</p>
+                          <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Sales'}</span>
+                          <p className="text-sm font-black text-emerald-700 font-mono">${(mvp.salesGenerated || 0).toFixed(2)}</p>
                         </div>
                         <div>
-                          <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'រៀល' : 'KHR'}</span>
-                          <p className="text-xs font-bold text-stone-300 font-mono truncate">៛{Math.round((mvp.salesGenerated || 0) * 4100).toLocaleString()}</p>
+                          <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'រៀល' : 'KHR'}</span>
+                          <p className="text-xs font-bold text-slate-700 font-mono truncate">៛{Math.round((mvp.salesGenerated || 0) * 4100).toLocaleString()}</p>
                         </div>
                         <div>
-                          <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'កុម្ម៉ង់' : 'Tickets'}</span>
-                          <p className="text-sm font-black text-amber-400 font-mono">{mvp.ticketsHandled || 0}</p>
+                          <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'កុម្ម៉ង់' : 'Tickets'}</span>
+                          <p className="text-sm font-black text-amber-700 font-mono">{mvp.ticketsHandled || 0}</p>
                         </div>
                       </div>
                     </div>
@@ -2063,30 +2099,30 @@ export const ManagementReports = () => {
                 {(() => {
                   const speed = [...staffPerformance].sort((a, b) => (b.ticketsHandled || 0) - (a.ticketsHandled || 0))[0];
                   return speed ? (
-                    <div className="p-4 rounded-2xl bg-gradient-to-b from-sky-950/40 via-stone-950/70 to-stone-950/90 border border-sky-500/40 shadow-lg relative overflow-hidden group">
+                    <div className="p-4 rounded-2xl bg-gradient-to-b from-sky-50 via-white to-sky-50/40 border border-sky-200 shadow-xs relative overflow-hidden group">
                       <div className="flex items-center justify-between">
-                        <span className="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                          <Activity className="w-3.5 h-3.5 text-sky-400" />
+                        <span className="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-800 border border-sky-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                          <Activity className="w-3.5 h-3.5 text-sky-700" />
                           <span>⚡ {isKhmer ? 'ល្បឿនលឿន' : 'Speed Master'}</span>
                         </span>
                         <span className="text-xl">🏃</span>
                       </div>
                       <div className="mt-3">
-                        <h5 className="text-base font-black text-stone-200 group-hover:text-sky-300 transition truncate">{speed.name}</h5>
-                        <p className="text-[11px] text-sky-400 font-semibold">{speed.role}</p>
+                        <h5 className="text-base font-black text-slate-800 group-hover:text-sky-800 transition truncate">{speed.name}</h5>
+                        <p className="text-[11px] text-sky-700 font-semibold">{speed.role}</p>
                       </div>
-                      <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                      <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                         <div>
-                          <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'វិក្កយបត្រ' : 'Tickets'}</span>
-                          <p className="text-sm font-black text-sky-400 font-mono">{speed.ticketsHandled || 0}</p>
+                          <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'វិក្កយបត្រ' : 'Tickets'}</span>
+                          <p className="text-sm font-black text-sky-700 font-mono">{speed.ticketsHandled || 0}</p>
                         </div>
                         <div>
-                          <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Sales'}</span>
-                          <p className="text-sm font-black text-stone-200 font-mono">${(speed.salesGenerated || 0).toFixed(2)}</p>
+                          <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Sales'}</span>
+                          <p className="text-sm font-black text-slate-800 font-mono">${(speed.salesGenerated || 0).toFixed(2)}</p>
                         </div>
                         <div>
-                          <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'មធ្យម' : 'Avg/Order'}</span>
-                          <p className="text-sm font-black text-amber-400 font-mono">${(speed.avgTicketValue || 0).toFixed(2)}</p>
+                          <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'មធ្យម' : 'Avg/Order'}</span>
+                          <p className="text-sm font-black text-amber-700 font-mono">${(speed.avgTicketValue || 0).toFixed(2)}</p>
                         </div>
                       </div>
                     </div>
@@ -2097,30 +2133,30 @@ export const ManagementReports = () => {
                 {(() => {
                   const upsell = [...staffPerformance].sort((a, b) => (b.avgTicketValue || 0) - (a.avgTicketValue || 0))[0];
                   return upsell ? (
-                    <div className="p-4 rounded-2xl bg-gradient-to-b from-purple-950/40 via-stone-950/70 to-stone-950/90 border border-purple-500/40 shadow-lg relative overflow-hidden group">
+                    <div className="p-4 rounded-2xl bg-gradient-to-b from-purple-50 via-white to-purple-50/40 border border-purple-200 shadow-xs relative overflow-hidden group">
                       <div className="flex items-center justify-between">
                         <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                          <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                          <Sparkles className="w-3.5 h-3.5 text-purple-700" />
                           <span>💎 {isKhmer ? 'ពូកែណែនាំទំនិញ' : 'Upsell Guru'}</span>
                         </span>
                         <span className="text-xl">📈</span>
                       </div>
                       <div className="mt-3">
-                        <h5 className="text-base font-black text-stone-200 group-hover:text-purple-300 transition truncate">{upsell.name}</h5>
-                        <p className="text-[11px] text-purple-400 font-semibold">{upsell.role}</p>
+                        <h5 className="text-base font-black text-slate-800 group-hover:text-purple-300 transition truncate">{upsell.name}</h5>
+                        <p className="text-[11px] text-purple-700 font-semibold">{upsell.role}</p>
                       </div>
-                      <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                      <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                         <div>
-                          <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'មធ្យម' : 'Avg Ticket'}</span>
-                          <p className="text-sm font-black text-purple-400 font-mono">${(upsell.avgTicketValue || 0).toFixed(2)}</p>
+                          <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'មធ្យម' : 'Avg Ticket'}</span>
+                          <p className="text-sm font-black text-purple-700 font-mono">${(upsell.avgTicketValue || 0).toFixed(2)}</p>
                         </div>
                         <div>
-                          <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ម៉ោង' : 'Hours'}</span>
-                          <p className="text-xs font-black text-stone-200 font-mono">{upsell.hoursWorked || 0}h</p>
+                          <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ម៉ោង' : 'Hours'}</span>
+                          <p className="text-xs font-black text-slate-800 font-mono">{upsell.hoursWorked || 0}h</p>
                         </div>
                         <div>
-                          <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'លុប' : 'Voids'}</span>
-                          <p className={`text-xs font-black font-mono ${(upsell.voidCount || 0) > 2 ? 'text-rose-400' : 'text-emerald-400'}`}>{upsell.voidCount || 0}</p>
+                          <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'លុប' : 'Voids'}</span>
+                          <p className={`text-xs font-black font-mono ${(upsell.voidCount || 0) > 2 ? 'text-rose-700' : 'text-emerald-700'}`}>{upsell.voidCount || 0}</p>
                         </div>
                       </div>
                     </div>
@@ -2131,20 +2167,20 @@ export const ManagementReports = () => {
 
             {/* Subsection 5B: Recent Cashier Shifts Audit Table */}
             {shifts && shifts.length > 0 && (
-              <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-2.5">
+              <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-stone-200 flex items-center gap-1.5">
+                  <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                     <ShieldAlert className="w-4 h-4 text-amber-500" />
                     <span>{isKhmer ? 'សវនកម្មវេនការងារ & ភាពលម្អៀងសាច់ប្រាក់ (Cashier Shift & Drawer Audit)' : 'Cashier Shifts & Cash Drawer Variance'}</span>
                   </h4>
-                  <span className="text-[10px] text-stone-400 font-mono">
+                  <span className="text-[10px] text-slate-500 font-mono">
                     {shifts.length} {isKhmer ? 'វេន' : 'Shifts Logged'}
                   </span>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-stone-850">
+                <div className="overflow-x-auto rounded-xl border border-slate-200">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-stone-900/90 text-stone-400 text-[10px] uppercase font-bold">
+                    <thead className="bg-white text-slate-500 text-[10px] uppercase font-bold">
                       <tr>
                         <th className="py-2 px-3">Shift ID</th>
                         <th className="py-2 px-3">{isKhmer ? 'បេឡាករ' : 'Cashier'}</th>
@@ -2156,30 +2192,30 @@ export const ManagementReports = () => {
                         <th className="py-2 px-3 text-center">{isKhmer ? 'ស្ថានភាព' : 'Status'}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-850 font-medium">
+                    <tbody className="divide-y divide-slate-200 font-medium">
                       {shifts.slice(0, 5).map((sh, idx) => {
                         const variance = (sh.actualCash && sh.expectedCash) ? (sh.actualCash - sh.expectedCash) : 0;
                         return (
-                          <tr key={idx} className="hover:bg-stone-900/50 transition">
-                            <td className="py-2 px-3 font-mono font-bold text-amber-400">{sh.id}</td>
-                            <td className="py-2 px-3 text-stone-200 font-semibold">{sh.cashierName || 'Liam Vance'}</td>
-                            <td className="py-2 px-3 text-stone-400 text-[11px]">
+                          <tr key={idx} className="hover:bg-slate-50 transition">
+                            <td className="py-2 px-3 font-mono font-bold text-amber-700">{sh.id}</td>
+                            <td className="py-2 px-3 text-slate-800 font-semibold">{sh.cashierName || 'Liam Vance'}</td>
+                            <td className="py-2 px-3 text-slate-500 text-[11px]">
                               {sh.openedAt ? new Date(sh.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'N/A'} - {sh.closedAt ? new Date(sh.closedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Active'}
                             </td>
-                            <td className="py-2 px-3 text-right font-mono text-stone-400">${(sh.startingFloat || 0).toFixed(2)}</td>
-                            <td className="py-2 px-3 text-right font-mono text-stone-300">${(sh.expectedCash || 0).toFixed(2)}</td>
-                            <td className="py-2 px-3 text-right font-mono font-bold text-stone-100">${(sh.actualCash || sh.expectedCash || 0).toFixed(2)}</td>
+                            <td className="py-2 px-3 text-right font-mono text-slate-500">${(sh.startingFloat || 0).toFixed(2)}</td>
+                            <td className="py-2 px-3 text-right font-mono text-slate-700">${(sh.expectedCash || 0).toFixed(2)}</td>
+                            <td className="py-2 px-3 text-right font-mono font-bold text-slate-900">${(sh.actualCash || sh.expectedCash || 0).toFixed(2)}</td>
                             <td className="py-2 px-3 text-right font-mono">
                               <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                                Math.abs(variance) < 0.01 ? 'bg-emerald-950 text-emerald-400' :
-                                variance > 0 ? 'bg-sky-950 text-sky-400' : 'bg-rose-950 text-rose-400'
+                                Math.abs(variance) < 0.01 ? 'bg-emerald-50 text-emerald-700' :
+                                variance > 0 ? 'bg-sky-50 text-sky-700' : 'bg-rose-50 text-rose-700'
                               }`}>
                                 {variance >= 0 ? `+$${variance.toFixed(2)}` : `-$${Math.abs(variance).toFixed(2)}`}
                               </span>
                             </td>
                             <td className="py-2 px-3 text-center">
                               <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                sh.status === 'CLOSED' ? 'bg-stone-800 text-stone-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                                sh.status === 'CLOSED' ? 'bg-slate-100 text-slate-700' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               }`}>
                                 {sh.status || 'CLOSED'}
                               </span>
@@ -2200,9 +2236,9 @@ export const ManagementReports = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-lg bg-emerald-500/20 text-emerald-400 font-black text-xs flex items-center justify-center border border-emerald-500/30">6</span>
-                <h3 className="text-xs font-bold text-stone-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <Receipt className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="w-5 h-5 rounded-lg bg-emerald-500/20 text-emerald-700 font-black text-xs flex items-center justify-center border border-emerald-500/30">6</span>
+                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <Receipt className="w-3.5 h-3.5 text-emerald-700" />
                   <span>{isKhmer ? 'សវនកម្មប្រតិបត្តិការ & វិក្កយបត្រលក់លម្អិត (Orders & Transaction Audit)' : 'Complete Orders & Transaction Audit Ledger'}</span>
                 </h3>
               </div>
@@ -2212,22 +2248,22 @@ export const ManagementReports = () => {
                   setReportViewMode('tabbed');
                   setActiveTab('sales');
                 }}
-                className="text-[11px] text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 cursor-pointer"
+                className="text-[11px] text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 cursor-pointer"
               >
                 <span>{isKhmer ? 'មើលផ្ទាំងលម្អិតការលក់' : 'View Sales Ledger Tab'}</span>
                 <ArrowUpRight className="w-3 h-3" />
               </button>
             </div>
 
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-3">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div>
-                  <h4 className="text-xs font-bold text-stone-200">
+                  <h4 className="text-xs font-bold text-slate-800">
                     {isKhmer 
                       ? `បញ្ជីវិក្កយបត្រទាំងអស់ (${filteredOrders.length} វិក្កយបត្រ)` 
                       : `All Orders & Guest Transactions (${filteredOrders.length} Orders)`}
                   </h4>
-                  <p className="text-[10px] text-stone-500">
+                  <p className="text-[10px] text-slate-400">
                     {isKhmer 
                       ? 'ពិនិត្យមើលគ្រប់ការបញ្ជាទិញ វិធីសាស្ត្រទូទាត់ និងទឹកប្រាក់លម្អិតតាមពេលវេលាជាក់ស្ដែង' 
                       : 'Audit every transaction, tender type, cashier, and order breakdown in real-time'}
@@ -2237,13 +2273,13 @@ export const ManagementReports = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   {/* Search */}
                   <div className="relative">
-                    <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500" />
+                    <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       placeholder={isKhmer ? 'ស្វែងរកវិក្កយបត្រ, ភ្ញៀវ...' : 'Search receipt ID, guest...'}
                       value={salesSearch}
                       onChange={(e) => setSalesSearch(e.target.value)}
-                      className="bg-stone-900 border border-stone-800 rounded-xl pl-7 pr-2.5 py-1 text-[11px] text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-500 w-36 sm:w-48"
+                      className="bg-slate-50 border border-slate-200 rounded-xl pl-7 pr-2.5 py-1 text-[11px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500 w-36 sm:w-48"
                     />
                   </div>
 
@@ -2251,7 +2287,7 @@ export const ManagementReports = () => {
                   <select
                     value={salesPaymentFilter}
                     onChange={(e) => setSalesPaymentFilter(e.target.value)}
-                    className="bg-stone-900 border border-stone-800 rounded-xl px-2 py-1 text-[11px] text-stone-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+                    className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 text-[11px] text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
                   >
                     <option value="ALL">{isKhmer ? 'គ្រប់ការទូទាត់' : 'All Payments'}</option>
                     <option value="CASH">Cash</option>
@@ -2263,7 +2299,7 @@ export const ManagementReports = () => {
                   <button
                     type="button"
                     onClick={() => setOverviewOrdersLimit(prev => prev >= 1000 ? 15 : 1000)}
-                    className="px-2.5 py-1 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-amber-400 text-[11px] font-bold cursor-pointer transition whitespace-nowrap"
+                    className="px-2.5 py-1 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-amber-700 text-[11px] font-bold cursor-pointer transition whitespace-nowrap"
                   >
                     {overviewOrdersLimit >= 1000 ? (isKhmer ? 'ទាំងអស់ ✓' : 'All Orders ✓') : (isKhmer ? 'បង្ហាញទាំងអស់' : 'Show All')}
                   </button>
@@ -2271,9 +2307,9 @@ export const ManagementReports = () => {
               </div>
 
               {/* Orders Table */}
-              <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-stone-850/80">
+              <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-slate-200">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-stone-900/95 backdrop-blur z-10 border-b border-stone-800 text-stone-400 text-[10px] uppercase font-bold">
+                  <thead className="sticky top-0 bg-white backdrop-blur z-10 border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold">
                     <tr>
                       <th className="py-2.5 px-3">Receipt #</th>
                       <th className="py-2.5 px-3">{isKhmer ? 'ភ្ញៀវ' : 'Customer'}</th>
@@ -2286,35 +2322,35 @@ export const ManagementReports = () => {
                       <th className="py-2.5 px-3 text-center">{isKhmer ? 'ស្ថានភាព' : 'Status'}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-800/60 font-medium">
+                  <tbody className="divide-y divide-slate-200 font-medium">
                     {filteredOrders.slice(0, overviewOrdersLimit).map((o, idx) => {
                       const payMethod = o.paymentMethod === 'QR_CODE' ? 'KHQR' : (o.paymentMethod || 'CASH');
                       return (
-                        <tr key={idx} className="hover:bg-stone-900/60 transition">
-                          <td className="py-2.5 px-3 font-mono font-bold text-amber-400">{o.id}</td>
-                          <td className="py-2.5 px-3 text-stone-200">{o.customerName || 'Walk-in Guest'}</td>
-                          <td className="py-2.5 px-3 text-stone-400 text-[11px]">{o.cashierName || 'Liam Vance'}</td>
+                        <tr key={idx} className="hover:bg-slate-50 transition">
+                          <td className="py-2.5 px-3 font-mono font-bold text-amber-700">{o.id}</td>
+                          <td className="py-2.5 px-3 text-slate-800">{o.customerName || 'Walk-in Guest'}</td>
+                          <td className="py-2.5 px-3 text-slate-500 text-[11px]">{o.cashierName || 'Liam Vance'}</td>
                           <td className="py-2.5 px-3">
-                            <span className="px-2 py-0.5 rounded-md bg-stone-900 border border-stone-800 text-[10px] text-stone-300 font-bold">
+                            <span className="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-[10px] text-slate-700 font-bold">
                               {o.orderType || 'DINE_IN'}
                             </span>
                           </td>
-                          <td className="py-2.5 px-3 text-stone-300 max-w-[220px] truncate">
+                          <td className="py-2.5 px-3 text-slate-700 max-w-[220px] truncate">
                             {(o.items || []).map(it => `${it.productName || it.name} x${it.quantity}`).join(', ')}
                           </td>
                           <td className="py-2.5 px-3">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                              payMethod === 'CASH' ? 'bg-emerald-950 text-emerald-400 border-emerald-800' :
+                              payMethod === 'CASH' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                               payMethod === 'KHQR' ? 'bg-pink-950 text-pink-400 border-pink-800' :
-                              'bg-sky-950 text-sky-400 border-sky-800'
+                              'bg-sky-50 text-sky-700 border-sky-200'
                             }`}>
                               {payMethod}
                             </span>
                           </td>
-                          <td className="py-2.5 px-3 text-right font-mono font-bold text-stone-100">${(o.total || 0).toFixed(2)}</td>
-                          <td className="py-2.5 px-3 text-right font-mono text-stone-400 text-[11px]">៛{Math.round((o.total || 0) * 4100).toLocaleString()}</td>
+                          <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${(o.total || 0).toFixed(2)}</td>
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-500 text-[11px]">៛{Math.round((o.total || 0) * 4100).toLocaleString()}</td>
                           <td className="py-2.5 px-3 text-center">
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
                               PAID
                             </span>
                           </td>
@@ -2325,7 +2361,7 @@ export const ManagementReports = () => {
                 </table>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-stone-400 px-1 pt-1">
+              <div className="flex items-center justify-between text-xs text-slate-500 px-1 pt-1">
                 <span>
                   {isKhmer 
                     ? `បង្ហាញ ${Math.min(overviewOrdersLimit, filteredOrders.length)} នៃ ${filteredOrders.length} វិក្កយបត្រ` 
@@ -2334,7 +2370,7 @@ export const ManagementReports = () => {
                 <button
                   type="button"
                   onClick={() => setOverviewOrdersLimit(prev => prev >= 1000 ? 15 : 1000)}
-                  className="text-amber-400 hover:text-amber-300 font-bold text-[11px] cursor-pointer"
+                  className="text-amber-700 hover:text-amber-800 font-bold text-[11px] cursor-pointer"
                 >
                   {overviewOrdersLimit >= 1000 ? (isKhmer ? 'បង្រួមត្រឹម ១៥' : 'Show Top 15 Only') : (isKhmer ? 'បង្ហាញទាំងអស់' : 'Show All Orders')}
                 </button>
@@ -2348,9 +2384,9 @@ export const ManagementReports = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-lg bg-rose-500/20 text-rose-400 font-black text-xs flex items-center justify-center border border-rose-500/30">7</span>
-                <h3 className="text-xs font-bold text-stone-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <Package className="w-3.5 h-3.5 text-rose-400" />
+                <span className="w-5 h-5 rounded-lg bg-rose-500/20 text-rose-700 font-black text-xs flex items-center justify-center border border-rose-500/30">7</span>
+                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <Package className="w-3.5 h-3.5 text-rose-700" />
                   <span>{isKhmer ? 'ការត្រួតពិនិត្យស្តុក & វត្ថុធាតុដើមជិតអស់ (Inventory & Stock Watchlist)' : 'Inventory Depletion & Reorder Watchlist'}</span>
                 </h3>
               </div>
@@ -2360,7 +2396,7 @@ export const ManagementReports = () => {
                   setReportViewMode('tabbed');
                   setActiveTab('inventory');
                 }}
-                className="text-[11px] text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 cursor-pointer"
+                className="text-[11px] text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 cursor-pointer"
               >
                 <span>{isKhmer ? 'ផ្ទាំងស្តុកទំនិញ' : 'View Inventory Tab'}</span>
                 <ArrowUpRight className="w-3 h-3" />
@@ -2368,29 +2404,29 @@ export const ManagementReports = () => {
             </div>
 
             {lowStockIngredients.length > 0 ? (
-              <div className="p-4 rounded-2xl bg-stone-950/70 border border-rose-900/40 space-y-3">
+              <div className="p-4 rounded-2xl bg-white shadow-xs border border-rose-900/40 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-rose-400" />
+                    <AlertTriangle className="w-4 h-4 text-rose-700" />
                     <span className="text-xs font-bold text-rose-300">
                       {isKhmer ? `មានវត្ថុធាតុដើម ${lowStockIngredients.length} មុខជិតអស់ពីស្តុក (ត្រូវបញ្ជាទិញបន្ថែម)` : `${lowStockIngredients.length} Raw Materials Low on Stock (Reorder Needed)`}
                     </span>
                   </div>
-                  <span className="text-[10px] text-rose-400 bg-rose-950/80 px-2 py-0.5 rounded-full border border-rose-800 font-bold">
+                  <span className="text-[10px] text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200 font-bold">
                     Action Required
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                   {lowStockIngredients.slice(0, 6).map((ing, idx) => (
-                    <div key={idx} className="p-3 rounded-xl bg-stone-900/80 border border-stone-800 flex items-center justify-between">
+                    <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                       <div>
-                        <h5 className="text-xs font-bold text-stone-200">{ing.name}</h5>
-                        <p className="text-[10px] text-stone-500 font-mono">
-                          {isKhmer ? 'ស្តុកបច្ចុប្បន្ន' : 'In Stock'}: <span className="text-rose-400 font-bold">{ing.stock} {ing.unit}</span> (Min: {ing.minThreshold || 5})
+                        <h5 className="text-xs font-bold text-slate-800">{ing.name}</h5>
+                        <p className="text-[10px] text-slate-400 font-mono">
+                          {isKhmer ? 'ស្តុកបច្ចុប្បន្ន' : 'In Stock'}: <span className="text-rose-700 font-bold">{ing.stock} {ing.unit}</span> (Min: {ing.minThreshold || 5})
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-lg bg-rose-950/80 text-rose-400 border border-rose-800 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
                         {isKhmer ? 'ជិតអស់' : 'Low Stock'}
                       </span>
                     </div>
@@ -2398,14 +2434,14 @@ export const ManagementReports = () => {
                 </div>
               </div>
             ) : (
-              <div className="p-3.5 rounded-2xl bg-stone-950/70 border border-emerald-900/40 flex items-center justify-between">
+              <div className="p-3.5 rounded-2xl bg-white shadow-xs border border-emerald-900/40 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs font-semibold text-emerald-300">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                  <span className="text-xs font-semibold text-emerald-800">
                     {isKhmer ? 'ស្តុកវត្ថុធាតុដើមមានសុវត្ថិភាព ១០០% - គ្មានវត្ថុធាតុដើមខ្វះខាតក្នុងប្រតិបត្តិការទេ' : 'Raw inventory is 100% optimal - No critical shortages detected'}
                   </span>
                 </div>
-                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-800">
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                   Optimal
                 </span>
               </div>
@@ -2415,14 +2451,14 @@ export const ManagementReports = () => {
           {/* ======================================================================= */}
           {/* SECTION 8: EXECUTIVE SUMMARY SIGN-OFF & QUICK ACTIONS FOOTER */}
           {/* ======================================================================= */}
-          <div className="p-4 rounded-2xl bg-stone-950/90 border border-stone-800 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+          <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-3 shadow-xl">
             <div className="flex items-center gap-3">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
               <div>
-                <span className="text-xs font-bold text-stone-200 block">
+                <span className="text-xs font-bold text-slate-800 block">
                   {isKhmer ? 'របាយការណ៍អាជីវកម្មសង្ខេប ១ទំព័រពេញលេញ (1-Page Consolidated Executive Report)' : 'Consolidated 1-Page Coffee Shop Executive Business Report'}
                 </span>
-                <span className="text-[10px] text-stone-500 font-mono">
+                <span className="text-[10px] text-slate-400 font-mono">
                   {isKhmer ? `សវនកម្មដោយ៖ ${user?.name || 'Manager'} • ម៉ោង៖ ${new Date().toLocaleTimeString()}` : `Audited by: ${user?.name || 'Manager'} • Time: ${new Date().toLocaleTimeString()}`}
                 </span>
               </div>
@@ -2435,7 +2471,7 @@ export const ManagementReports = () => {
                   soundService.playBeepSound();
                   setIsPrintPreviewOpen(true);
                 }}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 hover:border-cyan-500 text-cyan-400 font-bold text-xs transition cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-cyan-500 text-cyan-700 font-bold text-xs transition cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>{isKhmer ? 'បោះពុម្ព ១ទំព័រ A4' : 'Print 1-Page A4'}</span>
@@ -2444,7 +2480,7 @@ export const ManagementReports = () => {
               <button
                 type="button"
                 onClick={() => exportToExcel('all')}
-                className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 text-emerald-300 font-bold text-xs transition cursor-pointer shadow-sm"
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-900 border border-emerald-200 text-emerald-800 font-bold text-xs transition cursor-pointer shadow-sm"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" />
                 <span>{isKhmer ? 'នាំចេញ Excel (.xlsx)' : 'Download Excel (.xlsx)'}</span>
@@ -2462,47 +2498,47 @@ export const ManagementReports = () => {
         <div className="space-y-4 animate-fade-in">
           {/* Sales Ledger Breakdown Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800">
-              <span className="text-[10px] font-bold text-stone-400 uppercase">{isKhmer ? 'ចំណូលដុល' : 'Gross Sales'}</span>
-              <p className="text-xl font-bold font-mono text-stone-100">${grossSales.toFixed(2)}</p>
-              <span className="text-[10px] text-stone-500 font-mono">៛{Math.round(grossSales * 4100).toLocaleString()}</span>
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200">
+              <span className="text-[10px] font-bold text-slate-500 uppercase">{isKhmer ? 'ចំណូលដុល' : 'Gross Sales'}</span>
+              <p className="text-xl font-bold font-mono text-slate-900">${grossSales.toFixed(2)}</p>
+              <span className="text-[10px] text-slate-400 font-mono">៛{Math.round(grossSales * 4100).toLocaleString()}</span>
             </div>
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800">
-              <span className="text-[10px] font-bold text-rose-400 uppercase">{isKhmer ? 'បញ្ចុះតម្លៃ' : 'Discounts'}</span>
-              <p className="text-xl font-bold font-mono text-rose-400">-${totalDiscounts.toFixed(2)}</p>
-              <span className="text-[10px] text-stone-500 font-mono">៛{Math.round(totalDiscounts * 4100).toLocaleString()}</span>
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200">
+              <span className="text-[10px] font-bold text-rose-700 uppercase">{isKhmer ? 'បញ្ចុះតម្លៃ' : 'Discounts'}</span>
+              <p className="text-xl font-bold font-mono text-rose-700">-${totalDiscounts.toFixed(2)}</p>
+              <span className="text-[10px] text-slate-400 font-mono">៛{Math.round(totalDiscounts * 4100).toLocaleString()}</span>
             </div>
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800">
-              <span className="text-[10px] font-bold text-amber-400 uppercase">{isKhmer ? 'ពន្ធអាករ (8%)' : 'Tax (VAT 8%)'}</span>
-              <p className="text-xl font-bold font-mono text-amber-400">${totalTax.toFixed(2)}</p>
-              <span className="text-[10px] text-stone-500 font-mono">៛{Math.round(totalTax * 4100).toLocaleString()}</span>
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200">
+              <span className="text-[10px] font-bold text-amber-700 uppercase">{isKhmer ? 'ពន្ធអាករ (8%)' : 'Tax (VAT 8%)'}</span>
+              <p className="text-xl font-bold font-mono text-amber-700">${totalTax.toFixed(2)}</p>
+              <span className="text-[10px] text-slate-400 font-mono">៛{Math.round(totalTax * 4100).toLocaleString()}</span>
             </div>
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-emerald-900/60">
-              <span className="text-[10px] font-bold text-emerald-400 uppercase">{isKhmer ? 'ចំណូលសុទ្ធ' : 'Net Sales'}</span>
-              <p className="text-xl font-bold font-mono text-emerald-400">${netSales.toFixed(2)}</p>
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-emerald-900/60">
+              <span className="text-[10px] font-bold text-emerald-700 uppercase">{isKhmer ? 'ចំណូលសុទ្ធ' : 'Net Sales'}</span>
+              <p className="text-xl font-bold font-mono text-emerald-700">${netSales.toFixed(2)}</p>
               <span className="text-[10px] text-emerald-500 font-mono">៛{Math.round(netSales * 4100).toLocaleString()}</span>
             </div>
           </div>
 
           {/* Search & Filter Bar for Orders */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-stone-950/70 border border-stone-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-white shadow-xs border border-slate-200">
             <div className="relative flex-1 max-w-sm">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 placeholder={isKhmer ? 'ស្វែងរកតាមលេខវិក្កយបត្រ, ភ្ញៀវ ឬបុគ្គលិក...' : 'Search receipt ID, guest, or cashier...'}
                 value={salesSearch}
                 onChange={(e) => setSalesSearch(e.target.value)}
-                className="w-full bg-stone-900 border border-stone-700 rounded-xl pl-9 pr-3 py-1.5 text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500"
               />
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-stone-400 font-bold">{isKhmer ? 'វិធីសាស្ត្រទូទាត់:' : 'Payment:'}</span>
+              <span className="text-[11px] text-slate-500 font-bold">{isKhmer ? 'វិធីសាស្ត្រទូទាត់:' : 'Payment:'}</span>
               <select
                 value={salesPaymentFilter}
                 onChange={(e) => setSalesPaymentFilter(e.target.value)}
-                className="bg-stone-900 border border-stone-800 rounded-xl px-2.5 py-1.5 text-xs text-stone-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
               >
                 <option value="ALL">{isKhmer ? 'ទាំងអស់ (All)' : 'All Payments'}</option>
                 <option value="CASH">{isKhmer ? 'សាច់ប្រាក់ (Cash)' : 'Cash'}</option>
@@ -2513,11 +2549,11 @@ export const ManagementReports = () => {
           </div>
 
           {/* Orders Audit Ledger Table */}
-          <div className="rounded-2xl bg-stone-950/70 border border-stone-800 overflow-hidden shadow-xl">
+          <div className="rounded-2xl bg-white shadow-xs border border-slate-200 overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-stone-800 text-stone-400 text-[10px] uppercase font-bold bg-stone-900/50">
+                  <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold bg-slate-50">
                     <th className="py-2.5 px-3">Receipt #</th>
                     <th className="py-2.5 px-3">{isKhmer ? 'ភ្ញៀវ' : 'Customer'}</th>
                     <th className="py-2.5 px-3">{isKhmer ? 'បុគ្គលិក' : 'Cashier'}</th>
@@ -2529,35 +2565,35 @@ export const ManagementReports = () => {
                     <th className="py-2.5 px-3 text-center">{isKhmer ? 'ស្ថានភាព' : 'Status'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-800/60 font-medium">
+                <tbody className="divide-y divide-slate-200 font-medium">
                   {filteredOrders.slice(0, ordersPageLimit).map((o, idx) => {
                     const payMethod = o.paymentMethod === 'QR_CODE' ? 'KHQR' : (o.paymentMethod || 'CASH');
                     return (
-                      <tr key={idx} className="hover:bg-stone-900/60 transition">
-                        <td className="py-2.5 px-3 font-mono font-bold text-amber-400">{o.id}</td>
-                        <td className="py-2.5 px-3 text-stone-200">{o.customerName || 'Walk-in Guest'}</td>
-                        <td className="py-2.5 px-3 text-stone-400 text-[11px]">{o.cashierName || 'Liam Vance'}</td>
+                      <tr key={idx} className="hover:bg-slate-50 transition">
+                        <td className="py-2.5 px-3 font-mono font-bold text-amber-700">{o.id}</td>
+                        <td className="py-2.5 px-3 text-slate-800">{o.customerName || 'Walk-in Guest'}</td>
+                        <td className="py-2.5 px-3 text-slate-500 text-[11px]">{o.cashierName || 'Liam Vance'}</td>
                         <td className="py-2.5 px-3">
-                          <span className="px-2 py-0.5 rounded-md bg-stone-900 border border-stone-800 text-[10px] text-stone-300 font-bold">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-[10px] text-slate-700 font-bold">
                             {o.orderType || 'DINE_IN'}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-stone-300 max-w-[200px] truncate">
+                        <td className="py-2.5 px-3 text-slate-700 max-w-[200px] truncate">
                           {(o.items || []).map(it => `${it.productName || it.name} x${it.quantity}`).join(', ')}
                         </td>
                         <td className="py-2.5 px-3">
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                            payMethod === 'CASH' ? 'bg-emerald-950 text-emerald-400 border-emerald-800' :
+                            payMethod === 'CASH' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                             payMethod === 'KHQR' ? 'bg-pink-950 text-pink-400 border-pink-800' :
-                            'bg-sky-950 text-sky-400 border-sky-800'
+                            'bg-sky-50 text-sky-700 border-sky-200'
                           }`}>
                             {payMethod}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-stone-100">${(o.total || 0).toFixed(2)}</td>
-                        <td className="py-2.5 px-3 text-right font-mono text-stone-400">៛{Math.round((o.total || 0) * 4100).toLocaleString()}</td>
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${(o.total || 0).toFixed(2)}</td>
+                        <td className="py-2.5 px-3 text-right font-mono text-slate-500">៛{Math.round((o.total || 0) * 4100).toLocaleString()}</td>
                         <td className="py-2.5 px-3 text-center">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
                             PAID
                           </span>
                         </td>
@@ -2567,7 +2603,7 @@ export const ManagementReports = () => {
                 </tbody>
               </table>
             </div>
-            <div className="p-3 border-t border-stone-800 flex items-center justify-between text-xs text-stone-400">
+            <div className="p-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
               <span>
                 {isKhmer 
                   ? `បង្ហាញ ${Math.min(ordersPageLimit, filteredOrders.length)} នៃ ${filteredOrders.length} វិក្កយបត្រ` 
@@ -2576,7 +2612,7 @@ export const ManagementReports = () => {
               <button
                 type="button"
                 onClick={() => setOrdersPageLimit(prev => prev >= 1000 ? 15 : 1000)}
-                className="px-3 py-1 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-400 font-bold cursor-pointer transition border border-stone-800"
+                className="px-3 py-1 rounded-xl bg-slate-50 hover:bg-slate-100 text-amber-700 font-bold cursor-pointer transition border border-slate-200"
               >
                 {ordersPageLimit >= 1000 ? (isKhmer ? 'បង្រួមត្រឹម ១៥' : 'Show Top 15 Only') : (isKhmer ? 'បង្ហាញទាំងអស់' : 'Show All Orders')}
               </button>
@@ -2594,31 +2630,31 @@ export const ManagementReports = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* 1st Place - Gold */}
             {filteredProducts[0] && (
-              <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-950/40 via-stone-950/70 to-stone-950/90 border-2 border-amber-500/60 shadow-xl relative overflow-hidden group">
+              <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-50 via-white to-amber-50/40 border-2 border-amber-300 shadow-sm relative overflow-hidden group">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                    <Crown className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 border border-amber-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                    <Crown className="w-3.5 h-3.5 text-amber-700" />
                     <span>#1 {isKhmer ? 'លក់ដាច់បំផុត (មាស)' : 'Top Seller (Gold)'}</span>
                   </span>
                   <span className="text-xl">🥇</span>
                 </div>
                 <div className="mt-3">
-                  <h4 className="text-base font-black text-stone-100 group-hover:text-amber-300 transition truncate">{filteredProducts[0].name}</h4>
-                  <p className="text-[11px] text-stone-400">{filteredProducts[0].category}</p>
+                  <h4 className="text-base font-black text-slate-900 group-hover:text-amber-800 transition truncate">{filteredProducts[0].name}</h4>
+                  <p className="text-[11px] text-slate-500">{filteredProducts[0].category}</p>
                 </div>
-                <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                   <div>
-                    <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
-                    <p className="text-sm font-black text-amber-400 font-mono">{filteredProducts[0].unitsSold || 0}</p>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
+                    <p className="text-sm font-black text-amber-700 font-mono">{filteredProducts[0].unitsSold || 0}</p>
                   </div>
                   <div>
-                    <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
-                    <p className="text-sm font-black text-stone-200 font-mono">${(filteredProducts[0].revenue || ((filteredProducts[0].retailPrice || 0) * (filteredProducts[0].unitsSold || 0))).toFixed(2)}</p>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
+                    <p className="text-sm font-black text-slate-800 font-mono">${(filteredProducts[0].revenue || ((filteredProducts[0].retailPrice || 0) * (filteredProducts[0].unitsSold || 0))).toFixed(2)}</p>
                   </div>
                   <div>
-                    <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណេញ' : 'Profit'}</span>
-                    <p className="text-sm font-black text-emerald-400 font-mono">${(filteredProducts[0].grossProfit || 0).toFixed(2)}</p>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណេញ' : 'Profit'}</span>
+                    <p className="text-sm font-black text-emerald-700 font-mono">${(filteredProducts[0].grossProfit || 0).toFixed(2)}</p>
                   </div>
                 </div>
               </div>
@@ -2626,30 +2662,30 @@ export const ManagementReports = () => {
 
             {/* 2nd Place - Silver */}
             {filteredProducts[1] && (
-              <div className="p-4 rounded-2xl bg-gradient-to-b from-stone-850/50 via-stone-950/70 to-stone-950/90 border border-stone-700/80 shadow-lg relative overflow-hidden group">
+              <div className="p-4 rounded-2xl bg-gradient-to-b from-slate-100 via-white to-slate-50 border border-slate-200 shadow-xs relative overflow-hidden group">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full bg-stone-700/40 text-stone-300 border border-stone-600 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                    <Award className="w-3.5 h-3.5 text-stone-300" />
+                  <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                    <Award className="w-3.5 h-3.5 text-slate-700" />
                     <span>#2 {isKhmer ? 'ចំណាត់ថ្នាក់ទី២ (ប្រាក់)' : 'Runner Up (Silver)'}</span>
                   </span>
                   <span className="text-xl">🥈</span>
                 </div>
                 <div className="mt-3">
-                  <h4 className="text-base font-black text-stone-200 group-hover:text-stone-100 transition truncate">{filteredProducts[1].name}</h4>
-                  <p className="text-[11px] text-stone-400">{filteredProducts[1].category}</p>
+                  <h4 className="text-base font-black text-slate-800 group-hover:text-slate-900 transition truncate">{filteredProducts[1].name}</h4>
+                  <p className="text-[11px] text-slate-500">{filteredProducts[1].category}</p>
                 </div>
-                <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                   <div>
-                    <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
-                    <p className="text-sm font-black text-stone-200 font-mono">{filteredProducts[1].unitsSold || 0}</p>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
+                    <p className="text-sm font-black text-slate-800 font-mono">{filteredProducts[1].unitsSold || 0}</p>
                   </div>
                   <div>
-                    <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
-                    <p className="text-sm font-black text-stone-200 font-mono">${(filteredProducts[1].revenue || ((filteredProducts[1].retailPrice || 0) * (filteredProducts[1].unitsSold || 0))).toFixed(2)}</p>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
+                    <p className="text-sm font-black text-slate-800 font-mono">${(filteredProducts[1].revenue || ((filteredProducts[1].retailPrice || 0) * (filteredProducts[1].unitsSold || 0))).toFixed(2)}</p>
                   </div>
                   <div>
-                    <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ភាគរយ' : 'Margin'}</span>
-                    <p className="text-sm font-black text-emerald-400 font-mono">{filteredProducts[1].profitMarginPct || 70}%</p>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ភាគរយ' : 'Margin'}</span>
+                    <p className="text-sm font-black text-emerald-700 font-mono">{filteredProducts[1].profitMarginPct || 70}%</p>
                   </div>
                 </div>
               </div>
@@ -2657,45 +2693,45 @@ export const ManagementReports = () => {
 
             {/* 3rd Place - Bronze */}
             {filteredProducts[2] && (
-              <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-950/20 via-stone-950/70 to-stone-950/90 border border-amber-800/40 shadow-lg relative overflow-hidden group">
+              <div className="p-4 rounded-2xl bg-gradient-to-b from-orange-50 via-white to-orange-50/40 border border-orange-200 shadow-xs relative overflow-hidden group">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-900/20 text-amber-400 border border-amber-800 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-900/20 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
                     <Flame className="w-3.5 h-3.5 text-amber-500" />
                     <span>#3 {isKhmer ? 'ចំណាត់ថ្នាក់ទី៣ (សំរឹទ្ធ)' : 'Third Place (Bronze)'}</span>
                   </span>
                   <span className="text-xl">🥉</span>
                 </div>
                 <div className="mt-3">
-                  <h4 className="text-base font-black text-stone-200 group-hover:text-amber-200 transition truncate">{filteredProducts[2].name}</h4>
-                  <p className="text-[11px] text-stone-400">{filteredProducts[2].category}</p>
+                  <h4 className="text-base font-black text-slate-800 group-hover:text-amber-200 transition truncate">{filteredProducts[2].name}</h4>
+                  <p className="text-[11px] text-slate-500">{filteredProducts[2].category}</p>
                 </div>
-                <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                   <div>
-                    <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
-                    <p className="text-sm font-black text-stone-200 font-mono">{filteredProducts[2].unitsSold || 0}</p>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'កែវ' : 'Units'}</span>
+                    <p className="text-sm font-black text-slate-800 font-mono">{filteredProducts[2].unitsSold || 0}</p>
                   </div>
                   <div>
-                    <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
-                    <p className="text-sm font-black text-stone-200 font-mono">${(filteredProducts[2].revenue || ((filteredProducts[2].retailPrice || 0) * (filteredProducts[2].unitsSold || 0))).toFixed(2)}</p>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Revenue'}</span>
+                    <p className="text-sm font-black text-slate-800 font-mono">${(filteredProducts[2].revenue || ((filteredProducts[2].retailPrice || 0) * (filteredProducts[2].unitsSold || 0))).toFixed(2)}</p>
                   </div>
                   <div>
-                    <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ភាគរយ' : 'Margin'}</span>
-                    <p className="text-sm font-black text-emerald-400 font-mono">{filteredProducts[2].profitMarginPct || 70}%</p>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ភាគរយ' : 'Margin'}</span>
+                    <p className="text-sm font-black text-emerald-700 font-mono">{filteredProducts[2].profitMarginPct || 70}%</p>
                   </div>
                 </div>
               </div>
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-stone-950/70 border border-stone-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-white shadow-xs border border-slate-200">
             <div className="relative flex-1 max-w-sm">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 placeholder={isKhmer ? 'ស្វែងរកទំនិញ ឬប្រភេទ...' : 'Search item or category...'}
                 value={productSearch}
                 onChange={(e) => setProductSearch(e.target.value)}
-                className="w-full bg-stone-900 border border-stone-700 rounded-xl pl-9 pr-3 py-1.5 text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500"
               />
             </div>
 
@@ -2703,7 +2739,7 @@ export const ManagementReports = () => {
               <select
                 value={productCategoryFilter}
                 onChange={(e) => setProductCategoryFilter(e.target.value)}
-                className="bg-stone-900 border border-stone-800 rounded-xl px-2.5 py-1.5 text-xs text-stone-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
               >
                 <option value="ALL">{isKhmer ? 'គ្រប់ប្រភេទ (All Categories)' : 'All Categories'}</option>
                 {(categories || []).map((c, idx) => {
@@ -2715,7 +2751,7 @@ export const ManagementReports = () => {
               <select
                 value={productSort}
                 onChange={(e) => setProductSort(e.target.value)}
-                className="bg-stone-900 border border-stone-800 rounded-xl px-2.5 py-1.5 text-xs text-stone-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
               >
                 <option value="units">{isKhmer ? 'ចំនួនលក់ (Units)' : 'Units Sold'}</option>
                 <option value="revenue">{isKhmer ? 'ចំណូលសរុប (Revenue)' : 'Revenue'}</option>
@@ -2725,11 +2761,11 @@ export const ManagementReports = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-stone-950/70 border border-stone-800 overflow-hidden shadow-xl">
+          <div className="rounded-2xl bg-white shadow-xs border border-slate-200 overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-stone-800 text-stone-400 text-[10px] uppercase font-bold bg-stone-900/50">
+                  <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold bg-slate-50">
                     <th className="py-2.5 px-3">#</th>
                     <th className="py-2.5 px-3">{isKhmer ? 'ឈ្មោះទំនិញ' : 'Product Name'}</th>
                     <th className="py-2.5 px-3">{isKhmer ? 'ប្រភេទ' : 'Category'}</th>
@@ -2741,7 +2777,7 @@ export const ManagementReports = () => {
                     <th className="py-2.5 px-3 text-right">{isKhmer ? 'ភាគរយចំណេញ' : 'Margin %'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-800/60 font-medium">
+                <tbody className="divide-y divide-slate-200 font-medium">
                   {filteredProducts.slice(0, productPageLimit).map((p, idx) => {
                     const price = p.retailPrice || p.unitPrice || 0;
                     const units = p.unitsSold || 0;
@@ -2751,17 +2787,17 @@ export const ManagementReports = () => {
                     const margin = p.profitMarginPct || p.marginPercentage || 70;
 
                     return (
-                      <tr key={idx} className="hover:bg-stone-900/60 transition">
-                        <td className="py-2.5 px-3 text-stone-500 font-mono text-[11px]">{idx + 1}</td>
-                        <td className="py-2.5 px-3 font-bold text-stone-200">{p.name}</td>
-                        <td className="py-2.5 px-3 text-stone-400 text-[11px]">{p.category}</td>
-                        <td className="py-2.5 px-3 text-right font-mono text-stone-300">${price.toFixed(2)}</td>
-                        <td className="py-2.5 px-3 text-center font-bold text-amber-400 font-mono">{units}</td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-stone-100">${rev.toFixed(2)}</td>
-                        <td className="py-2.5 px-3 text-right font-mono text-stone-400">${cost.toFixed(2)}</td>
-                        <td className="py-2.5 px-3 text-right font-mono text-emerald-400 font-bold">${profit.toFixed(2)}</td>
+                      <tr key={idx} className="hover:bg-slate-50 transition">
+                        <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
+                        <td className="py-2.5 px-3 font-bold text-slate-800">{p.name}</td>
+                        <td className="py-2.5 px-3 text-slate-500 text-[11px]">{p.category}</td>
+                        <td className="py-2.5 px-3 text-right font-mono text-slate-700">${price.toFixed(2)}</td>
+                        <td className="py-2.5 px-3 text-center font-bold text-amber-700 font-mono">{units}</td>
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${rev.toFixed(2)}</td>
+                        <td className="py-2.5 px-3 text-right font-mono text-slate-500">${cost.toFixed(2)}</td>
+                        <td className="py-2.5 px-3 text-right font-mono text-emerald-700 font-bold">${profit.toFixed(2)}</td>
                         <td className="py-2.5 px-3 text-right font-mono">
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 text-[10px] font-bold border border-emerald-800">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
                             {margin}%
                           </span>
                         </td>
@@ -2772,12 +2808,12 @@ export const ManagementReports = () => {
               </table>
             </div>
 
-            <div className="p-3 border-t border-stone-800 flex items-center justify-between text-xs text-stone-400">
+            <div className="p-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
               <span>{isKhmer ? `បង្ហាញ ${Math.min(productPageLimit, filteredProducts.length)} នៃ ${filteredProducts.length} មុខទំនិញ` : `Showing ${Math.min(productPageLimit, filteredProducts.length)} of ${filteredProducts.length} items`}</span>
               <button
                 type="button"
                 onClick={() => setProductPageLimit(prev => prev >= 1000 ? 10 : 1000)}
-                className="px-3 py-1 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-400 font-bold cursor-pointer transition border border-stone-800"
+                className="px-3 py-1 rounded-xl bg-slate-50 hover:bg-slate-100 text-amber-700 font-bold cursor-pointer transition border border-slate-200"
               >
                 {productPageLimit >= 1000 ? (isKhmer ? 'បង្រួមត្រឹម ១០' : 'Show Top 10 Only') : (isKhmer ? 'បង្ហាញទាំងអស់' : 'Show All Items')}
               </button>
@@ -2794,36 +2830,36 @@ export const ManagementReports = () => {
           {/* All Category Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {categoryStats.map((c, idx) => (
-              <div key={idx} className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-2">
+              <div key={idx} className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-stone-200">{c.name}</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-950 text-amber-400 border border-amber-800">
+                  <span className="text-xs font-bold text-slate-800">{c.name}</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-50 text-amber-700 border border-amber-200">
                     {c.sharePct}% Share
                   </span>
                 </div>
-                <p className="text-xl font-bold font-mono text-emerald-400">${c.revenue.toFixed(2)}</p>
-                <div className="flex items-center justify-between text-[11px] text-stone-400 font-mono">
+                <p className="text-xl font-bold font-mono text-emerald-700">${c.revenue.toFixed(2)}</p>
+                <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono">
                   <span>{c.units} Units Sold</span>
                   <span>Avg: ${c.avgPrice}</span>
                 </div>
-                <div className="text-[10px] text-stone-500 truncate pt-1 border-t border-stone-800/80">
-                  Hero: <span className="text-stone-300 font-semibold">{c.topItem || 'N/A'}</span>
+                <div className="text-[10px] text-slate-400 truncate pt-1 border-t border-slate-200">
+                  Hero: <span className="text-slate-700 font-semibold">{c.topItem || 'N/A'}</span>
                 </div>
               </div>
             ))}
           </div>
 
           {/* Category Revenue Comparison Bar Chart */}
-          <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-3">
-            <h4 className="text-xs font-bold text-stone-200">
+          <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-3">
+            <h4 className="text-xs font-bold text-slate-800">
               {isKhmer ? 'ការប្រៀបធៀបចំណូលតាមក្រុមមុខទំនិញ (Category Revenue Share)' : 'Category Revenue & Department Distribution'}
             </h4>
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={categoryStats} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#292524" vertical={false} />
-                  <XAxis dataKey="name" stroke="#78716c" fontSize={10} tickLine={false} />
-                  <YAxis stroke="#78716c" fontSize={10} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                  <XAxis dataKey="name" stroke="#64748b" fontSize={10} tickLine={false} />
+                  <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
                   <Tooltip
                     contentStyle={{ backgroundColor: '#1c1917', borderColor: '#44403c', borderRadius: '12px', fontSize: '11px' }}
                     formatter={(val) => [`$${val}`, 'Revenue']}
@@ -2835,11 +2871,11 @@ export const ManagementReports = () => {
           </div>
 
           {/* Category Breakdown Table */}
-          <div className="rounded-2xl bg-stone-950/70 border border-stone-800 overflow-hidden shadow-xl">
+          <div className="rounded-2xl bg-white shadow-xs border border-slate-200 overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-stone-800 text-stone-400 text-[10px] uppercase font-bold bg-stone-900/50">
+                  <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold bg-slate-50">
                     <th className="py-2.5 px-3">#</th>
                     <th className="py-2.5 px-3">{isKhmer ? 'ក្រុមមុខទំនិញ' : 'Category'}</th>
                     <th className="py-2.5 px-3 text-center">{isKhmer ? 'មុខទំនិញក្នុងម៉ឺនុយ' : 'Items Count'}</th>
@@ -2850,17 +2886,17 @@ export const ManagementReports = () => {
                     <th className="py-2.5 px-3">{isKhmer ? 'ទំនិញលក់ដាច់ជាងគេ' : 'Top Selling Item'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-800/60 font-medium">
+                <tbody className="divide-y divide-slate-200 font-medium">
                   {categoryStats.map((c, idx) => (
-                    <tr key={idx} className="hover:bg-stone-900/60 transition">
-                      <td className="py-2.5 px-3 text-stone-500 font-mono text-[11px]">{idx + 1}</td>
-                      <td className="py-2.5 px-3 font-bold text-stone-200">{c.name}</td>
-                      <td className="py-2.5 px-3 text-center font-mono text-stone-400">{c.itemCount}</td>
-                      <td className="py-2.5 px-3 text-center font-bold text-amber-400 font-mono">{c.units}</td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-400">${c.revenue.toFixed(2)}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-400">៛{Math.round(c.revenue * 4100).toLocaleString()}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-300">{c.sharePct}%</td>
-                      <td className="py-2.5 px-3 text-stone-300 font-semibold">{c.topItem || 'N/A'}</td>
+                    <tr key={idx} className="hover:bg-slate-50 transition">
+                      <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
+                      <td className="py-2.5 px-3 font-bold text-slate-800">{c.name}</td>
+                      <td className="py-2.5 px-3 text-center font-mono text-slate-500">{c.itemCount}</td>
+                      <td className="py-2.5 px-3 text-center font-bold text-amber-700 font-mono">{c.units}</td>
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">${c.revenue.toFixed(2)}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-500">៛{Math.round(c.revenue * 4100).toLocaleString()}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-700">{c.sharePct}%</td>
+                      <td className="py-2.5 px-3 text-slate-700 font-semibold">{c.topItem || 'N/A'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -2877,21 +2913,21 @@ export const ManagementReports = () => {
         <div className="space-y-4 animate-fade-in">
           {/* Tender Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-emerald-900/60 space-y-2">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-emerald-900/60 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                <span className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
                   <Banknote className="w-4 h-4" />
                   <span>Physical Cash</span>
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-950 text-emerald-400 border border-emerald-800">
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                   {cashPct}%
                 </span>
               </div>
-              <p className="text-2xl font-bold font-mono text-emerald-400">${cashTotal.toFixed(2)}</p>
-              <p className="text-xs text-stone-400 font-mono">៛{Math.round(cashTotal * 4100).toLocaleString()}</p>
+              <p className="text-2xl font-bold font-mono text-emerald-700">${cashTotal.toFixed(2)}</p>
+              <p className="text-xs text-slate-500 font-mono">៛{Math.round(cashTotal * 4100).toLocaleString()}</p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-pink-900/60 space-y-2">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-pink-900/60 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-pink-400 flex items-center gap-1.5">
                   <QrCode className="w-4 h-4" />
@@ -2902,50 +2938,50 @@ export const ManagementReports = () => {
                 </span>
               </div>
               <p className="text-2xl font-bold font-mono text-pink-400">${khqrTotal.toFixed(2)}</p>
-              <p className="text-xs text-stone-400 font-mono">៛{Math.round(khqrTotal * 4100).toLocaleString()}</p>
+              <p className="text-xs text-slate-500 font-mono">៛{Math.round(khqrTotal * 4100).toLocaleString()}</p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-sky-900/60 space-y-2">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-sky-900/60 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-sky-400 flex items-center gap-1.5">
+                <span className="text-xs font-bold text-sky-700 flex items-center gap-1.5">
                   <CreditCard className="w-4 h-4" />
                   <span>Credit / Debit Card</span>
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-sky-950 text-sky-400 border border-sky-800">
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-sky-50 text-sky-700 border border-sky-200">
                   {cardPct}%
                 </span>
               </div>
-              <p className="text-2xl font-bold font-mono text-sky-400">${cardTotal.toFixed(2)}</p>
-              <p className="text-xs text-stone-400 font-mono">៛{Math.round(cardTotal * 4100).toLocaleString()}</p>
+              <p className="text-2xl font-bold font-mono text-sky-700">${cardTotal.toFixed(2)}</p>
+              <p className="text-xs text-slate-500 font-mono">៛{Math.round(cardTotal * 4100).toLocaleString()}</p>
             </div>
           </div>
 
           {/* Cashless Adoption KPI Banner */}
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-stone-950 via-stone-900 to-stone-950 border border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-50 via-white to-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h4 className="text-xs font-bold text-stone-200">
+              <h4 className="text-xs font-bold text-slate-800">
                 {isKhmer ? 'អត្រាការទូទាត់មិនប្រើសាច់ប្រាក់ (Cashless Adoption Rate)' : 'Store-Wide Cashless Adoption Rate'}
               </h4>
-              <p className="text-[11px] text-stone-400 mt-0.5">
+              <p className="text-[11px] text-slate-500 mt-0.5">
                 {isKhmer ? 'ការទូទាត់តាម KHQR & កាតធនាគារកាត់បន្ថយហានិភ័យកិបកេងសាច់ប្រាក់' : 'Bakong KHQR + Card payments minimize register shrinkage'}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-black font-mono text-amber-400">{cashlessRate}%</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-950 text-amber-400 border border-amber-800">
+              <span className="text-2xl font-black font-mono text-amber-700">{cashlessRate}%</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
                 High Adoption
               </span>
             </div>
           </div>
 
           {/* Shift Drawer Cash Reconciliation Ledger */}
-          <div className="rounded-2xl bg-stone-950/70 border border-stone-800 overflow-hidden shadow-xl">
-            <div className="p-3 border-b border-stone-800 bg-stone-900/50 flex items-center justify-between">
-              <h4 className="text-xs font-bold text-stone-200 flex items-center gap-2">
-                <Receipt className="w-4 h-4 text-emerald-400" />
+          <div className="rounded-2xl bg-white shadow-xs border border-slate-200 overflow-hidden shadow-xl">
+            <div className="p-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <h4 className="text-xs font-bold text-slate-800 flex items-center gap-2">
+                <Receipt className="w-4 h-4 text-emerald-700" />
                 <span>{isKhmer ? 'ប្រវត្តិផ្ទៀងផ្ទាត់ថតប្រាក់តាមវេន (Shift Register Cash Audit)' : 'Register Shifts & Drawer Cash Reconciliation'}</span>
               </h4>
-              <span className="text-[10px] text-stone-400">
+              <span className="text-[10px] text-slate-500">
                 {shifts?.length || 0} Shifts Logged
               </span>
             </div>
@@ -2953,7 +2989,7 @@ export const ManagementReports = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-stone-800 text-stone-400 text-[10px] uppercase font-bold bg-stone-900/30">
+                  <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold bg-slate-50">
                     <th className="py-2.5 px-3">Shift ID</th>
                     <th className="py-2.5 px-3">{isKhmer ? 'អ្នកគិតលុយ' : 'Cashier'}</th>
                     <th className="py-2.5 px-3">{isKhmer ? 'បើកវេន' : 'Opened At'}</th>
@@ -2965,10 +3001,10 @@ export const ManagementReports = () => {
                     <th className="py-2.5 px-3 text-center">{isKhmer ? 'ស្ថានភាព' : 'Status'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-800/60 font-medium">
+                <tbody className="divide-y divide-slate-200 font-medium">
                   {(shifts || []).length === 0 ? (
                     <tr>
-                      <td colSpan="9" className="py-6 text-center text-stone-500 text-xs">
+                      <td colSpan="9" className="py-6 text-center text-slate-400 text-xs">
                         {isKhmer ? 'មិនទាន់មានប្រវត្តិបិទវេននៅឡើយទេ' : 'No closed shifts recorded yet'}
                       </td>
                     </tr>
@@ -2976,26 +3012,26 @@ export const ManagementReports = () => {
                     (shifts || []).map((sh, idx) => {
                       const variance = (sh.actualCash && sh.expectedCash) ? (sh.actualCash - sh.expectedCash) : 0;
                       return (
-                        <tr key={idx} className="hover:bg-stone-900/60 transition">
-                          <td className="py-2.5 px-3 font-mono font-bold text-amber-400">{sh.id}</td>
-                          <td className="py-2.5 px-3 text-stone-200">{sh.cashierName || 'Liam Vance'}</td>
-                          <td className="py-2.5 px-3 text-stone-400 text-[11px]">{sh.openedAt ? new Date(sh.openedAt).toLocaleTimeString() : 'N/A'}</td>
-                          <td className="py-2.5 px-3 text-stone-400 text-[11px]">{sh.closedAt ? new Date(sh.closedAt).toLocaleTimeString() : 'Active'}</td>
-                          <td className="py-2.5 px-3 text-right font-mono text-stone-300">${(sh.startingFloat || 0).toFixed(2)}</td>
-                          <td className="py-2.5 px-3 text-right font-mono text-stone-300">${(sh.expectedCash || 0).toFixed(2)}</td>
-                          <td className="py-2.5 px-3 text-right font-mono font-bold text-stone-100">${(sh.actualCash || sh.expectedCash || 0).toFixed(2)}</td>
+                        <tr key={idx} className="hover:bg-slate-50 transition">
+                          <td className="py-2.5 px-3 font-mono font-bold text-amber-700">{sh.id}</td>
+                          <td className="py-2.5 px-3 text-slate-800">{sh.cashierName || 'Liam Vance'}</td>
+                          <td className="py-2.5 px-3 text-slate-500 text-[11px]">{sh.openedAt ? new Date(sh.openedAt).toLocaleTimeString() : 'N/A'}</td>
+                          <td className="py-2.5 px-3 text-slate-500 text-[11px]">{sh.closedAt ? new Date(sh.closedAt).toLocaleTimeString() : 'Active'}</td>
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-700">${(sh.startingFloat || 0).toFixed(2)}</td>
+                          <td className="py-2.5 px-3 text-right font-mono text-slate-700">${(sh.expectedCash || 0).toFixed(2)}</td>
+                          <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${(sh.actualCash || sh.expectedCash || 0).toFixed(2)}</td>
                           <td className="py-2.5 px-3 text-right font-mono">
                             <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                              variance === 0 ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
-                              variance > 0 ? 'bg-sky-950 text-sky-400 border border-sky-800' :
-                              'bg-rose-950 text-rose-400 border border-rose-800'
+                              variance === 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                              variance > 0 ? 'bg-sky-50 text-sky-700 border border-sky-200' :
+                              'bg-rose-50 text-rose-700 border border-rose-200'
                             }`}>
                               {variance >= 0 ? `+$${variance.toFixed(2)}` : `-$${Math.abs(variance).toFixed(2)}`}
                             </span>
                           </td>
                           <td className="py-2.5 px-3 text-center">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                              sh.status === 'CLOSED' ? 'bg-stone-800 text-stone-300' : 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                              sh.status === 'CLOSED' ? 'bg-slate-100 text-slate-700' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             }`}>
                               {sh.status || 'CLOSED'}
                             </span>
@@ -3018,45 +3054,45 @@ export const ManagementReports = () => {
         <div className="space-y-4 animate-fade-in">
           {/* Rush Period Insight Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-amber-900/50 space-y-1">
-              <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wide">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-amber-900/50 space-y-1">
+              <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wide">
                 Morning Rush (8:00 - 10:00 AM)
               </span>
-              <p className="text-xl font-bold font-mono text-stone-100">Peak Coffee Volume</p>
-              <p className="text-xs text-stone-400">Breakfast & grab-and-go espresso rush</p>
+              <p className="text-xl font-bold font-mono text-slate-900">Peak Coffee Volume</p>
+              <p className="text-xs text-slate-500">Breakfast & grab-and-go espresso rush</p>
             </div>
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-emerald-900/50 space-y-1">
-              <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wide">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-emerald-900/50 space-y-1">
+              <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wide">
                 Midday Lunch Rush (11:30 - 1:30 PM)
               </span>
-              <p className="text-xl font-bold font-mono text-stone-100">Max Ticket Value</p>
-              <p className="text-xs text-stone-400">Pastry combos, dine-in & cold brews</p>
+              <p className="text-xl font-bold font-mono text-slate-900">Max Ticket Value</p>
+              <p className="text-xs text-slate-500">Pastry combos, dine-in & cold brews</p>
             </div>
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-sky-900/50 space-y-1">
-              <span className="text-[10px] font-bold text-sky-400 uppercase tracking-wide">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-sky-900/50 space-y-1">
+              <span className="text-[10px] font-bold text-sky-700 uppercase tracking-wide">
                 Afternoon Refresh (2:30 - 4:00 PM)
               </span>
-              <p className="text-xl font-bold font-mono text-stone-100">Secondary Boost</p>
-              <p className="text-xs text-stone-400">Boba, flavored teas & artisan bakery</p>
+              <p className="text-xl font-bold font-mono text-slate-900">Secondary Boost</p>
+              <p className="text-xs text-slate-500">Boba, flavored teas & artisan bakery</p>
             </div>
           </div>
 
           {/* Peak Hour Rush Chart */}
-          <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-3">
+          <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-stone-200">
+              <h4 className="text-xs font-bold text-slate-800">
                 {isKhmer ? 'ការចែកចាយម៉ោងលក់ & ចំនួនភ្ញៀវ (Hourly Rush Demand Curve)' : 'Hourly Sales Volume & Customer Ticket Distribution'}
               </h4>
-              <span className="text-[10px] font-bold text-amber-400 bg-amber-950 px-2 py-0.5 rounded-full border border-amber-800">
+              <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                 8 AM - 5 PM
               </span>
             </div>
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={peakHourData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#292524" vertical={false} />
-                  <XAxis dataKey="hour" stroke="#78716c" fontSize={10} tickLine={false} />
-                  <YAxis stroke="#78716c" fontSize={10} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                  <XAxis dataKey="hour" stroke="#64748b" fontSize={10} tickLine={false} />
+                  <YAxis stroke="#64748b" fontSize={10} tickLine={false} />
                   <Tooltip
                     contentStyle={{ backgroundColor: '#1c1917', borderColor: '#44403c', borderRadius: '12px', fontSize: '11px' }}
                     formatter={(val) => [`$${val}`, 'Sales']}
@@ -3068,11 +3104,11 @@ export const ManagementReports = () => {
           </div>
 
           {/* Hourly Staffing Recommendations Table */}
-          <div className="rounded-2xl bg-stone-950/70 border border-stone-800 overflow-hidden shadow-xl">
+          <div className="rounded-2xl bg-white shadow-xs border border-slate-200 overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-stone-800 text-stone-400 text-[10px] uppercase font-bold bg-stone-900/50">
+                  <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold bg-slate-50">
                     <th className="py-2.5 px-3">Hour Slot</th>
                     <th className="py-2.5 px-3 text-right">{isKhmer ? 'ចំណូលលក់ ($)' : 'Sales Volume ($)'}</th>
                     <th className="py-2.5 px-3 text-right">{isKhmer ? 'ចំណូល (៛)' : 'Sales (KHR)'}</th>
@@ -3081,22 +3117,22 @@ export const ManagementReports = () => {
                     <th className="py-2.5 px-3 text-center">{isKhmer ? 'បុគ្គលិកណែនាំ' : 'Recommended Staff'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-800/60 font-medium">
+                <tbody className="divide-y divide-slate-200 font-medium">
                   {peakHourData.map((h, idx) => {
                     const sales = h.sales || 0;
                     const tickets = h.tickets || 0;
                     const avg = tickets > 0 ? (sales / tickets).toFixed(2) : '0.00';
                     return (
-                      <tr key={idx} className="hover:bg-stone-900/60 transition">
-                        <td className="py-2.5 px-3 font-bold text-stone-200">{h.hour}</td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-amber-400">${sales.toFixed(2)}</td>
-                        <td className="py-2.5 px-3 text-right font-mono text-stone-400">៛{Math.round(sales * 4100).toLocaleString()}</td>
-                        <td className="py-2.5 px-3 text-center font-mono text-stone-300">{tickets}</td>
-                        <td className="py-2.5 px-3 text-right font-mono text-stone-300">${avg}</td>
+                      <tr key={idx} className="hover:bg-slate-50 transition">
+                        <td className="py-2.5 px-3 font-bold text-slate-800">{h.hour}</td>
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-amber-700">${sales.toFixed(2)}</td>
+                        <td className="py-2.5 px-3 text-right font-mono text-slate-500">៛{Math.round(sales * 4100).toLocaleString()}</td>
+                        <td className="py-2.5 px-3 text-center font-mono text-slate-700">{tickets}</td>
+                        <td className="py-2.5 px-3 text-right font-mono text-slate-700">${avg}</td>
                         <td className="py-2.5 px-3 text-center">
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            h.recommendedStaff >= 3 ? 'bg-amber-950 text-amber-400 border border-amber-800' :
-                            'bg-stone-850 text-stone-300 border border-stone-700'
+                            h.recommendedStaff >= 3 ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                            'bg-slate-100 text-slate-700 border border-slate-200'
                           }`}>
                             {h.recommendedStaff >= 3 ? '3 Staff (Peak Rush)' : `${h.recommendedStaff || 2} Staff`}
                           </span>
@@ -3118,28 +3154,28 @@ export const ManagementReports = () => {
         <div className="space-y-4 animate-fade-in">
           {/* Target Benchmark KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-1">
-              <span className="text-[10px] font-bold text-stone-400 uppercase">Store COGS Ratio</span>
-              <p className="text-2xl font-black font-mono text-amber-400">{overallCogsPercentage}%</p>
-              <div className="flex items-center justify-between text-[11px] text-stone-400">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1">
+              <span className="text-[10px] font-bold text-slate-500 uppercase">Store COGS Ratio</span>
+              <p className="text-2xl font-black font-mono text-amber-700">{overallCogsPercentage}%</p>
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>Target: &lt; 28.0%</span>
-                <span className="text-emerald-400 font-bold">Optimal</span>
+                <span className="text-emerald-700 font-bold">Optimal</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-1">
-              <span className="text-[10px] font-bold text-stone-400 uppercase">Gross Profit Ratio</span>
-              <p className="text-2xl font-black font-mono text-emerald-400">{(100 - overallCogsPercentage).toFixed(1)}%</p>
-              <div className="flex items-center justify-between text-[11px] text-stone-400">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1">
+              <span className="text-[10px] font-bold text-slate-500 uppercase">Gross Profit Ratio</span>
+              <p className="text-2xl font-black font-mono text-emerald-700">{(100 - overallCogsPercentage).toFixed(1)}%</p>
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>Total Profit: ${totalGrossProfit.toFixed(2)}</span>
-                <span className="text-stone-400">Healthy Margin</span>
+                <span className="text-slate-500">Healthy Margin</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-1">
-              <span className="text-[10px] font-bold text-stone-400 uppercase">Total Ingredient Cost</span>
-              <p className="text-2xl font-black font-mono text-stone-100">${(reportData.totalIngredientCost || (netSales * 0.274)).toFixed(2)}</p>
-              <div className="flex items-center justify-between text-[11px] text-stone-400">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1">
+              <span className="text-[10px] font-bold text-slate-500 uppercase">Total Ingredient Cost</span>
+              <p className="text-2xl font-black font-mono text-slate-900">${(reportData.totalIngredientCost || (netSales * 0.274)).toFixed(2)}</p>
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>Raw Material Spend</span>
                 <span>BOM Synced</span>
               </div>
@@ -3147,28 +3183,28 @@ export const ManagementReports = () => {
           </div>
 
           {/* Search Bar for Recipes */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-stone-950/70 border border-stone-800">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-white shadow-xs border border-slate-200">
             <div className="relative flex-1 max-w-sm">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 placeholder={isKhmer ? 'ស្វែងរកមុខទំនិញ ឬរូបមន្ត...' : 'Search recipe item or category...'}
                 value={cogsSearch}
                 onChange={(e) => setCogsSearch(e.target.value)}
-                className="w-full bg-stone-900 border border-stone-700 rounded-xl pl-9 pr-3 py-1.5 text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500"
               />
             </div>
-            <span className="text-xs text-stone-400">
+            <span className="text-xs text-slate-500">
               {filteredCogs.length} Recipes Audited
             </span>
           </div>
 
           {/* Recipe BOM Profitability Table */}
-          <div className="rounded-2xl bg-stone-950/70 border border-stone-800 overflow-hidden shadow-xl">
+          <div className="rounded-2xl bg-white shadow-xs border border-slate-200 overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-stone-800 text-stone-400 text-[10px] uppercase font-bold bg-stone-900/50">
+                  <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold bg-slate-50">
                     <th className="py-2.5 px-3">Item Name</th>
                     <th className="py-2.5 px-3">Category</th>
                     <th className="py-2.5 px-3 text-right">Retail Price ($)</th>
@@ -3179,21 +3215,21 @@ export const ManagementReports = () => {
                     <th className="py-2.5 px-3 text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-800/60 font-medium">
+                <tbody className="divide-y divide-slate-200 font-medium">
                   {filteredCogs.map((it, idx) => (
-                    <tr key={idx} className="hover:bg-stone-900/60 transition">
-                      <td className="py-2.5 px-3 font-bold text-stone-200">{it.name}</td>
-                      <td className="py-2.5 px-3 text-stone-400 text-[11px]">{it.category}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-300">${(it.retailPrice || 0).toFixed(2)}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-rose-400 font-bold">${(it.bomCost || 0).toFixed(2)}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-emerald-400 font-bold">${(it.grossMargin || 0).toFixed(2)}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-100 font-bold">{it.marginPercentage}%</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-400">{it.cogsPercentage}%</td>
+                    <tr key={idx} className="hover:bg-slate-50 transition">
+                      <td className="py-2.5 px-3 font-bold text-slate-800">{it.name}</td>
+                      <td className="py-2.5 px-3 text-slate-500 text-[11px]">{it.category}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-700">${(it.retailPrice || 0).toFixed(2)}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-rose-700 font-bold">${(it.bomCost || 0).toFixed(2)}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-emerald-700 font-bold">${(it.grossMargin || 0).toFixed(2)}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-900 font-bold">{it.marginPercentage}%</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-500">{it.cogsPercentage}%</td>
                       <td className="py-2.5 px-3 text-center">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          it.marginPercentage >= 75 ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
-                          it.marginPercentage >= 65 ? 'bg-sky-950 text-sky-400 border border-sky-800' :
-                          'bg-amber-950 text-amber-400 border border-amber-800'
+                          it.marginPercentage >= 75 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                          it.marginPercentage >= 65 ? 'bg-sky-50 text-sky-700 border border-sky-200' :
+                          'bg-amber-50 text-amber-700 border border-amber-200'
                         }`}>
                           {it.marginPercentage >= 75 ? 'Star Margin ⭐' : (it.marginPercentage >= 65 ? 'Healthy' : 'High COGS')}
                         </span>
@@ -3214,36 +3250,36 @@ export const ManagementReports = () => {
         <div className="space-y-4 animate-fade-in">
           {/* Inventory Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800">
-              <span className="text-[10px] font-bold text-stone-400 uppercase">Ingredients Tracked</span>
-              <p className="text-xl font-bold font-mono text-stone-100">{ingredients?.length || 0}</p>
-              <span className="text-[10px] text-stone-500">Active BOM Catalog</span>
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200">
+              <span className="text-[10px] font-bold text-slate-500 uppercase">Ingredients Tracked</span>
+              <p className="text-xl font-bold font-mono text-slate-900">{ingredients?.length || 0}</p>
+              <span className="text-[10px] text-slate-400">Active BOM Catalog</span>
             </div>
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-rose-900/60">
-              <span className="text-[10px] font-bold text-rose-400 uppercase">Critical Depletion</span>
-              <p className="text-xl font-bold font-mono text-rose-400">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-rose-900/60">
+              <span className="text-[10px] font-bold text-rose-700 uppercase">Critical Depletion</span>
+              <p className="text-xl font-bold font-mono text-rose-700">
                 {filteredInventory.filter(i => i.status === 'CRITICAL').length} Items
               </p>
-              <span className="text-[10px] text-rose-400">Below Safety Threshold</span>
+              <span className="text-[10px] text-rose-700">Below Safety Threshold</span>
             </div>
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-amber-900/60">
-              <span className="text-[10px] font-bold text-amber-400 uppercase">Low Stock Warning</span>
-              <p className="text-xl font-bold font-mono text-amber-400">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-amber-900/60">
+              <span className="text-[10px] font-bold text-amber-700 uppercase">Low Stock Warning</span>
+              <p className="text-xl font-bold font-mono text-amber-700">
                 {filteredInventory.filter(i => i.status === 'LOW').length} Items
               </p>
-              <span className="text-[10px] text-amber-400">Near Safety Buffer</span>
+              <span className="text-[10px] text-amber-700">Near Safety Buffer</span>
             </div>
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-emerald-900/60">
-              <span className="text-[10px] font-bold text-emerald-400 uppercase">Optimal Buffer</span>
-              <p className="text-xl font-bold font-mono text-emerald-400">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-emerald-900/60">
+              <span className="text-[10px] font-bold text-emerald-700 uppercase">Optimal Buffer</span>
+              <p className="text-xl font-bold font-mono text-emerald-700">
                 {filteredInventory.filter(i => i.status === 'OPTIMAL').length} Items
               </p>
-              <span className="text-[10px] text-emerald-400">Stocked</span>
+              <span className="text-[10px] text-emerald-700">Stocked</span>
             </div>
           </div>
 
           {/* Filter Bar */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-stone-950/70 border border-stone-800">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-white shadow-xs border border-slate-200">
             <div className="flex items-center gap-1.5">
               {['ALL', 'CRITICAL', 'LOW', 'OPTIMAL'].map(st => (
                 <button
@@ -3251,25 +3287,25 @@ export const ManagementReports = () => {
                   onClick={() => setInventoryFilter(st)}
                   className={`px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
                     inventoryFilter === st
-                      ? 'bg-amber-600 text-stone-950'
-                      : 'bg-stone-900 text-stone-400 hover:text-stone-200'
+                      ? 'bg-amber-600 text-slate-900'
+                      : 'bg-slate-50 text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   {st}
                 </button>
               ))}
             </div>
-            <span className="text-xs text-stone-400">
+            <span className="text-xs text-slate-500">
               {filteredInventory.length} Raw Materials Shown
             </span>
           </div>
 
           {/* Stock Depletion Table */}
-          <div className="rounded-2xl bg-stone-950/70 border border-stone-800 overflow-hidden shadow-xl">
+          <div className="rounded-2xl bg-white shadow-xs border border-slate-200 overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-stone-800 text-stone-400 text-[10px] uppercase font-bold bg-stone-900/50">
+                  <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold bg-slate-50">
                     <th className="py-2.5 px-3">Ingredient</th>
                     <th className="py-2.5 px-3 text-right">Current Stock</th>
                     <th className="py-2.5 px-3">Unit</th>
@@ -3281,26 +3317,26 @@ export const ManagementReports = () => {
                     <th className="py-2.5 px-3 text-right">Restock Cost ($)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-800/60 font-medium">
+                <tbody className="divide-y divide-slate-200 font-medium">
                   {filteredInventory.map((ing, idx) => (
-                    <tr key={idx} className="hover:bg-stone-900/60 transition">
-                      <td className="py-2.5 px-3 font-bold text-stone-200">{ing.name}</td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-stone-100">{ing.stock}</td>
-                      <td className="py-2.5 px-3 text-stone-400 text-[11px]">{ing.unit}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-400">{ing.minThreshold}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-300">${(ing.costPerUnit || 0).toFixed(3)}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-emerald-400 font-bold">${ing.totalStockVal.toFixed(2)}</td>
+                    <tr key={idx} className="hover:bg-slate-50 transition">
+                      <td className="py-2.5 px-3 font-bold text-slate-800">{ing.name}</td>
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900">{ing.stock}</td>
+                      <td className="py-2.5 px-3 text-slate-500 text-[11px]">{ing.unit}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-500">{ing.minThreshold}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-700">${(ing.costPerUnit || 0).toFixed(3)}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-emerald-700 font-bold">${ing.totalStockVal.toFixed(2)}</td>
                       <td className="py-2.5 px-3 text-center">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          ing.status === 'CRITICAL' ? 'bg-rose-950 text-rose-400 border border-rose-800' :
-                          ing.status === 'LOW' ? 'bg-amber-950 text-amber-400 border border-amber-800' :
-                          'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                          ing.status === 'CRITICAL' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
+                          ing.status === 'LOW' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                          'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         }`}>
                           {ing.status}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-amber-400 font-bold">+{ing.suggestedReorder} {ing.unit}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-200">${ing.reorderCost.toFixed(2)}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-amber-700 font-bold">+{ing.suggestedReorder} {ing.unit}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-800">${ing.reorderCost.toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -3322,30 +3358,30 @@ export const ManagementReports = () => {
               {(() => {
                 const mvp = [...staffPerformance].sort((a, b) => (b.salesGenerated || 0) - (a.salesGenerated || 0))[0];
                 return mvp ? (
-                  <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-950/40 via-stone-950/70 to-stone-950/90 border-2 border-amber-500/60 shadow-xl relative overflow-hidden group">
+                  <div className="p-4 rounded-2xl bg-gradient-to-b from-amber-50 via-white to-amber-50/40 border-2 border-amber-300 shadow-sm relative overflow-hidden group">
                     <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                        <Crown className="w-3.5 h-3.5 text-amber-400" />
+                      <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 border border-amber-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                        <Crown className="w-3.5 h-3.5 text-amber-700" />
                         <span>🏆 {isKhmer ? 'បុគ្គលិកឆ្នើមផ្នែកលក់ (MVP)' : 'MVP Sales Champion'}</span>
                       </span>
                       <span className="text-xl">🥇</span>
                     </div>
                     <div className="mt-3">
-                      <h4 className="text-base font-black text-stone-100 group-hover:text-amber-300 transition">{mvp.name}</h4>
-                      <p className="text-[11px] text-amber-400 font-semibold">{mvp.role}</p>
+                      <h4 className="text-base font-black text-slate-900 group-hover:text-amber-800 transition">{mvp.name}</h4>
+                      <p className="text-[11px] text-amber-700 font-semibold">{mvp.role}</p>
                     </div>
-                    <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                    <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                       <div>
-                        <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណូល ($)' : 'Sales ($)'}</span>
-                        <p className="text-sm font-black text-emerald-400 font-mono">${(mvp.salesGenerated || 0).toFixed(2)}</p>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណូល ($)' : 'Sales ($)'}</span>
+                        <p className="text-sm font-black text-emerald-700 font-mono">${(mvp.salesGenerated || 0).toFixed(2)}</p>
                       </div>
                       <div>
-                        <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណូល (៛)' : 'Sales (៛)'}</span>
-                        <p className="text-xs font-bold text-stone-300 font-mono">៛{Math.round((mvp.salesGenerated || 0) * 4100).toLocaleString()}</p>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណូល (៛)' : 'Sales (៛)'}</span>
+                        <p className="text-xs font-bold text-slate-700 font-mono">៛{Math.round((mvp.salesGenerated || 0) * 4100).toLocaleString()}</p>
                       </div>
                       <div>
-                        <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'វិក្កយបត្រ' : 'Tickets'}</span>
-                        <p className="text-sm font-black text-amber-400 font-mono">{mvp.ticketsHandled || 0}</p>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'វិក្កយបត្រ' : 'Tickets'}</span>
+                        <p className="text-sm font-black text-amber-700 font-mono">{mvp.ticketsHandled || 0}</p>
                       </div>
                     </div>
                   </div>
@@ -3356,30 +3392,30 @@ export const ManagementReports = () => {
               {(() => {
                 const speed = [...staffPerformance].sort((a, b) => (b.ticketsHandled || 0) - (a.ticketsHandled || 0))[0];
                 return speed ? (
-                  <div className="p-4 rounded-2xl bg-gradient-to-b from-sky-950/40 via-stone-950/70 to-stone-950/90 border border-sky-500/40 shadow-lg relative overflow-hidden group">
+                  <div className="p-4 rounded-2xl bg-gradient-to-b from-sky-50 via-white to-sky-50/40 border border-sky-200 shadow-xs relative overflow-hidden group">
                     <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                        <Activity className="w-3.5 h-3.5 text-sky-400" />
+                      <span className="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-800 border border-sky-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                        <Activity className="w-3.5 h-3.5 text-sky-700" />
                         <span>⚡ {isKhmer ? 'ល្បឿនលឿនបំផុត' : 'Speed Master'}</span>
                       </span>
                       <span className="text-xl">🏃</span>
                     </div>
                     <div className="mt-3">
-                      <h4 className="text-base font-black text-stone-200 group-hover:text-sky-300 transition">{speed.name}</h4>
-                      <p className="text-[11px] text-sky-400 font-semibold">{speed.role}</p>
+                      <h4 className="text-base font-black text-slate-800 group-hover:text-sky-800 transition">{speed.name}</h4>
+                      <p className="text-[11px] text-sky-700 font-semibold">{speed.role}</p>
                     </div>
-                    <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                    <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                       <div>
-                        <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'វិក្កយបត្រ' : 'Tickets'}</span>
-                        <p className="text-sm font-black text-sky-400 font-mono">{speed.ticketsHandled || 0}</p>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'វិក្កយបត្រ' : 'Tickets'}</span>
+                        <p className="text-sm font-black text-sky-700 font-mono">{speed.ticketsHandled || 0}</p>
                       </div>
                       <div>
-                        <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Sales'}</span>
-                        <p className="text-sm font-black text-stone-200 font-mono">${(speed.salesGenerated || 0).toFixed(2)}</p>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'ចំណូល' : 'Sales'}</span>
+                        <p className="text-sm font-black text-slate-800 font-mono">${(speed.salesGenerated || 0).toFixed(2)}</p>
                       </div>
                       <div>
-                        <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'មធ្យម/កុម្ម៉ង់' : 'Avg/Order'}</span>
-                        <p className="text-sm font-black text-amber-400 font-mono">${(speed.avgTicketValue || 0).toFixed(2)}</p>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'មធ្យម/កុម្ម៉ង់' : 'Avg/Order'}</span>
+                        <p className="text-sm font-black text-amber-700 font-mono">${(speed.avgTicketValue || 0).toFixed(2)}</p>
                       </div>
                     </div>
                   </div>
@@ -3390,30 +3426,30 @@ export const ManagementReports = () => {
               {(() => {
                 const upsell = [...staffPerformance].sort((a, b) => (b.avgTicketValue || 0) - (a.avgTicketValue || 0))[0];
                 return upsell ? (
-                  <div className="p-4 rounded-2xl bg-gradient-to-b from-purple-950/40 via-stone-950/70 to-stone-950/90 border border-purple-500/40 shadow-lg relative overflow-hidden group">
+                  <div className="p-4 rounded-2xl bg-gradient-to-b from-purple-50 via-white to-purple-50/40 border border-purple-200 shadow-xs relative overflow-hidden group">
                     <div className="flex items-center justify-between">
                       <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                        <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                        <Sparkles className="w-3.5 h-3.5 text-purple-700" />
                         <span>💎 {isKhmer ? 'ពូកែណែនាំទំនិញ' : 'Upsell Champion'}</span>
                       </span>
                       <span className="text-xl">📈</span>
                     </div>
                     <div className="mt-3">
-                      <h4 className="text-base font-black text-stone-200 group-hover:text-purple-300 transition">{upsell.name}</h4>
-                      <p className="text-[11px] text-purple-400 font-semibold">{upsell.role}</p>
+                      <h4 className="text-base font-black text-slate-800 group-hover:text-purple-300 transition">{upsell.name}</h4>
+                      <p className="text-[11px] text-purple-700 font-semibold">{upsell.role}</p>
                     </div>
-                    <div className="mt-3 pt-3 border-t border-stone-800/80 grid grid-cols-3 gap-2 text-center">
+                    <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center">
                       <div>
-                        <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'មធ្យម/កុម្ម៉ង់' : 'Avg Ticket'}</span>
-                        <p className="text-sm font-black text-purple-400 font-mono">${(upsell.avgTicketValue || 0).toFixed(2)}</p>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'មធ្យម/កុម្ម៉ង់' : 'Avg Ticket'}</span>
+                        <p className="text-sm font-black text-purple-700 font-mono">${(upsell.avgTicketValue || 0).toFixed(2)}</p>
                       </div>
                       <div>
-                        <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'បញ្ចុះតម្លៃ' : 'Discounts'}</span>
-                        <p className="text-sm font-black text-stone-200 font-mono">{upsell.discountCount || 0}</p>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'បញ្ចុះតម្លៃ' : 'Discounts'}</span>
+                        <p className="text-sm font-black text-slate-800 font-mono">{upsell.discountCount || 0}</p>
                       </div>
                       <div>
-                        <span className="text-[9px] text-stone-400 uppercase font-bold">{isKhmer ? 'លុបចោល' : 'Voids'}</span>
-                        <p className={`text-sm font-black font-mono ${(upsell.voidCount || 0) > 2 ? 'text-rose-400' : 'text-emerald-400'}`}>{upsell.voidCount || 0}</p>
+                        <span className="text-[9px] text-slate-500 uppercase font-bold">{isKhmer ? 'លុបចោល' : 'Voids'}</span>
+                        <p className={`text-sm font-black font-mono ${(upsell.voidCount || 0) > 2 ? 'text-rose-700' : 'text-emerald-700'}`}>{upsell.voidCount || 0}</p>
                       </div>
                     </div>
                   </div>
@@ -3424,30 +3460,30 @@ export const ManagementReports = () => {
 
           {/* Labor Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-1">
-              <span className="text-[10px] font-bold text-stone-400 uppercase">Store Labor Ratio</span>
-              <p className="text-2xl font-black font-mono text-sky-400">{reportData.storeLaborCostPercentage || 24.5}%</p>
-              <div className="flex items-center justify-between text-[11px] text-stone-400">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1">
+              <span className="text-[10px] font-bold text-slate-500 uppercase">Store Labor Ratio</span>
+              <p className="text-2xl font-black font-mono text-sky-700">{reportData.storeLaborCostPercentage || 24.5}%</p>
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>Target: 22 - 28%</span>
-                <span className="text-emerald-400 font-bold">Well Controlled</span>
+                <span className="text-emerald-700 font-bold">Well Controlled</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-1">
-              <span className="text-[10px] font-bold text-stone-400 uppercase">Staff on Duty</span>
-              <p className="text-2xl font-black font-mono text-stone-100">{staffPerformance.length} Baristas</p>
-              <div className="flex items-center justify-between text-[11px] text-stone-400">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1">
+              <span className="text-[10px] font-bold text-slate-500 uppercase">Staff on Duty</span>
+              <p className="text-2xl font-black font-mono text-slate-900">{staffPerformance.length} Baristas</p>
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>Total Tickets: {customerCount}</span>
                 <span>Active Roster</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-800 space-y-1">
-              <span className="text-[10px] font-bold text-stone-400 uppercase">Total Shift Hours</span>
-              <p className="text-2xl font-black font-mono text-amber-400">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1">
+              <span className="text-[10px] font-bold text-slate-500 uppercase">Total Shift Hours</span>
+              <p className="text-2xl font-black font-mono text-amber-700">
                 {staffPerformance.reduce((acc, st) => acc + (st.hoursWorked || 0), 0).toFixed(1)} hrs
               </p>
-              <div className="flex items-center justify-between text-[11px] text-stone-400">
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>Logged Clock Time</span>
                 <span>Audit Verified</span>
               </div>
@@ -3455,11 +3491,11 @@ export const ManagementReports = () => {
           </div>
 
           {/* Staff Performance Table */}
-          <div className="rounded-2xl bg-stone-950/70 border border-stone-800 overflow-hidden shadow-xl">
+          <div className="rounded-2xl bg-white shadow-xs border border-slate-200 overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-stone-800 text-stone-400 text-[10px] uppercase font-bold bg-stone-900/50">
+                  <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold bg-slate-50">
                     <th className="py-2.5 px-3">{isKhmer ? 'បុគ្គលិក' : 'Staff Member'}</th>
                     <th className="py-2.5 px-3">{isKhmer ? 'តួនាទី' : 'Role'}</th>
                     <th className="py-2.5 px-3 text-center">{isKhmer ? 'ចំនួនវិក្កយបត្រ' : 'Tickets'}</th>
@@ -3472,25 +3508,25 @@ export const ManagementReports = () => {
                     <th className="py-2.5 px-3 text-center">{isKhmer ? 'ការត្រួតពិនិត្យ' : 'Audit'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-800/60 font-medium">
+                <tbody className="divide-y divide-slate-200 font-medium">
                   {staffPerformance.map((st, idx) => (
-                    <tr key={idx} className="hover:bg-stone-900/60 transition">
-                      <td className="py-2.5 px-3 font-bold text-stone-200">{st.name}</td>
+                    <tr key={idx} className="hover:bg-slate-50 transition">
+                      <td className="py-2.5 px-3 font-bold text-slate-800">{st.name}</td>
                       <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded-full bg-stone-900 border border-stone-700 text-[10px] text-stone-300 font-bold uppercase">
+                        <span className="px-2 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-[10px] text-slate-700 font-bold uppercase">
                           {st.role}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-center font-mono font-bold text-amber-400">{st.ticketsHandled || 0}</td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-400">${(st.salesGenerated || 0).toFixed(2)}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-400">៛{Math.round((st.salesGenerated || 0) * 4100).toLocaleString()}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-300">${(st.avgTicketValue || 0).toFixed(2)}</td>
-                      <td className="py-2.5 px-3 text-center font-mono text-rose-400">{st.voidCount || 0}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-400">{st.hoursWorked || 0} hrs</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-300">${(st.laborCost || 0).toFixed(2)}</td>
+                      <td className="py-2.5 px-3 text-center font-mono font-bold text-amber-700">{st.ticketsHandled || 0}</td>
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">${(st.salesGenerated || 0).toFixed(2)}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-500">៛{Math.round((st.salesGenerated || 0) * 4100).toLocaleString()}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-700">${(st.avgTicketValue || 0).toFixed(2)}</td>
+                      <td className="py-2.5 px-3 text-center font-mono text-rose-700">{st.voidCount || 0}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-500">{st.hoursWorked || 0} hrs</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-700">${(st.laborCost || 0).toFixed(2)}</td>
                       <td className="py-2.5 px-3 text-center">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          st.flaggedAudit ? 'bg-rose-950 text-rose-400 border border-rose-800' : 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                          st.flaggedAudit ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         }`}>
                           {st.flaggedAudit ? 'Needs Review' : 'Verified'}
                         </span>
@@ -3511,30 +3547,30 @@ export const ManagementReports = () => {
         <div className="space-y-4 animate-fade-in">
           {/* Top KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-rose-900/50 space-y-1">
-              <span className="text-[10px] font-bold text-rose-400 uppercase">Total Discounts Given</span>
-              <p className="text-2xl font-black font-mono text-rose-400">-${totalDiscounts.toFixed(2)}</p>
-              <div className="flex items-center justify-between text-[11px] text-stone-400 font-mono">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-rose-900/50 space-y-1">
+              <span className="text-[10px] font-bold text-rose-700 uppercase">Total Discounts Given</span>
+              <p className="text-2xl font-black font-mono text-rose-700">-${totalDiscounts.toFixed(2)}</p>
+              <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono">
                 <span>៛{Math.round(totalDiscounts * 4100).toLocaleString()}</span>
                 <span>{grossSales > 0 ? `${((totalDiscounts / grossSales) * 100).toFixed(1)}% of Gross` : '0.0%'}</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-amber-900/50 space-y-1">
-              <span className="text-[10px] font-bold text-amber-400 uppercase">VIP Loyalty Members</span>
-              <p className="text-2xl font-black font-mono text-stone-100">{customers?.length || 0} Members</p>
-              <div className="flex items-center justify-between text-[11px] text-stone-400">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-amber-900/50 space-y-1">
+              <span className="text-[10px] font-bold text-amber-700 uppercase">VIP Loyalty Members</span>
+              <p className="text-2xl font-black font-mono text-slate-900">{customers?.length || 0} Members</p>
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>Total Registered</span>
-                <span className="text-amber-400 font-bold">Gold & Platinum</span>
+                <span className="text-amber-700 font-bold">Gold & Platinum</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-emerald-900/50 space-y-1">
-              <span className="text-[10px] font-bold text-emerald-400 uppercase">Loyalty Points Bank</span>
-              <p className="text-2xl font-black font-mono text-emerald-400">
+            <div className="p-4 rounded-2xl bg-white shadow-xs border border-emerald-900/50 space-y-1">
+              <span className="text-[10px] font-bold text-emerald-700 uppercase">Loyalty Points Bank</span>
+              <p className="text-2xl font-black font-mono text-emerald-700">
                 {(customers || []).reduce((acc, c) => acc + (c.points || 0), 0)} pts
               </p>
-              <div className="flex items-center justify-between text-[11px] text-stone-400">
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>Available for Redemption</span>
                 <span>Active Ledger</span>
               </div>
@@ -3542,28 +3578,28 @@ export const ManagementReports = () => {
           </div>
 
           {/* Search Bar for VIP Members */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-stone-950/70 border border-stone-800">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-white shadow-xs border border-slate-200">
             <div className="relative flex-1 max-w-sm">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 placeholder={isKhmer ? 'ស្វែងរកសមាជិក VIP តាមឈ្មោះ ឬលេខទូរស័ព្ទ...' : 'Search VIP customer by name or phone...'}
                 value={loyaltySearch}
                 onChange={(e) => setLoyaltySearch(e.target.value)}
-                className="w-full bg-stone-900 border border-stone-700 rounded-xl pl-9 pr-3 py-1.5 text-xs text-stone-200 placeholder-stone-500 focus:outline-none focus:border-amber-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500"
               />
             </div>
-            <span className="text-xs text-stone-400">
+            <span className="text-xs text-slate-500">
               {filteredLoyalty.length} Members Listed
             </span>
           </div>
 
           {/* Customer Loyalty Table */}
-          <div className="rounded-2xl bg-stone-950/70 border border-stone-800 overflow-hidden shadow-xl">
+          <div className="rounded-2xl bg-white shadow-xs border border-slate-200 overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-stone-800 text-stone-400 text-[10px] uppercase font-bold bg-stone-900/50">
+                  <tr className="border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold bg-slate-50">
                     <th className="py-2.5 px-3">#</th>
                     <th className="py-2.5 px-3">Customer Name</th>
                     <th className="py-2.5 px-3">Phone</th>
@@ -3574,21 +3610,21 @@ export const ManagementReports = () => {
                     <th className="py-2.5 px-3 text-center">Visits</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-800/60 font-medium">
+                <tbody className="divide-y divide-slate-200 font-medium">
                   {filteredLoyalty.map((c, idx) => (
-                    <tr key={idx} className="hover:bg-stone-900/60 transition">
-                      <td className="py-2.5 px-3 text-stone-500 font-mono text-[11px]">{idx + 1}</td>
-                      <td className="py-2.5 px-3 font-bold text-stone-200">{c.name}</td>
-                      <td className="py-2.5 px-3 text-stone-400 text-[11px] font-mono">{c.phone || 'N/A'}</td>
+                    <tr key={idx} className="hover:bg-slate-50 transition">
+                      <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px]">{idx + 1}</td>
+                      <td className="py-2.5 px-3 font-bold text-slate-800">{c.name}</td>
+                      <td className="py-2.5 px-3 text-slate-500 text-[11px] font-mono">{c.phone || 'N/A'}</td>
                       <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded-full bg-amber-950 text-amber-400 border border-amber-800 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
                           {c.tier || 'VIP MEMBER'}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-amber-400">{c.points || 0} pts</td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-400">${(c.totalSpent || 0).toFixed(2)}</td>
-                      <td className="py-2.5 px-3 text-right font-mono text-stone-400">៛{Math.round((c.totalSpent || 0) * 4100).toLocaleString()}</td>
-                      <td className="py-2.5 px-3 text-center font-mono text-stone-300">{c.visitCount || 1}</td>
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-amber-700">{c.points || 0} pts</td>
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">${(c.totalSpent || 0).toFixed(2)}</td>
+                      <td className="py-2.5 px-3 text-right font-mono text-slate-500">៛{Math.round((c.totalSpent || 0) * 4100).toLocaleString()}</td>
+                      <td className="py-2.5 px-3 text-center font-mono text-slate-700">{c.visitCount || 1}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -3604,15 +3640,15 @@ export const ManagementReports = () => {
       {reportViewMode === 'tabbed' && activeTab === 'export' && (
         <div className="space-y-4 animate-fade-in">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-5 rounded-2xl bg-stone-950/80 border border-emerald-900/40 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="p-5 rounded-2xl bg-white shadow-xs border border-emerald-900/40 space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-700">
                 <FileSpreadsheet className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-stone-100">
+                <h4 className="text-sm font-bold text-slate-900">
                   {isKhmer ? 'កញ្ចប់របាយការណ៍ Excel ពេញលេញ (.xlsx)' : 'Complete 10-Sheet Multi-Workbook Package (.xlsx)'}
                 </h4>
-                <p className="text-xs text-stone-400 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   {isKhmer 
                     ? 'មានគ្រប់ទាំង ១០ របាយការណ៍ (Overview, Sales Ledger, Products, Categories, Payments, Hourly Rush, COGS, Inventory, Staff, Loyalty) ក្នុងឯកសារតែមួយ' 
                     : 'Includes all 10 reports in a single structured workbook'}
@@ -3621,22 +3657,22 @@ export const ManagementReports = () => {
               <button
                 type="button"
                 onClick={() => exportToExcel('all')}
-                className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-black text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-950/50"
+                className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-900 font-black text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-950/50"
               >
                 <Download className="w-4 h-4" />
                 <span>{isKhmer ? 'ទាញយក Excel ទាំង ១០ របាយការណ៍' : 'Download Complete 10-Report Excel (.xlsx)'}</span>
               </button>
             </div>
 
-            <div className="p-5 rounded-2xl bg-stone-950/80 border border-stone-800 space-y-3">
+            <div className="p-5 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
                 <Printer className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-stone-100">
+                <h4 className="text-sm font-bold text-slate-900">
                   {isKhmer ? 'បោះពុម្ពរបាយការណ៍សង្ខេប ១ទំព័រ' : 'Standard 1-Page Summary Printout'}
                 </h4>
-                <p className="text-xs text-stone-400 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   {isKhmer 
                     ? 'រៀបចំទម្រង់ A4 ស្ដង់ដារសម្រាប់ម្ចាស់ហាង និងអ្នកគ្រប់គ្រងចុះហត្ថលេខា' 
                     : 'A4 formatted single-page executive summary sheet with manager sign-off'}
@@ -3648,9 +3684,9 @@ export const ManagementReports = () => {
                   soundService.playBeepSound();
                   setIsPrintPreviewOpen(true);
                 }}
-                className="w-full py-2.5 px-4 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 font-black text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-black text-xs flex items-center justify-center gap-2 transition cursor-pointer"
               >
-                <Eye className="w-4 h-4 text-amber-400" />
+                <Eye className="w-4 h-4 text-amber-700" />
                 <span>{isKhmer ? 'មើលមុន & បោះពុម្ព (A4)' : 'Preview & Print 1-Page'}</span>
               </button>
             </div>
@@ -3662,21 +3698,21 @@ export const ManagementReports = () => {
       {/* 4. INTERACTIVE PRINT PREVIEW MODAL */}
       {/* ========================================================================= */}
       {isPrintPreviewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md select-none animate-in fade-in duration-200">
-          <div className="bg-stone-900 border border-stone-800 rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-stone-800 flex items-center justify-between bg-stone-950/80 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs select-none animate-in fade-in duration-200">
+          <div className="bg-slate-50 border border-slate-200 rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-white shadow-xs shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-700">
                   <Printer className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-stone-100 flex items-center gap-2">
+                  <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                     <span>{isKhmer ? 'ការមើលទំព័រមុនបោះពុម្ព (Print Preview)' : 'Standard 1-Page Print Preview'}</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800 uppercase">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200 uppercase">
                       A4 Portrait
                     </span>
                   </h3>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-slate-500">
                     {isKhmer 
                       ? 'ទម្រង់របាយការណ៍សង្ខេប ១ទំព័រស្ដង់ដារសម្រាប់បោះពុម្ព ឬរក្សាទុកជា PDF' 
                       : 'Formatted to fit strictly on 1 single sheet of A4 paper'}
@@ -3688,7 +3724,7 @@ export const ManagementReports = () => {
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-extrabold text-xs flex items-center gap-2 shadow-lg transition cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-900 font-extrabold text-xs flex items-center gap-2 shadow-lg transition cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
                   <span>{isKhmer ? 'បញ្ជាក់បោះពុម្ព (Print Now)' : 'Confirm & Print'}</span>
@@ -3696,15 +3732,15 @@ export const ManagementReports = () => {
                 <button
                   type="button"
                   onClick={() => setIsPrintPreviewOpen(false)}
-                  className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 flex items-center justify-center transition cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            <div className="p-6 overflow-y-auto flex-1 bg-stone-950/90 flex justify-center">
-              <div className="w-full max-w-[210mm] bg-white text-black p-8 rounded-xl shadow-2xl border border-stone-300 space-y-4">
+            <div className="p-6 overflow-y-auto flex-1 bg-white shadow-xs flex justify-center">
+              <div className="w-full max-w-[210mm] bg-white text-black p-8 rounded-xl shadow-2xl border border-slate-200 space-y-4">
                 <div className="border-b-2 border-black pb-3 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <StoreLogo size="md" variant="monochrome" />

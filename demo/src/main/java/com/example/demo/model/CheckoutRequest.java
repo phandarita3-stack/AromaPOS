@@ -7,6 +7,8 @@ public class CheckoutRequest {
     private String paymentMethod;
     private double amountPaid;
     private String orderType;
+    private String customerId;
+    private String customerEmail;
     private String customerName;
     private double discount;
     private String customerPhone;
@@ -16,6 +18,7 @@ public class CheckoutRequest {
     private String channel;
     private String deliveryAddress;
     private String notes;
+    private String buzzerNumber;
 
     public CheckoutRequest() {
     }
@@ -122,5 +125,29 @@ public class CheckoutRequest {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public String getBuzzerNumber() {
+        return buzzerNumber;
+    }
+
+    public void setBuzzerNumber(String buzzerNumber) {
+        this.buzzerNumber = buzzerNumber;
+    }
+
+    public String getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
+    }
+
+    public String getCustomerEmail() {
+        return customerEmail;
+    }
+
+    public void setCustomerEmail(String customerEmail) {
+        this.customerEmail = customerEmail;
     }
 }

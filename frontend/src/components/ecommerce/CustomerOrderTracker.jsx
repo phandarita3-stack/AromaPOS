@@ -33,8 +33,8 @@ export const CustomerOrderTracker = ({
 
   if (!isOpen) return null;
 
-  // Use active order or user's search
-  const rawOrder = searchedOrder || activeOrder || (allOrders.length > 0 ? allOrders[0] : null);
+  // Use active order or user's search strictly (never leak another customer's order)
+  const rawOrder = searchedOrder || activeOrder || null;
   const currentOrder = rawOrder
     ? { ...rawOrder, status: orderStatusOverride[rawOrder.id || rawOrder.orderNumber] || rawOrder.status }
     : null;
@@ -101,22 +101,22 @@ export const CustomerOrderTracker = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in font-sans">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md animate-fade-in font-sans">
       <div 
-        className="relative w-full max-w-2xl bg-stone-900 border border-stone-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]"
+        className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh] animate-modal-pop"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-stone-950 border-b border-stone-800 flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
               <Bike className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-base sm:text-lg text-white">
+              <h3 className="font-black text-base sm:text-lg text-slate-900">
                 {isKhmer ? 'តាមដានស្ថានភាពការកុម្ម៉ង់ផ្ទាល់' : 'Live Order Tracking'}
               </h3>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 Aroma Coffee Storefront • Real-Time Barista & Delivery Telemetry
               </p>
             </div>
@@ -124,60 +124,60 @@ export const CustomerOrderTracker = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-900 border border-stone-700 text-stone-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-stone-200">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-slate-800 bg-white">
           {/* Order Search Bar */}
           <form onSubmit={handleSearch} className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchCode}
                 onChange={(e) => setSearchCode(e.target.value)}
                 placeholder={isKhmer ? 'វាយលេខកូដកុម្ម៉ង់ (ឧ. ORD-ONL-XXXX) ឬលេខទូរស័ព្ទ...' : 'Enter Order Number (e.g. ORD-ONL-1234) or phone...'}
-                className="w-full bg-stone-950 border border-stone-800 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-500 font-mono"
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 font-mono"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs transition cursor-pointer shrink-0"
+              className="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer shrink-0 shadow-sm"
             >
               {isKhmer ? 'ស្វែងរក' : 'Track'}
             </button>
           </form>
           {searchError && (
-            <p className="text-xs text-rose-400 font-medium -mt-3">{searchError}</p>
+            <p className="text-xs text-rose-500 font-medium -mt-3">{searchError}</p>
           )}
 
           {currentOrder ? (
             <div className="space-y-6">
               {/* Order Highlight Card */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-stone-950 to-stone-900 border border-stone-800 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 shadow-xs">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-base sm:text-lg font-black text-amber-400">
+                    <span className="font-mono text-base sm:text-lg font-black text-emerald-700">
                       #{currentOrder.orderNumber || currentOrder.id}
                     </span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                       currentOrder.orderType === 'DELIVERY'
-                        ? 'bg-amber-950/80 text-amber-300 border-amber-800'
-                        : 'bg-cyan-950/80 text-cyan-300 border-cyan-800'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : 'bg-cyan-50 text-cyan-800 border-cyan-200'
                     }`}>
                       {currentOrder.orderType === 'DELIVERY' ? '🛵 Delivery' : '🛍️ Pickup'}
                     </span>
                   </div>
-                  <p className="text-xs text-stone-400 mt-1 flex items-center gap-2">
-                    <span>{currentOrder.customerName}</span>
+                  <p className="text-xs text-slate-600 mt-1 flex items-center gap-2">
+                    <span className="font-bold text-slate-800">{currentOrder.customerName}</span>
                     <span>•</span>
-                    <span className="font-mono">{currentOrder.customerPhone}</span>
+                    <span className="font-mono text-slate-500">{currentOrder.customerPhone}</span>
                   </p>
-                  <p className="text-[11px] text-stone-500 mt-0.5">
+                  <p className="text-[11px] text-slate-500 mt-0.5">
                     {currentOrder.orderType === 'DELIVERY'
                       ? `📍 ${currentOrder.deliveryAddress}`
                       : `🛍️ Pickup at ${currentOrder.pickupBranch?.name || 'Aroma BKK1'}`}
@@ -185,24 +185,24 @@ export const CustomerOrderTracker = ({
                 </div>
 
                 <div className="text-right">
-                  <span className="text-[10px] uppercase font-bold text-stone-500 block">Total</span>
-                  <span className="font-mono text-xl font-black text-white">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Total</span>
+                  <span className="font-mono text-xl font-black text-slate-900">
                     ${(currentOrder.total || 0).toFixed(2)}
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-mono block">
+                  <span className="text-[10px] text-emerald-700 font-mono block">
                     {currentOrder.paymentMethod} • {currentOrder.paymentStatus || 'PAID'}
                   </span>
                 </div>
               </div>
 
               {/* 4-Step Visual Progress Tracker */}
-              <div className="p-4 sm:p-6 rounded-3xl bg-stone-950/90 border border-stone-850 space-y-6">
-                <h4 className="text-xs font-black uppercase tracking-wider text-stone-400 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <div className="p-4 sm:p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-6">
+                <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
                   <span>{isKhmer ? 'ដំណាក់កាលនៃការរៀបចំភេសជ្ជៈ' : 'Fulfillment Journey'}</span>
                 </h4>
 
-                <div className="relative pl-6 sm:pl-8 space-y-6 before:content-[''] before:absolute before:left-3 sm:before:left-4 before:top-2 before:bottom-2 before:w-0.5 before:bg-stone-800">
+                <div className="relative pl-6 sm:pl-8 space-y-6 before:content-[''] before:absolute before:left-3 sm:before:left-4 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
                   {steps.map((st) => {
                     const isDone = currentStep >= st.num;
                     const isCurrent = currentStep === st.num;
@@ -211,11 +211,11 @@ export const CustomerOrderTracker = ({
                     return (
                       <div key={st.num} className="relative flex items-start gap-3.5">
                         {/* Milestone dot */}
-                        <div className={`absolute -left-6 sm:-left-8 w-6 sm:w-8 h-6 sm:h-8 rounded-full flex items-center justify-center border-2 transition shadow-md ${
+                        <div className={`absolute -left-6 sm:-left-8 w-6 sm:w-8 h-6 sm:h-8 rounded-full flex items-center justify-center border-2 transition shadow-xs ${
                           isDone
-                            ? 'bg-amber-500 border-amber-400 text-stone-950'
-                            : 'bg-stone-900 border-stone-800 text-stone-600'
-                        } ${isCurrent ? 'ring-4 ring-amber-500/20 animate-pulse' : ''}`}>
+                            ? 'bg-emerald-600 border-emerald-500 text-white'
+                            : 'bg-white border-slate-300 text-slate-400'
+                        } ${isCurrent ? 'ring-4 ring-emerald-500/20 animate-pulse' : ''}`}>
                           <Icon className="w-3.5 h-3.5 stroke-[2.5]" />
                         </div>
 
@@ -223,17 +223,17 @@ export const CustomerOrderTracker = ({
                         <div className="flex-1 min-w-0 pt-0.5">
                           <div className="flex items-center gap-2">
                             <h5 className={`font-black text-xs sm:text-sm ${
-                              isDone ? 'text-stone-100' : 'text-stone-500'
+                              isDone ? 'text-slate-900' : 'text-slate-400'
                             }`}>
                               {st.title}
                             </h5>
                             {isCurrent && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 {isKhmer ? 'កំពុងដំណើរការ' : 'In Progress'}
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-stone-400 mt-0.5">
+                          <p className="text-[11px] text-slate-500 mt-0.5">
                             {st.desc}
                           </p>
                         </div>
@@ -277,7 +277,7 @@ export const CustomerOrderTracker = ({
                         if (searchedOrder) setSearchedOrder({ ...searchedOrder, status: 'COMPLETED' });
                       }
                     }}
-                    className="sm:col-span-2 w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-stone-950 font-black text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-950/40 cursor-pointer active:scale-95"
+                    className="sm:col-span-2 w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-2 transition shadow-md cursor-pointer active:scale-95"
                   >
                     <PackageCheck className="w-4 h-4 stroke-[2.5]" />
                     <span>{isKhmer ? '✅ ខ្ញុំបានទទួលកាហ្វេរួចរាល់ (Got Product)' : '✅ I Received My Order (Got Product)'}</span>
@@ -288,7 +288,7 @@ export const CustomerOrderTracker = ({
                   <button
                     type="button"
                     onClick={() => onOpenLiveMap(currentOrder)}
-                    className="w-full py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs flex items-center justify-center gap-2 transition shadow-md cursor-pointer"
+                    className="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-2 transition shadow-md cursor-pointer"
                   >
                     <Bike className="w-4 h-4" />
                     <span>{isKhmer ? '📍 មើលទីតាំងលើផែនទី' : '📍 Live Delivery Map'}</span>
@@ -298,39 +298,39 @@ export const CustomerOrderTracker = ({
                 <button
                   type="button"
                   onClick={() => downloadInvoice(currentOrder)}
-                  className={`w-full py-3 px-4 rounded-2xl bg-stone-900 hover:bg-stone-850 border border-stone-800 text-stone-200 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-sm hover:border-amber-500/50 ${
+                  className={`w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 hover:text-emerald-700 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-xs ${
                     currentOrder.orderType !== 'DELIVERY' || !onOpenLiveMap ? 'sm:col-span-2' : ''
                   }`}
                   title="Download / Print Official Tax Invoice"
                 >
-                  <FileText className="w-4 h-4 text-amber-400" />
+                  <FileText className="w-4 h-4 text-emerald-600" />
                   <span>{isKhmer ? '📄 ទាញយកវិក្កយបត្រ (Invoice)' : '📄 Download Tax Invoice'}</span>
                 </button>
               </div>
 
               {/* Items List in this Order */}
               <div className="space-y-2.5">
-                <h4 className="text-xs font-black uppercase tracking-wider text-stone-400">
+                <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
                   {isKhmer ? 'ភេសជ្ជៈ & មុខទំនិញក្នុងកុម្ម៉ង់នេះ' : 'Order Summary'}
                 </h4>
                 <div className="space-y-2">
                   {(currentOrder.items || []).map((it, idx) => (
                     <div 
                       key={idx}
-                      className="p-3 rounded-2xl bg-stone-950/60 border border-stone-850 flex items-center justify-between text-xs"
+                      className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"
                     >
                       <div>
-                        <p className="font-bold text-stone-200">
+                        <p className="font-bold text-slate-900">
                           {it.quantity}x {it.nameKm || it.name}
                         </p>
-                        <div className="text-[10px] text-stone-400">
+                        <div className="text-[10px] text-slate-500">
                           {it.size && <span>{it.size} • </span>}
                           {it.sweetness && <span>{it.sweetness} Sugar • </span>}
                           {it.ice && <span>{it.ice} Ice • </span>}
                           {it.milk && <span>{it.milk}</span>}
                         </div>
                       </div>
-                      <span className="font-mono font-bold text-amber-400 text-sm">
+                      <span className="font-mono font-bold text-emerald-700 text-sm">
                         ${((it.price || it.unitPrice || 0) * (it.quantity || 1)).toFixed(2)}
                       </span>
                     </div>
@@ -339,35 +339,40 @@ export const CustomerOrderTracker = ({
               </div>
 
               {/* Need Help Banner */}
-              <div className="p-3.5 rounded-2xl bg-stone-950 border border-stone-850 flex items-center justify-between text-xs text-stone-400">
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs text-slate-600">
                 <div className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-emerald-400" />
+                  <Phone className="w-4 h-4 text-emerald-600" />
                   <span>{isKhmer ? 'ត្រូវការជំនួយការដឹកជញ្ជូន? ទូរស័ព្ទមកហាងផ្ទាល់:' : 'Need order support? Call store hotline:'}</span>
                 </div>
                 <a 
                   href="tel:+85523999888" 
-                  className="font-mono font-bold text-emerald-400 hover:underline"
+                  className="font-mono font-bold text-emerald-700 hover:underline"
                 >
                   023 999 888
                 </a>
               </div>
             </div>
           ) : (
-            <div className="py-16 text-center space-y-2 text-stone-500">
-              <Clock className="w-8 h-8 mx-auto opacity-50" />
-              <p className="text-xs">
-                {isKhmer ? 'មិនមានការកុម្ម៉ង់ណាមួយត្រូវបានជ្រើសរើសទេ' : 'No active order currently selected.'}
-              </p>
+            <div className="py-16 text-center space-y-3 text-slate-500 bg-slate-50 rounded-2xl border border-slate-200 p-6">
+              <Clock className="w-8 h-8 mx-auto text-slate-400 opacity-60" />
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-slate-700">
+                  {isKhmer ? 'មិនមានការកុម្ម៉ង់ណាមួយត្រូវបានជ្រើសរើសទេ' : 'No active order currently selected'}
+                </p>
+                <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                  {isKhmer ? 'សូមវាយបញ្ចូលលេខកូដកុម្ម៉ង់ ឬលេខទូរស័ព្ទខាងលើដើម្បីតាមដានភេសជ្ជៈរបស់អ្នក' : 'Enter your order code or phone number above to track your fresh coffee preparation.'}
+                </p>
+              </div>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-stone-950 border-t border-stone-800 flex items-center justify-between gap-3 shrink-0">
+        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs transition cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer shadow-xs"
           >
             {isKhmer ? 'ត្រឡប់ក្រោយ' : 'Close Tracker'}
           </button>
@@ -378,7 +383,7 @@ export const CustomerOrderTracker = ({
               onClose();
               if (onOrderAgain) onOrderAgain();
             }}
-            className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md"
+            className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md"
           >
             <Coffee className="w-3.5 h-3.5" />
             <span>{isKhmer ? 'កុម្ម៉ង់បន្ថែមទៀត' : 'Order More Coffee'}</span>

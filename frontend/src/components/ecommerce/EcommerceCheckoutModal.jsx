@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useApp } from '../../context/AppContext';
 import { soundService } from '../../services/soundService';
+import { api } from '../../services/api';
 import { downloadInvoice } from '../../utils/invoiceDownloader';
 import confetti from 'canvas-confetti';
 import { 
@@ -109,6 +110,32 @@ export const EcommerceCheckoutModal = ({
     };
   }, [isOpen, paymentMethod, orderData, flowState]);
 
+  // Real-time automatic Bakong payment check (checks auto only, no manual confirmation needed)
+  useEffect(() => {
+    let pollTimer = null;
+    let isCancelled = false;
+
+    if (isOpen && paymentMethod === 'KHQR' && khqrData?.md5 && flowState === 'PAYMENT') {
+      pollTimer = setInterval(async () => {
+        if (isCancelled) return;
+        try {
+          const res = await api.checkBakongPayment(khqrData.md5);
+          if (res && res.paid) {
+            clearInterval(pollTimer);
+            completeOrderInstantly('BAKONG_AUTO_CHECK');
+          }
+        } catch (e) {
+          console.error('Bakong auto-check error', e);
+        }
+      }, 1500);
+    }
+
+    return () => {
+      isCancelled = true;
+      if (pollTimer) clearInterval(pollTimer);
+    };
+  }, [isOpen, paymentMethod, khqrData?.md5, flowState, orderData]);
+
   if (!isOpen || !orderData) return null;
 
   const formatCountdown = (secs) => {
@@ -125,88 +152,74 @@ export const EcommerceCheckoutModal = ({
     }
   };
 
-  // Dynamic Multi-Step Payment Processing Pipeline
-  const handleConfirmAndProcessOrder = () => {
-    setFlowState('PROCESSING');
-    setProcessingStep(1);
+  // Instant order completion without manual confirmation steps for scan
+  const completeOrderInstantly = (verificationSource = 'AUTO') => {
+    const orderNumber = `ORD-ONL-${Math.floor(1000 + Math.random() * 9000)}`;
 
-    // Step 1: Connecting to NBC Bakong Gateway (200ms)
-    setTimeout(() => {
-      setProcessingStep(2);
+    const newOrderPayload = {
+      id: `ord-onl-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`,
+      orderNumber,
+      channel: 'ONLINE_ECOMMERCE',
+      orderType: orderData.orderType || 'DELIVERY',
+      deliveryType: orderData.deliveryType || 'STANDARD',
+      deliveryMethod: orderData.deliveryMethod || (orderData.orderType === 'DELIVERY' ? 'Standard Delivery (20-30 mins)' : 'Store Pickup'),
+      deliveryTimeEstimate: orderData.deliveryTimeEstimate || (orderData.orderType === 'DELIVERY' ? '20-30 mins' : '10-15 mins'),
+      status: 'IN_PREPARATION',
+      createdAt: new Date().toISOString(),
+      customerId: orderData.customerId,
+      customerEmail: orderData.customerEmail,
+      customerName: orderData.customerName,
+      customerPhone: orderData.customerPhone,
+      carrier: orderData.carrier || 'Cellcard 4G LTE',
+      deliveryAddress: orderData.deliveryAddress,
+      deliveryNotes: orderData.deliveryNotes,
+      pickupBranch: orderData.pickupBranch,
+      items: (orderData.cartItems || []).map((item) => ({
+        productId: item.productId,
+        name: item.name,
+        nameKm: item.nameKm,
+        price: item.unitPrice,
+        unitPrice: item.unitPrice,
+        quantity: item.quantity,
+        total: item.totalPrice,
+        size: item.size,
+        ice: item.ice,
+        sweetness: item.sweetness,
+        milk: item.milk,
+        addons: item.addons,
+        specialNote: item.specialNote
+      })),
+      subtotal: orderData.subtotal,
+      discount: orderData.discount || 0,
+      appliedPromo: orderData.appliedPromo,
+      deliveryFee: orderData.deliveryFee || 0,
+      total: orderData.grandTotal,
+      rielTotal: orderData.rielGrandTotal || Math.round(orderData.grandTotal * currencyRate).toLocaleString(),
+      paymentMethod: paymentMethod,
+      paymentStatus: paymentMethod === 'KHQR' ? 'PAID' : 'PENDING_ON_DELIVERY',
+      cashChangeNote: paymentMethod === 'COD' ? cashChangeNote : null,
+      notes: `Online Store (${orderData.orderType === 'DELIVERY' ? 'Standard Phnom Penh Delivery (20-30m)' : 'Store Pickup'}) [Verified: ${verificationSource}]`
+    };
 
-      // Step 2: Validating transaction settlement & merchant signature (250ms)
-      setTimeout(() => {
-        setProcessingStep(3);
+    setConfirmedOrder(newOrderPayload);
+    setFlowState('SUCCESS');
 
-        // Step 3: Dispatching to POS register, kitchen KDS & loyalty sync (200ms)
-        setTimeout(() => {
-          const orderNumber = `ORD-ONL-${Math.floor(1000 + Math.random() * 9000)}`;
+    // Celebrate with Ka-Ching chime & Confetti
+    try {
+      soundService.playKaChing();
+      soundService.playKhmerPaymentSuccessSound({ paymentMethod: 'KHQR', amount: orderData.grandTotal, currency: 'USD' });
+      confetti({
+        particleCount: 75,
+        spread: 85,
+        origin: { y: 0.6 },
+        colors: ['#D97706', '#10B981', '#F59E0B', '#3B82F6']
+      });
+    } catch (e) {}
 
-          const newOrderPayload = {
-            id: `ord-onl-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`,
-            orderNumber,
-            channel: 'ONLINE_ECOMMERCE',
-            orderType: orderData.orderType || 'DELIVERY',
-            deliveryType: orderData.deliveryType || 'STANDARD',
-            deliveryMethod: orderData.deliveryMethod || (orderData.orderType === 'DELIVERY' ? 'Standard Delivery (20-30 mins)' : 'Store Pickup'),
-            deliveryTimeEstimate: orderData.deliveryTimeEstimate || (orderData.orderType === 'DELIVERY' ? '20-30 mins' : '10-15 mins'),
-            status: 'IN_PREPARATION',
-            createdAt: new Date().toISOString(),
-            customerId: orderData.customerId,
-            customerName: orderData.customerName,
-            customerPhone: orderData.customerPhone,
-            carrier: orderData.carrier || 'Cellcard 4G LTE',
-            deliveryAddress: orderData.deliveryAddress,
-            deliveryNotes: orderData.deliveryNotes,
-            pickupBranch: orderData.pickupBranch,
-            items: (orderData.cartItems || []).map((item) => ({
-              productId: item.productId,
-              name: item.name,
-              nameKm: item.nameKm,
-              price: item.unitPrice,
-              unitPrice: item.unitPrice,
-              quantity: item.quantity,
-              total: item.totalPrice,
-              size: item.size,
-              ice: item.ice,
-              sweetness: item.sweetness,
-              milk: item.milk,
-              addons: item.addons,
-              specialNote: item.specialNote
-            })),
-            subtotal: orderData.subtotal,
-            discount: orderData.discount || 0,
-            appliedPromo: orderData.appliedPromo,
-            deliveryFee: orderData.deliveryFee || 0,
-            total: orderData.grandTotal,
-            rielTotal: orderData.rielGrandTotal || Math.round(orderData.grandTotal * currencyRate).toLocaleString(),
-            paymentMethod: paymentMethod,
-            paymentStatus: paymentMethod === 'KHQR' ? 'PAID' : 'PENDING_ON_DELIVERY',
-            cashChangeNote: paymentMethod === 'COD' ? cashChangeNote : null,
-            notes: `Online Store (${orderData.orderType === 'DELIVERY' ? 'Standard Phnom Penh Delivery (20-30m)' : 'Store Pickup'})`
-          };
-
-          setConfirmedOrder(newOrderPayload);
-          setFlowState('SUCCESS');
-
-          // Celebrate with Ka-Ching chime & Confetti
-          try {
-            soundService.playKaChing();
-            confetti({
-              particleCount: 75,
-              spread: 85,
-              origin: { y: 0.6 },
-              colors: ['#D97706', '#10B981', '#F59E0B', '#3B82F6']
-            });
-          } catch (e) {}
-
-          // Immediately clear the cart and register the order
-          if (onOrderPlaced) {
-            onOrderPlaced(newOrderPayload);
-          }
-        }, 200);
-      }, 250);
-    }, 200);
+    // Immediately clear the cart and register the order
+    if (onOrderPlaced) {
+      onOrderPlaced(newOrderPayload);
+    }
   };
 
   const handleDownloadInvoice = () => {
@@ -229,32 +242,32 @@ export const EcommerceCheckoutModal = ({
   const displayQrSource = khqrData?.qrImageUrl || khqrData?.qrImage;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in font-sans">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md animate-fade-in font-sans">
       <div 
-        className="relative w-full max-w-xl bg-stone-900 border border-stone-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]"
+        className="relative w-full max-w-xl bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh] animate-modal-pop"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-stone-950 border-b border-stone-800 flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600">
               {flowState === 'SUCCESS' ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
               ) : flowState === 'PROCESSING' ? (
-                <Coffee className="w-5 h-5 text-amber-400 animate-spin" />
+                <Coffee className="w-5 h-5 text-emerald-600 animate-spin" />
               ) : (
                 <Sparkles className="w-5 h-5" />
               )}
             </div>
             <div>
-              <h3 className="font-black text-base sm:text-lg text-white">
+              <h3 className="font-black text-base sm:text-lg text-slate-900">
                 {flowState === 'SUCCESS'
                   ? (isKhmer ? 'ការកុម្ម៉ង់បានជោគជ័យ' : 'Order Placed & Confirmed')
                   : flowState === 'PROCESSING'
                   ? (isKhmer ? 'កំពុងដំណើរការទូទាត់ប្រាក់...' : 'Processing Payment...')
                   : (isKhmer ? 'ការទូទាត់ & បញ្ជាក់ការកុម្ម៉ង់' : 'Payment & Order Confirmation')}
               </h3>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 Aroma Coffee Storefront • Phnom Penh Delivery
               </p>
             </div>
@@ -263,7 +276,7 @@ export const EcommerceCheckoutModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-stone-900 border border-stone-700 text-stone-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -275,31 +288,31 @@ export const EcommerceCheckoutModal = ({
            ========================================================================= */}
         {flowState === 'PAYMENT' && (
           <>
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-stone-200">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-slate-800 bg-white">
               {/* Customer & Destination Summary Pill */}
-              <div className="p-3.5 rounded-2xl bg-stone-950 border border-stone-800/80 flex items-center justify-between text-xs">
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold text-white flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-amber-400" />
+                    <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                      <User className="w-3.5 h-3.5 text-emerald-600" />
                       <span>{orderData.customerName}</span>
                     </span>
-                    <span className="font-mono text-stone-400 text-[11px]">
+                    <span className="font-mono text-slate-500 text-[11px]">
                       ({orderData.customerPhone})
                     </span>
                     {orderData.orderType === 'DELIVERY' ? (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-[10px] flex items-center gap-1">
-                        <Bike className="w-3 h-3 text-amber-400" />
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 font-bold text-[10px] flex items-center gap-1">
+                        <Bike className="w-3 h-3 text-emerald-600" />
                         <span>Standard (20-30m)</span>
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full bg-stone-800 border border-stone-700 text-stone-300 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-slate-200 border border-slate-300 text-slate-700 font-bold text-[10px]">
                         Pickup
                       </span>
                     )}
                   </div>
-                  <p className="text-stone-400 flex items-center gap-1 text-[11px] truncate max-w-xs sm:max-w-md">
-                    <MapPin className="w-3 h-3 text-rose-400 shrink-0" />
+                  <p className="text-slate-600 flex items-center gap-1 text-[11px] truncate max-w-xs sm:max-w-md">
+                    <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
                     <span>
                       {orderData.orderType === 'DELIVERY'
                         ? orderData.deliveryAddress
@@ -307,18 +320,18 @@ export const EcommerceCheckoutModal = ({
                     </span>
                   </p>
                   {orderData.deliveryNotes && (
-                    <p className="text-[10px] text-stone-500 italic">
+                    <p className="text-[10px] text-slate-500 italic">
                       Note: "{orderData.deliveryNotes}"
                     </p>
                   )}
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-[10px] text-stone-500 font-bold uppercase block">
+                  <span className="text-[10px] text-slate-500 font-bold uppercase block">
                     {orderData.orderType === 'DELIVERY' 
-                      ? (orderData.deliveryFee === 0 ? <span className="text-emerald-400">Delivery Free</span> : 'Delivery $1.00')
+                      ? (orderData.deliveryFee === 0 ? <span className="text-emerald-600 font-bold">Delivery Free</span> : 'Delivery $1.00')
                       : 'Store Pickup'}
                   </span>
-                  <span className="font-mono font-black text-amber-400 text-sm sm:text-base">
+                  <span className="font-mono font-black text-emerald-700 text-sm sm:text-base">
                     ${orderData.grandTotal.toFixed(2)}
                   </span>
                 </div>
@@ -326,7 +339,7 @@ export const EcommerceCheckoutModal = ({
 
               {/* Payment Method Switcher: KHQR vs COD */}
               <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-wider text-stone-400 block">
+                <label className="text-xs font-black uppercase tracking-wider text-slate-700 block">
                   {isKhmer ? 'ជ្រើសរើសវិធីសាស្ត្រទូទាត់ប្រាក់' : 'Select Payment Method'}
                 </label>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -335,16 +348,16 @@ export const EcommerceCheckoutModal = ({
                     onClick={() => setPaymentMethod('KHQR')}
                     className={`p-3 rounded-2xl border flex items-center gap-3 transition cursor-pointer text-left ${
                       paymentMethod === 'KHQR'
-                        ? 'bg-rose-950/40 border-rose-600/80 text-rose-300 ring-2 ring-rose-500/20'
-                        : 'bg-stone-950 border-stone-850 text-stone-400 hover:border-stone-750'
+                        ? 'bg-rose-50 border-2 border-rose-500 text-rose-800 shadow-sm'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    <div className="w-9 h-9 rounded-xl bg-rose-600/20 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
                       <QrCode className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="font-bold text-xs text-white">Bakong KHQR</p>
-                      <p className="text-[10px] text-stone-400 font-mono">ABA / Wing / ACLEDA</p>
+                      <p className="font-bold text-xs text-slate-900">Bakong KHQR</p>
+                      <p className="text-[10px] text-slate-500 font-mono">ABA / Wing / ACLEDA</p>
                     </div>
                   </button>
 
@@ -353,18 +366,18 @@ export const EcommerceCheckoutModal = ({
                     onClick={() => setPaymentMethod('COD')}
                     className={`p-3 rounded-2xl border flex items-center gap-3 transition cursor-pointer text-left ${
                       paymentMethod === 'COD'
-                        ? 'bg-amber-950/40 border-amber-600/80 text-amber-300 ring-2 ring-amber-500/20'
-                        : 'bg-stone-950 border-stone-850 text-stone-400 hover:border-stone-750'
+                        ? 'bg-emerald-50 border-2 border-emerald-600 text-emerald-800 shadow-sm'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    <div className="w-9 h-9 rounded-xl bg-amber-600/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
                       <Banknote className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="font-bold text-xs text-white">
+                      <p className="font-bold text-xs text-slate-900">
                         {isKhmer ? 'ទូទាត់ពេលដឹកជញ្ជូន' : 'Cash on Delivery'}
                       </p>
-                      <p className="text-[10px] text-stone-400 font-mono">USD / KHR Cash</p>
+                      <p className="text-[10px] text-slate-500 font-mono">USD / KHR Cash</p>
                     </div>
                   </button>
                 </div>
@@ -372,7 +385,7 @@ export const EcommerceCheckoutModal = ({
 
               {/* KHQR Presentation Screen */}
               {paymentMethod === 'KHQR' && (
-                <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-b from-stone-950 via-stone-950 to-rose-950/20 border border-rose-900/40 text-center space-y-3.5 shadow-xl">
+                <div className="p-4 sm:p-5 rounded-3xl bg-slate-50 border border-slate-200 text-center space-y-3.5 shadow-sm">
                   {/* National Bank of Cambodia KHQR Header */}
                   <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs shadow-md">
                     <span className="tracking-wider">KHQR</span>
@@ -384,11 +397,11 @@ export const EcommerceCheckoutModal = ({
                   </div>
 
                   {/* QR Image Frame */}
-                  <div className="relative inline-block p-4 bg-white rounded-3xl shadow-2xl border-4 border-rose-600/20">
+                  <div className="relative inline-block p-4 bg-white rounded-3xl shadow-md border-4 border-rose-500/20">
                     {isKhqrLoading ? (
                       <div className="w-48 h-48 sm:w-56 sm:h-56 flex flex-col items-center justify-center gap-2">
                         <div className="w-8 h-8 border-3 border-rose-600 border-t-transparent rounded-full animate-spin" />
-                        <span className="text-[11px] font-bold text-stone-700">Generating KHQR...</span>
+                        <span className="text-[11px] font-bold text-slate-700">Generating KHQR...</span>
                       </div>
                     ) : displayQrSource ? (
                       <img
@@ -397,22 +410,22 @@ export const EcommerceCheckoutModal = ({
                         className="w-48 h-48 sm:w-56 sm:h-56 object-contain rounded-xl"
                       />
                     ) : (
-                      <div className="w-48 h-48 sm:w-56 sm:h-56 flex flex-col items-center justify-center gap-2 text-stone-500">
+                      <div className="w-48 h-48 sm:w-56 sm:h-56 flex flex-col items-center justify-center gap-2 text-slate-500">
                         <QrCode className="w-12 h-12 text-rose-600 opacity-60" />
-                        <span className="text-xs font-bold text-stone-700">Bakong KHQR Ready</span>
+                        <span className="text-xs font-bold text-slate-700">Bakong KHQR Ready</span>
                       </div>
                     )}
                   </div>
 
                   {/* Total Amount in USD & KHR */}
                   <div className="space-y-0.5">
-                    <p className="font-mono text-2xl font-black text-white">
+                    <p className="font-mono text-2xl font-black text-slate-900">
                       ${orderData.grandTotal.toFixed(2)} USD
                     </p>
-                    <p className="font-mono text-xs text-amber-400 font-bold">
+                    <p className="font-mono text-xs text-emerald-700 font-bold">
                       ≈ {orderData.rielGrandTotal || Math.round(orderData.grandTotal * 4100).toLocaleString()} ៛ KHR
                     </p>
-                    <p className="text-[11px] text-stone-400 pt-1">
+                    <p className="text-[11px] text-slate-500 pt-1">
                       {isKhmer 
                         ? 'ស្កេនជាមួយ App ធនាគារណាក៏បាន (ABA Mobile, Wing, ACLEDA, Bakong, Canadia...)' 
                         : 'Scan with any Cambodian Banking App (ABA, Wing, ACLEDA, Bakong)'}
@@ -424,9 +437,9 @@ export const EcommerceCheckoutModal = ({
                     <button
                       type="button"
                       onClick={handleCopyKhqr}
-                      className="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-850 border border-stone-800 text-stone-300 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-xs"
                     >
-                      {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-stone-400" />}
+                      {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
                       <span>{isCopied ? 'បានចម្លងរួច!' : (isKhmer ? 'ចម្លងកូដ KHQR' : 'Copy Code')}</span>
                     </button>
 
@@ -435,7 +448,7 @@ export const EcommerceCheckoutModal = ({
                         href={khqrData.deeplink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-850 border border-stone-800 text-rose-400 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-rose-600 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-xs"
                         title="Open directly in Bakong app"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -448,18 +461,18 @@ export const EcommerceCheckoutModal = ({
 
               {/* COD Presentation Screen */}
               {paymentMethod === 'COD' && (
-                <div className="p-4 rounded-2xl bg-stone-950 border border-stone-800 space-y-3">
-                  <div className="flex items-center gap-2 text-amber-400 font-bold text-xs">
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="flex items-center gap-2 text-emerald-700 font-bold text-xs">
                     <Banknote className="w-4 h-4" />
                     <span>{isKhmer ? 'ទូទាត់ប្រាក់សុទ្ធពេលអ្នកដឹកជញ្ជូនមកដល់' : 'Cash on Delivery Details'}</span>
                   </div>
-                  <p className="text-xs text-stone-300 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     {isKhmer
                       ? `សូមត្រៀមប្រាក់ចំនួន $${orderData.grandTotal.toFixed(2)} USD (ឬប្រហែល ${orderData.rielGrandTotal} ៛) ជូនអ្នកដឹកជញ្ជូនពេលទទួលភេសជ្ជៈ។` 
                       : `Please prepare $${orderData.grandTotal.toFixed(2)} USD or equivalent in Cambodian Riel upon arrival.`}
                   </p>
                   <div className="space-y-1 pt-1">
-                    <label className="text-[11px] font-bold text-stone-400">
+                    <label className="text-[11px] font-bold text-slate-700">
                       {isKhmer ? 'កំណត់សម្គាល់អាប់ប្រាក់ (បើមាន)' : 'Need change? (e.g. paying with $20 or 100,000 KHR)'}
                     </label>
                     <input
@@ -467,7 +480,7 @@ export const EcommerceCheckoutModal = ({
                       value={cashChangeNote}
                       onChange={(e) => setCashChangeNote(e.target.value)}
                       placeholder="e.g. Paying with $20 bill, please bring change"
-                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-500"
+                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                 </div>
@@ -475,127 +488,78 @@ export const EcommerceCheckoutModal = ({
             </div>
 
             {/* Bottom Action Footer */}
-            <div className="p-4 sm:p-5 bg-stone-950 border-t border-stone-800 space-y-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleConfirmAndProcessOrder}
-                className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-black text-sm sm:text-base flex items-center justify-center gap-2 transition cursor-pointer shadow-xl shadow-amber-950/40"
-              >
-                {paymentMethod === 'KHQR' ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>
-                      {isKhmer 
-                        ? `ខ្ញុំបានស្កេនរួចរាល់ • បញ្ជាក់ការកុម្ម៉ង់ $${orderData.grandTotal.toFixed(2)}` 
-                        : `I Have Paid • Confirm Order $${orderData.grandTotal.toFixed(2)}`}
+            <div className="p-4 sm:p-5 bg-white border-t border-slate-200 space-y-2 shrink-0 shadow-lg">
+              {paymentMethod === 'KHQR' ? (
+                /* Auto-Check Mode for Scan Payment: NO manual confirm button! Checks automatically! */
+                <div className="space-y-2">
+                  <div className="w-full py-3.5 px-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between text-xs font-bold shadow-xs">
+                    <div className="flex items-center gap-2.5">
+                      <span className="relative flex h-3 w-3">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                      </span>
+                      <span>
+                        {isKhmer 
+                          ? 'ស្កេនរួចប្រព័ន្ធនឹងត្រួតពិនិត្យ និងបញ្ចប់ស្វ័យប្រវត្តិ...' 
+                          : 'Auto-Checking: Scan with app to complete automatically...'}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded-lg border border-emerald-200 text-emerald-700">
+                      Auto-Check
                     </span>
-                  </>
-                ) : (
-                  <>
+                  </div>
+
+                  <div className="flex items-center justify-between px-1 text-[11px] text-slate-500">
+                    <span className="flex items-center gap-1">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>{isKhmer ? 'ផ្ទៀងផ្ទាត់ដោយផ្ទាល់ជាមួយ National Bank of Cambodia Bakong' : 'Direct verification with NBC Bakong'}</span>
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                /* Place Order Button for Cash on Delivery (COD) */
+                <>
+                  <button
+                    type="button"
+                    onClick={() => completeOrderInstantly('COD')}
+                    className="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-600/30"
+                  >
                     <Bike className="w-4 h-4" />
                     <span>
                       {isKhmer 
-                        ? `បញ្ជាក់ការកុម្ម៉ង់ • $${orderData.grandTotal.toFixed(2)}` 
-                        : `Confirm & Place Order • $${orderData.grandTotal.toFixed(2)}`}
+                        ? `បញ្ជាក់ការកុម្ម៉ង់ • $${orderData.grandTotal.toFixed(2)} (ទូទាត់ពេលមកដល់)` 
+                        : `Confirm & Place Order • $${orderData.grandTotal.toFixed(2)} (Cash on Delivery)`}
                     </span>
-                  </>
-                )}
-              </button>
+                  </button>
 
-              <div className="flex items-center justify-center gap-2 text-[10px] text-stone-500">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>
-                  {isKhmer 
-                    ? 'ការកុម្ម៉ង់នឹងត្រូវបានបញ្ជូនទៅកាន់ Barista ក្នុងផ្ទះបាយភ្លាមៗ' 
-                    : 'Instant live transmission to POS register & Kitchen Display (KDS)'}
-                </span>
-              </div>
+                  <div className="flex items-center justify-center gap-2 text-[10px] text-slate-500">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>
+                      {isKhmer 
+                        ? 'ការកុម្ម៉ង់នឹងត្រូវបានបញ្ជូនទៅកាន់ Barista ក្នុងផ្ទះបាយភ្លាមៗ' 
+                        : 'Instant live transmission to POS register & Kitchen Display (KDS)'}
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </>
-        )}
-
-        {/* =========================================================================
-            STAGE 2: DYNAMIC PAYMENT & ORDER TRANSMISSION PROCESSING
-           ========================================================================= */}
-        {flowState === 'PROCESSING' && (
-          <div className="py-16 px-6 text-center space-y-6 text-stone-200 animate-fade-in">
-            {/* High Tech Animated Processing Ring */}
-            <div className="relative w-24 h-24 mx-auto">
-              <div className="absolute inset-0 rounded-full border-4 border-amber-500/20 animate-ping" />
-              <div className="w-24 h-24 rounded-full border-4 border-amber-500 border-t-transparent animate-spin flex items-center justify-center" />
-              <div className="absolute inset-0 flex items-center justify-center text-amber-400">
-                <Coffee className="w-8 h-8" />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <h3 className="font-black text-lg sm:text-xl text-white">
-                {isKhmer ? 'កំពុងដំណើរការទូទាត់ប្រាក់ & បញ្ជូនការកុម្ម៉ង់...' : 'Processing Payment & Transmitting Order...'}
-              </h3>
-              <p className="text-xs text-stone-400">
-                Aroma Coffee Gateway • National Bank of Cambodia Bakong & POS Telemetry
-              </p>
-            </div>
-
-            {/* Dynamic Step Progression */}
-            <div className="max-w-md mx-auto p-4 rounded-2xl bg-stone-950 border border-stone-850 space-y-3 text-left text-xs">
-              {/* Step 1 */}
-              <div className={`flex items-center gap-3 transition ${processingStep >= 1 ? 'text-stone-100 font-bold' : 'text-stone-600'}`}>
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
-                  processingStep > 1 
-                    ? 'bg-emerald-500 text-stone-950' 
-                    : processingStep === 1 
-                    ? 'bg-amber-500 text-stone-950 animate-pulse' 
-                    : 'bg-stone-800 text-stone-500'
-                }`}>
-                  {processingStep > 1 ? '✓' : '1'}
-                </div>
-                <span>{isKhmer ? 'ភ្ជាប់ទៅកាន់បណ្តាញ National Bank of Cambodia Bakong Gateway...' : 'Connecting to NBC Bakong Gateway...'}</span>
-              </div>
-
-              {/* Step 2 */}
-              <div className={`flex items-center gap-3 transition ${processingStep >= 2 ? 'text-stone-100 font-bold' : 'text-stone-600'}`}>
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
-                  processingStep > 2 
-                    ? 'bg-emerald-500 text-stone-950' 
-                    : processingStep === 2 
-                    ? 'bg-amber-500 text-stone-950 animate-pulse' 
-                    : 'bg-stone-800 text-stone-500'
-                }`}>
-                  {processingStep > 2 ? '✓' : '2'}
-                </div>
-                <span>{isKhmer ? 'ផ្ទៀងផ្ទាត់ប្រតិបត្តិការទូទាត់ KHQR & Digital Signature...' : 'Validating KHQR settlement & signature...'}</span>
-              </div>
-
-              {/* Step 3 */}
-              <div className={`flex items-center gap-3 transition ${processingStep >= 3 ? 'text-stone-100 font-bold' : 'text-stone-600'}`}>
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
-                  processingStep === 3 
-                    ? 'bg-amber-500 text-stone-950 animate-pulse' 
-                    : 'bg-stone-800 text-stone-500'
-                }`}>
-                  3
-                </div>
-                <span>{isKhmer ? 'បញ្ជូនការកុម្ម៉ង់ទៅផ្ទះបាយ Barista (KDS) & អ្នកដឹកជញ្ជូន...' : 'Dispatching to Barista Kitchen & Delivery fleet...'}</span>
-              </div>
-            </div>
-          </div>
         )}
 
         {/* =========================================================================
             STAGE 3: SUCCESS CONFIRMATION, INVOICE DOWNLOAD & LIVE MAP
            ========================================================================= */}
         {flowState === 'SUCCESS' && confirmedOrder && (
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-stone-200 animate-fade-in">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-slate-800 bg-white animate-fade-in">
             {/* Success Heading */}
             <div className="text-center space-y-2 py-1">
-              <div className="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto shadow-lg shadow-emerald-950/40">
+              <div className="w-16 h-16 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto shadow-md">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
-              <h3 className="font-black text-lg sm:text-xl text-white">
+              <h3 className="font-black text-lg sm:text-xl text-slate-900">
                 {isKhmer ? '🎉 ការកុម្ម៉ង់បានជោគជ័យ!' : '🎉 Order Placed Successfully!'}
               </h3>
-              <p className="text-xs text-stone-400 max-w-sm mx-auto">
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 {isKhmer 
                   ? `ការកុម្ម៉ង់លេខ #${confirmedOrder.orderNumber} ត្រូវបានបញ្ជូនទៅកាន់ Barista ក្នុងផ្ទះបាយរួចរាល់!`
                   : `Order #${confirmedOrder.orderNumber} has been received and is being crafted by our barista!`}
@@ -603,91 +567,91 @@ export const EcommerceCheckoutModal = ({
             </div>
 
             {/* Order & Loyalty Summary Card */}
-            <div className="p-4 rounded-2xl bg-stone-950 border border-stone-850 space-y-3">
-              <div className="flex items-center justify-between pb-2.5 border-b border-stone-850">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
                 <div>
-                  <span className="text-[10px] text-stone-500 uppercase font-bold block">Order Number</span>
-                  <span className="font-mono font-black text-amber-400 text-sm sm:text-base">
+                  <span className="text-[10px] text-slate-500 uppercase font-bold block">Order Number</span>
+                  <span className="font-mono font-black text-emerald-700 text-sm sm:text-base">
                     #{confirmedOrder.orderNumber}
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] text-stone-500 uppercase font-bold block">Total Paid</span>
-                  <span className="font-mono font-black text-white text-base">
+                  <span className="text-[10px] text-slate-500 uppercase font-bold block">Total Paid</span>
+                  <span className="font-mono font-black text-slate-900 text-base">
                     ${(confirmedOrder.total || 0).toFixed(2)}
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-mono block">
+                  <span className="text-[10px] text-emerald-700 font-mono block">
                     ≈ {confirmedOrder.rielTotal || Math.round((confirmedOrder.total || 0) * 4100).toLocaleString()} ៛ • {confirmedOrder.paymentMethod} ({confirmedOrder.paymentStatus || 'PAID'})
                   </span>
                 </div>
               </div>
 
               {/* Customer & Destination */}
-              <div className="text-xs space-y-1.5 text-stone-300">
+              <div className="text-xs space-y-1.5 text-slate-700">
                 <div className="flex items-center justify-between">
                   <p className="flex items-center gap-2">
-                    <span className="font-bold text-white">👤 {confirmedOrder.customerName}</span>
-                    <span className="text-stone-500 font-mono">({confirmedOrder.customerPhone})</span>
+                    <span className="font-bold text-slate-900">👤 {confirmedOrder.customerName}</span>
+                    <span className="text-slate-500 font-mono">({confirmedOrder.customerPhone})</span>
                   </p>
                   {confirmedOrder.orderType === 'DELIVERY' ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center gap-1">
-                      <Bike className="w-3 h-3 text-amber-400" />
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-1">
+                      <Bike className="w-3 h-3 text-emerald-600" />
                       <span>Standard Delivery (20-30m)</span>
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-800 text-stone-300">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
                       Store Pickup
                     </span>
                   )}
                 </div>
-                <p className="flex items-start gap-1.5 text-stone-400">
-                  <MapPin className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                <p className="flex items-start gap-1.5 text-slate-600">
+                  <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
                   <span>{confirmedOrder.deliveryAddress || 'Aroma Coffee Roastery BKK1'}</span>
                 </p>
                 {confirmedOrder.deliveryNotes && (
-                  <p className="text-[10px] text-stone-500 italic pl-5">
+                  <p className="text-[10px] text-slate-500 italic pl-5">
                     Instructions: "{confirmedOrder.deliveryNotes}"
                   </p>
                 )}
               </div>
 
               {/* Loyalty Reward Earned Badge */}
-              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center justify-between">
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between">
                 <span className="flex items-center gap-1.5 font-bold">
-                  <Sparkles className="w-4 h-4 text-amber-400" />
+                  <Sparkles className="w-4 h-4 text-emerald-600" />
                   <span>{isKhmer ? 'ទទួលបានពិន្ទុ & ត្រាកាហ្វេ:' : 'Loyalty Rewards Earned:'}</span>
                 </span>
-                <span className="font-mono font-bold text-amber-400 text-[11px]">
+                <span className="font-mono font-bold text-emerald-700 text-[11px]">
                   +{Math.max(10, Math.floor((confirmedOrder.total || 0) * 10))} Pts • +1 Coffee Stamp ☕
                 </span>
               </div>
             </div>
 
             {/* 4-Step Fulfillment Journey */}
-            <div className="p-4 rounded-2xl bg-stone-950/70 border border-stone-850 space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-bold text-stone-400">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-600">
                 <span>{isKhmer ? 'ដំណាក់កាលកុម្ម៉ង់' : 'Order Journey'}</span>
-                <span className="text-amber-400 flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                <span className="text-emerald-700 flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping" />
                   <span>{isKhmer ? 'Barista កំពុងឆុង...' : 'Brewing in Kitchen'}</span>
                 </span>
               </div>
               
               <div className="grid grid-cols-4 gap-2 text-center text-[10px]">
-                <div className="p-2 rounded-xl bg-emerald-950/60 border border-emerald-700/60 text-emerald-300">
-                  <CheckCircle2 className="w-4 h-4 mx-auto mb-1 text-emerald-400" />
+                <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+                  <CheckCircle2 className="w-4 h-4 mx-auto mb-1 text-emerald-600" />
                   <span className="font-bold block">1. Confirmed</span>
                 </div>
-                <div className="p-2 rounded-xl bg-amber-950/60 border border-amber-700/60 text-amber-300 animate-pulse">
-                  <Coffee className="w-4 h-4 mx-auto mb-1 text-amber-400" />
+                <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 animate-pulse">
+                  <Coffee className="w-4 h-4 mx-auto mb-1 text-emerald-600" />
                   <span className="font-bold block">2. Brewing</span>
                 </div>
-                <div className="p-2 rounded-xl bg-stone-900 border border-stone-800 text-stone-500">
-                  <Bike className="w-4 h-4 mx-auto mb-1 opacity-50" />
+                <div className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-600">
+                  <Bike className="w-4 h-4 mx-auto mb-1 opacity-60 text-slate-600" />
                   <span className="font-bold block">3. Delivery</span>
                 </div>
-                <div className="p-2 rounded-xl bg-stone-900 border border-stone-800 text-stone-500">
-                  <Sparkles className="w-4 h-4 mx-auto mb-1 opacity-50" />
+                <div className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-600">
+                  <Sparkles className="w-4 h-4 mx-auto mb-1 opacity-60 text-slate-600" />
                   <span className="font-bold block">4. Enjoy</span>
                 </div>
               </div>
@@ -700,10 +664,10 @@ export const EcommerceCheckoutModal = ({
                 <button
                   type="button"
                   onClick={handleDownloadInvoice}
-                  className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-amber-950/40 active:scale-95"
+                  className="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-600/30"
                   title="Download or Print Official Tax Invoice"
                 >
-                  <FileText className="w-4 h-4 text-stone-950 stroke-[2.5]" />
+                  <FileText className="w-4 h-4 text-white stroke-[2.5]" />
                   <span>{isKhmer ? 'ទាញយកវិក្កយបត្រផ្លូវការ (Download Tax Invoice)' : 'Download Official Tax Invoice'}</span>
                 </button>
               </div>
@@ -716,7 +680,7 @@ export const EcommerceCheckoutModal = ({
                       onClose();
                       onOpenAccountModal();
                     }}
-                    className="text-stone-400 hover:text-amber-400 underline cursor-pointer py-1"
+                    className="text-slate-500 hover:text-emerald-700 underline cursor-pointer py-1 font-medium"
                   >
                     {isKhmer ? 'មើលក្នុងប្រវត្តិកុម្ម៉ង់គណនីខ្ញុំ' : 'View in Account Purchase History'}
                   </button>
@@ -730,7 +694,7 @@ export const EcommerceCheckoutModal = ({
                       onOpenInvoiceModal(confirmedOrder);
                     }
                   }}
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs ml-auto cursor-pointer flex items-center gap-1.5 transition shadow-sm"
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-bold text-xs ml-auto cursor-pointer flex items-center gap-1.5 transition shadow-xs"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>{isKhmer ? 'វិក្កយបត្រ (Done & Invoice)' : 'Done & View Invoice'}</span>

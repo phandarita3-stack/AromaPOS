@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { soundService } from '../../services/soundService';
 import confetti from 'canvas-confetti';
 import { launchGoogleOAuthPopup } from '../../utils/googleAuth';
+import { api } from '../../services/api';
 import { 
   X, 
   User, 
@@ -22,7 +23,9 @@ import {
   Eye,
   EyeOff,
   Zap,
-  ShieldAlert
+  ShieldAlert,
+  KeyRound,
+  RefreshCw
 } from 'lucide-react';
 
 /**
@@ -131,10 +134,11 @@ export const CustomerAuthModal = ({
     registerCustomer, 
     loginCustomer, 
     loginCustomerWithGoogle, 
+    resetCustomerPassword,
     customers = [] 
   } = useApp();
 
-  // Active Tab: 'register' (Step 1) vs 'login' (Step 2)
+  // Active Tab: 'register' (Step 1) vs 'login' (Step 2) vs 'forgot' (Step 3: Reset Password)
   const [activeTab, setActiveTab] = useState(initialTab || 'register');
 
   // Step 1: Register State (Strictly empty, no dummy values)
@@ -149,10 +153,28 @@ export const CustomerAuthModal = ({
   const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
 
+  // Step 3: Forgot / Reset Password State
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetCode, setResetCode] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [resetStep, setResetStep] = useState(1); // 1 = Request OTP, 2 = Verify & Set Password
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [devOtpPreview, setDevOtpPreview] = useState('');
+
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoadingState, setGoogleLoadingState] = useState(''); // 'authenticating' | 'syncing' | ''
   const [errorMsg, setErrorMsg] = useState('');
   const [successNotice, setSuccessNotice] = useState('');
+
+  // 60-second OTP resend cooldown timer
+  React.useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
 
   if (!isOpen) return null;
 
@@ -397,6 +419,96 @@ export const CustomerAuthModal = ({
     }
   };
 
+  // ══════════════════════════════════════════════════════════════
+  // STEP 3A: REQUEST 6-DIGIT OTP FOR PASSWORD RESET
+  // ══════════════════════════════════════════════════════════════
+  const handleRequestResetOtp = async (e) => {
+    if (e) e.preventDefault();
+    setErrorMsg('');
+    setSuccessNotice('');
+
+    const emailCheck = validateRealEmail(resetEmail);
+    if (!emailCheck.valid) {
+      setErrorMsg(emailCheck.error);
+      return;
+    }
+    const cleanEmail = emailCheck.clean;
+
+    setIsLoading(true);
+    try {
+      const res = await api.forgotPassword(cleanEmail);
+      if (res && res.devOtpPreview) {
+        setDevOtpPreview(String(res.devOtpPreview));
+      }
+      setResetStep(2);
+      setResendCooldown(60);
+      setSuccessNotice(
+        isKhmer
+          ? 'លេខកូដផ្ទៀងផ្ទាត់ ៦ ខ្ទង់ត្រូវបានបញ្ជូនទៅកាន់ Gmail ពិតប្រាកដរបស់អ្នករួចរាល់! សូមពិនិត្យប្រអប់សំបុត្រ Gmail (និង Spam Folder បើមិនឃើញ)។'
+          : 'A 6-digit verification code has been dispatched to your real Gmail inbox! Please check your Gmail (and Spam folder if needed).'
+      );
+    } catch (err) {
+      setErrorMsg(err.message || 'Failed to request verification code');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // ══════════════════════════════════════════════════════════════
+  // STEP 3B: VERIFY OTP & SET NEW PASSWORD
+  // ══════════════════════════════════════════════════════════════
+  const handleResetPasswordSubmit = async (e) => {
+    if (e) e.preventDefault();
+    setErrorMsg('');
+    setSuccessNotice('');
+
+    const cleanCode = (resetCode || '').trim();
+    if (!cleanCode || cleanCode.length !== 6) {
+      setErrorMsg(isKhmer ? 'សូមបញ្ចូលលេខកូដផ្ទៀងផ្ទាត់ ៦ ខ្ទង់' : 'Please enter the 6-digit verification code');
+      return;
+    }
+
+    const cleanPassword = (resetNewPassword || '').trim();
+    if (!cleanPassword || cleanPassword.length < 6) {
+      setErrorMsg(isKhmer ? 'លេខសម្ងាត់ថ្មីត្រូវតែមានយ៉ាងតិច ៦ ខ្ទង់' : 'New password must be at least 6 characters');
+      return;
+    }
+
+    const emailCheck = validateRealEmail(resetEmail);
+    if (!emailCheck.valid) {
+      setErrorMsg(emailCheck.error);
+      return;
+    }
+    const cleanEmail = emailCheck.clean;
+
+    setIsLoading(true);
+    try {
+      await api.resetPassword(cleanEmail, cleanCode, cleanPassword);
+
+      if (resetCustomerPassword) {
+        resetCustomerPassword(cleanEmail, cleanPassword);
+      }
+
+      triggerCelebration();
+      setLoginEmail(cleanEmail);
+      setLoginPassword(cleanPassword);
+      setActiveTab('login');
+      setResetStep(1);
+      setResetCode('');
+      setResetNewPassword('');
+      setDevOtpPreview('');
+      setSuccessNotice(
+        isKhmer
+          ? '🎉 លេខសម្ងាត់ត្រូវបានផ្លាស់ប្តូរដោយជោគជ័យ! សូមចុចចូលគណនីរបស់អ្នក។'
+          : '🎉 Password successfully updated! You can now sign in with your new password.'
+      );
+    } catch (err) {
+      setErrorMsg(err.message || 'Failed to reset password');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const regCarrier = detectCarrier(regPhone);
 
   return (
@@ -520,42 +632,62 @@ export const CustomerAuthModal = ({
             </div>
           </div>
 
-          {/* 2-Step Segmented Tab Bar: Step 1 Register vs Step 2 Login */}
-          <div className="grid grid-cols-2 p-1 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs font-bold shadow-inner">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('register');
-                setErrorMsg('');
-                setSuccessNotice('');
-              }}
-              className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                activeTab === 'register'
-                  ? 'bg-amber-500 text-stone-950 shadow-sm font-black'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
-              }`}
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>{isKhmer ? 'ជំហានទី១: ចុះឈ្មោះ' : 'Step 1: Register'}</span>
-            </button>
+          {/* Segmented Tab Bar: Step 1 Register vs Step 2 Login vs Step 3 Reset */}
+          {activeTab === 'forgot' ? (
+            <div className="flex items-center justify-between p-2 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-900 dark:text-amber-200 shadow-sm animate-fade-in">
+              <span className="flex items-center gap-1.5 pl-1">
+                <KeyRound className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <span>{isKhmer ? 'ជំហានទី៣: កំណត់លេខសម្ងាត់ឡើងវិញ' : 'Step 3: Reset Password (6-Digit OTP)'}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('login');
+                  setErrorMsg('');
+                  setSuccessNotice('');
+                }}
+                className="py-1 px-2.5 rounded-xl bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:text-amber-600 dark:hover:text-amber-400 border border-stone-200 dark:border-stone-700 text-[11px] font-bold transition cursor-pointer flex items-center gap-1 shadow-xs"
+              >
+                <span>{isKhmer ? '← ត្រឡប់ទៅ Login' : '← Back to Login'}</span>
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 p-1 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs font-bold shadow-inner">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('register');
+                  setErrorMsg('');
+                  setSuccessNotice('');
+                }}
+                className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === 'register'
+                    ? 'bg-amber-500 text-stone-950 shadow-sm font-black'
+                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                }`}
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>{isKhmer ? 'ជំហានទី១: ចុះឈ្មោះ' : 'Step 1: Register'}</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('login');
-                setErrorMsg('');
-                setSuccessNotice('');
-              }}
-              className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                activeTab === 'login'
-                  ? 'bg-amber-500 text-stone-950 shadow-sm font-black'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
-              }`}
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>{isKhmer ? 'ជំហានទី២: ចូលគណនី' : 'Step 2: Login'}</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('login');
+                  setErrorMsg('');
+                  setSuccessNotice('');
+                }}
+                className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === 'login'
+                    ? 'bg-amber-500 text-stone-950 shadow-sm font-black'
+                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                }`}
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>{isKhmer ? 'ជំហានទី២: ចូលគណនី' : 'Step 2: Login'}</span>
+              </button>
+            </div>
+          )}
 
           {/* Feedback Alerts */}
           {errorMsg && (
@@ -721,7 +853,7 @@ export const CustomerAuthModal = ({
                 </button>
               </div>
             </form>
-          ) : (
+          ) : activeTab === 'login' ? (
             /* ═══════════════════════════════════════════════════════════
                STEP 2: LOGIN FORM (Real Email Sign In)
             ════════════════════════════════════════════════════════════ */
@@ -762,11 +894,27 @@ export const CustomerAuthModal = ({
                 </div>
               </div>
 
-              {/* Login Password with View Toggle */}
+              {/* Login Password with View Toggle & Forgot Password Link */}
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-stone-700 dark:text-stone-300 block">
-                  {isKhmer ? 'លេខសម្ងាត់ *' : 'Password *'}
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-bold text-stone-700 dark:text-stone-300 block">
+                    {isKhmer ? 'លេខសម្ងាត់ *' : 'Password *'}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('forgot');
+                      setErrorMsg('');
+                      setSuccessNotice('');
+                      setResetEmail(loginEmail || '');
+                      setResetStep(1);
+                    }}
+                    className="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 hover:underline cursor-pointer flex items-center gap-1 transition"
+                  >
+                    <KeyRound className="w-3 h-3" />
+                    <span>{isKhmer ? 'ភ្លេចលេខសម្ងាត់?' : 'Forgot Password?'}</span>
+                  </button>
+                </div>
                 <div className="relative flex items-center rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/25 transition-all">
                   <Lock className="w-4 h-4 text-stone-400 ml-3 shrink-0" />
                   <input
@@ -808,7 +956,7 @@ export const CustomerAuthModal = ({
               </button>
 
               {/* Switch to Step 1 Register */}
-              <div className="text-center pt-1">
+              <div className="text-center pt-0.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -822,6 +970,256 @@ export const CustomerAuthModal = ({
                 </button>
               </div>
             </form>
+          ) : (
+            /* ═══════════════════════════════════════════════════════════
+               STEP 3: FORGOT PASSWORD / 6-DIGIT OTP WORKFLOW
+            ════════════════════════════════════════════════════════════ */
+            <div className="space-y-3.5 animate-tab-slide">
+              {/* 2-Substep Progress Tracker */}
+              <div className="grid grid-cols-2 gap-2 text-center text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setResetStep(1)}
+                  className={`py-1.5 px-2 rounded-xl border text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    resetStep === 1
+                      ? 'bg-amber-500 text-stone-950 border-amber-500 shadow-sm font-black'
+                      : 'bg-stone-50 dark:bg-stone-950 text-stone-500 border-stone-200 dark:border-stone-800'
+                  }`}
+                >
+                  <span className="w-4 h-4 rounded-full bg-stone-900/15 dark:bg-white/15 flex items-center justify-center text-[10px]">1</span>
+                  <span>{isKhmer ? 'ផ្ញើលេខកូដ OTP' : 'Request OTP Code'}</span>
+                </button>
+
+                <div
+                  className={`py-1.5 px-2 rounded-xl border text-[11px] flex items-center justify-center gap-1.5 transition ${
+                    resetStep === 2
+                      ? 'bg-amber-500 text-stone-950 border-amber-500 shadow-sm font-black'
+                      : 'bg-stone-50 dark:bg-stone-950 text-stone-500 border-stone-200 dark:border-stone-800'
+                  }`}
+                >
+                  <span className="w-4 h-4 rounded-full bg-stone-900/15 dark:bg-white/15 flex items-center justify-center text-[10px]">2</span>
+                  <span>{isKhmer ? 'ផ្ទៀងផ្ទាត់ & ប្តូរថ្មី' : 'Verify & Set Password'}</span>
+                </div>
+              </div>
+
+              {resetStep === 1 ? (
+                /* SUB-STEP 1: ENTER EMAIL TO RECEIVE 6-DIGIT CODE */
+                <form onSubmit={handleRequestResetOtp} className="space-y-3">
+                  <div className="text-left space-y-0.5">
+                    <span className="text-xs font-bold text-stone-900 dark:text-white flex items-center gap-1.5">
+                      <Mail className="w-4 h-4 text-amber-600" />
+                      <span>{isKhmer ? 'បញ្ចូល Email គណនីរបស់អ្នក' : 'Enter Registered Account Email'}</span>
+                    </span>
+                    <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                      {isKhmer
+                        ? 'ប្រព័ន្ធសុវត្ថិភាពនឹងបញ្ជូនលេខកូដផ្ទៀងផ្ទាត់ ៦ ខ្ទង់ (OTP) ទៅកាន់ Gmail ពិតប្រាកដរបស់អ្នក។'
+                        : 'Our security gateway will dispatch a single-use 6-digit OTP code to your real Gmail.'}
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[11px] font-bold text-stone-700 dark:text-stone-300 block">
+                        {isKhmer ? 'Email របស់អ្នក *' : 'Your Email *'}
+                      </label>
+                      {isGmailAddress(resetEmail) && (
+                        <span className="text-[10px] text-blue-600 dark:text-blue-400 font-bold flex items-center gap-1 animate-badge-bounce">
+                          <GmailLogoSvg className="w-3 h-3" />
+                          <span>Gmail Domain</span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="relative flex items-center rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/25 transition-all">
+                      <Mail className="w-4 h-4 text-stone-400 ml-3 shrink-0" />
+                      <input
+                        type="email"
+                        value={resetEmail}
+                        onChange={(e) => setResetEmail(e.target.value)}
+                        placeholder="yourname@gmail.com"
+                        required
+                        className="w-full bg-transparent px-2.5 py-2.5 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none font-mono"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="relative overflow-hidden w-full mt-2 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-stone-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-amber-950/20 active:scale-[0.99] group"
+                  >
+                    {isLoading ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-stone-950 border-t-transparent rounded-full animate-spin" />
+                        <span>{isKhmer ? 'កំពុងផ្ញើលេខកូដ...' : 'Sending 6-Digit Code...'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-4 h-4 text-stone-950 group-hover:rotate-12 transition-transform" />
+                        <span>{isKhmer ? 'ផ្ញើលេខកូដផ្ទៀងផ្ទាត់ ៦ ខ្ទង់' : 'Send 6-Digit Verification Code'}</span>
+                        <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+                      </>
+                    )}
+                  </button>
+                </form>
+              ) : (
+                /* SUB-STEP 2: ENTER 6-DIGIT CODE + NEW PASSWORD */
+                <form onSubmit={handleResetPasswordSubmit} className="space-y-3">
+                  <div className="text-left space-y-0.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-stone-900 dark:text-white flex items-center gap-1.5">
+                        <KeyRound className="w-4 h-4 text-amber-600" />
+                        <span>{isKhmer ? 'ផ្ទៀងផ្ទាត់លេខកូដ ៦ ខ្ទង់ & ប្តូរលេខសម្ងាត់' : 'Enter 6-Digit OTP & Set New Password'}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setResetStep(1)}
+                        className="text-[10px] text-amber-600 dark:text-amber-400 underline font-bold cursor-pointer"
+                      >
+                        {resetEmail} (Edit)
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                      {isKhmer 
+                        ? 'បញ្ចូលលេខកូដ ៦ ខ្ទង់ដែលបានផ្ញើទៅ Gmail និងកំណត់លេខសម្ងាត់ថ្មីយ៉ាងតិច ៦ តួអក្សរ' 
+                        : 'Enter the 6-digit OTP code received in Gmail and set your new password (min 6 characters)'}
+                    </p>
+                  </div>
+
+                  {/* 6-Digit Verification Code with Centered Monospace Styling */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[11px] font-bold text-stone-700 dark:text-stone-300 block">
+                        {isKhmer ? 'លេខកូដផ្ទៀងផ្ទាត់ (៦ ខ្ទង់) *' : 'Verification Code (6 Digits) *'}
+                      </label>
+                      {devOtpPreview && (
+                        <button
+                          type="button"
+                          onClick={() => setResetCode(devOtpPreview)}
+                          className="text-[10px] font-mono font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/30 hover:bg-amber-500/30 cursor-pointer animate-pulse"
+                          title="Click to auto-fill OTP"
+                        >
+                          Dev OTP: {devOtpPreview} ⚡
+                        </button>
+                      )}
+                    </div>
+                    <div className="relative flex items-center rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/25 transition-all">
+                      <KeyRound className="w-4 h-4 text-stone-400 ml-3 shrink-0" />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={6}
+                        value={resetCode}
+                        onChange={(e) => setResetCode(e.target.value.replace(/[^0-9]/g, ''))}
+                        placeholder="••••••"
+                        required
+                        className="w-full bg-transparent px-3 py-2 text-center text-lg font-black font-mono tracking-[0.35em] text-stone-900 dark:text-white placeholder-stone-300 dark:placeholder-stone-700 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* One-Click Direct Link to Open Real Gmail Inbox */}
+                  {isGmailAddress(resetEmail) && (
+                    <a
+                      href="https://mail.google.com"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-full py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-xs group"
+                    >
+                      <GmailLogoSvg className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                      <span>{isKhmer ? 'បើកប្រអប់សំបុត្រ Gmail របស់អ្នក (mail.google.com)' : 'Open Your Gmail Inbox (mail.google.com)'}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-blue-500 group-hover:translate-x-0.5 transition-transform" />
+                    </a>
+                  )}
+
+                  {/* New Password Input with Eye Toggle */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[11px] font-bold text-stone-700 dark:text-stone-300 block">
+                        {isKhmer ? 'លេខសម្ងាត់ថ្មី *' : 'New Password *'}
+                      </label>
+                      <span className="text-[10px] text-stone-400">Min 6 characters</span>
+                    </div>
+                    <div className="relative flex items-center rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/25 transition-all">
+                      <Lock className="w-4 h-4 text-stone-400 ml-3 shrink-0" />
+                      <input
+                        type={showResetPassword ? 'text' : 'password'}
+                        value={resetNewPassword}
+                        onChange={(e) => setResetNewPassword(e.target.value)}
+                        placeholder="••••••••"
+                        required
+                        minLength={6}
+                        className="w-full bg-transparent px-2.5 py-2.5 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowResetPassword(!showResetPassword)}
+                        className="mr-3 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 cursor-pointer"
+                      >
+                        {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Resend Cooldown Countdown */}
+                  <div className="flex items-center justify-between text-[11px] pt-0.5">
+                    <span className="text-stone-500 dark:text-stone-400">
+                      {isKhmer ? 'មិនបានទទួលលេខកូដ?' : 'Didn\'t get the code?'}
+                    </span>
+                    {resendCooldown > 0 ? (
+                      <span className="text-stone-400 font-mono flex items-center gap-1 text-[11px]">
+                        <RefreshCw className="w-3 h-3 animate-spin" />
+                        <span>{isKhmer ? `ផ្ញើម្តងទៀតក្នុង ${resendCooldown}s` : `Resend in ${resendCooldown}s`}</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleRequestResetOtp}
+                        className="text-amber-600 dark:text-amber-400 font-bold hover:underline cursor-pointer flex items-center gap-1"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                        <span>{isKhmer ? 'ផ្ញើលេខកូដម្តងទៀត' : 'Resend 6-Digit Code'}</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Submit Reset Button */}
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="relative overflow-hidden w-full mt-2 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-stone-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-lg shadow-amber-950/20 active:scale-[0.99] group"
+                  >
+                    {isLoading ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-stone-950 border-t-transparent rounded-full animate-spin" />
+                        <span>{isKhmer ? 'កំពុងប្តូរលេខសម្ងាត់...' : 'Updating Password...'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 text-stone-950 group-hover:scale-110 transition-transform" />
+                        <span>{isKhmer ? 'ប្តូរលេខសម្ងាត់ & ចូលគណនី' : 'Save New Password & Sign In'}</span>
+                        <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+                      </>
+                    )}
+                  </button>
+                </form>
+              )}
+
+              {/* Back to Login Link */}
+              <div className="text-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('login');
+                    setErrorMsg('');
+                    setSuccessNotice('');
+                  }}
+                  className="text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+                >
+                  {isKhmer ? '👉 ចងចាំលេខសម្ងាត់ហើយ? ត្រឡប់ទៅចូលគណនី' : '👉 Remember your password? Return to Login'}
+                </button>
+              </div>
+            </div>
           )}
 
           {/* Perks Summary Badge */}

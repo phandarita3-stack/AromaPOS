@@ -305,34 +305,34 @@ export const LiveDeliveryMapModal = ({
   const stage = getDeliveryStage();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-fade-in font-sans">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-md animate-fade-in font-sans">
       <div 
-        className="relative w-full max-w-4xl bg-stone-900 border border-stone-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col h-[90vh]"
+        className="relative w-full max-w-4xl bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xl flex flex-col h-[90vh] text-slate-800 animate-modal-pop"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-stone-950 border-b border-stone-800 flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
               <Bike className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-black text-base sm:text-lg text-white truncate">
+                <h3 className="font-black text-base sm:text-lg text-slate-900 truncate">
                   {isKhmer ? 'តាមដានការដឹកជញ្ជូនជាក់ស្តែង' : 'Live Delivery Tracking'}
                 </h3>
-                <span className="font-mono text-xs font-bold text-amber-400 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-800 shrink-0">
+                <span className="font-mono text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 shrink-0">
                   #{orderNum}
                 </span>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border flex items-center gap-1 shrink-0 ${stage.badgeClass}`}>
-                  {isDelivered && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+                  {isDelivered && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
                   <span>{stage.text}</span>
                 </span>
               </div>
-              <p className="text-xs text-stone-400 flex items-center gap-1.5 mt-0.5 truncate">
+              <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5 truncate">
                 <span>Aroma Express Logistics</span>
                 <span>•</span>
-                <span className="text-stone-300 font-medium truncate">{routeRoadName}</span>
+                <span className="text-slate-700 font-medium truncate">{routeRoadName}</span>
               </p>
             </div>
           </div>
@@ -340,10 +340,10 @@ export const LiveDeliveryMapModal = ({
             <button
               type="button"
               onClick={handleManualRefresh}
-              className={`p-2 rounded-xl bg-stone-900 border border-stone-700 text-stone-300 hover:text-white transition cursor-pointer flex items-center gap-1 text-xs font-bold ${
-                isRefreshingGps ? 'animate-spin text-amber-400' : ''
+              className={`p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 transition cursor-pointer flex items-center gap-1 text-xs font-bold ${
+                isRefreshingGps ? 'animate-spin text-emerald-600' : ''
               }`}
-              title="Refresh GPS & Route"
+              title="Refresh Route"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{isKhmer ? 'ផ្ទុកឡើងវិញ' : 'Refresh'}</span>
@@ -351,7 +351,7 @@ export const LiveDeliveryMapModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-stone-900 border border-stone-700 text-stone-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -367,13 +367,8 @@ export const LiveDeliveryMapModal = ({
             <div className="flex items-center gap-1.5 font-bold font-mono">
               <span className={`w-2 h-2 rounded-full ${isDelivered ? 'bg-emerald-400' : 'bg-emerald-400 animate-pulse'}`} />
               <span className="text-emerald-400">
-                {isDelivered ? 'DELIVERED' : isRealGps ? '🛰️ REAL GPS' : '🗺️ OSRM ROAD'}
+                {isDelivered ? 'DELIVERED' : '🗺️ LIVE ROAD'}
               </span>
-              {gpsAccuracy && !isDelivered && (
-                <span className="text-[10px] text-stone-400 font-normal">
-                  (±{gpsAccuracy}m)
-                </span>
-              )}
             </div>
             <span className="text-stone-700 hidden sm:inline">|</span>
             <div className="font-mono text-stone-200">

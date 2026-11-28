@@ -147,9 +147,9 @@ export const KitchenDisplaySystem = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-stone-900/40 select-none">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50 text-slate-800 select-none">
       {/* Top Bar with Live Station Metrics */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-stone-800 pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-amber-600/20 border border-amber-500/40 flex items-center justify-center text-amber-500 shadow-md">
@@ -157,14 +157,14 @@ export const KitchenDisplaySystem = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl font-extrabold text-stone-100">
+                <h2 className="text-xl font-extrabold text-slate-900">
                   {isKhmer ? 'ប្រព័ន្ធបង្ហាញផ្ទះបាយ (KDS)' : 'Kitchen Display System (KDS)'}
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-800 animate-pulse">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 animate-pulse">
                   {isKhmer ? '● ជួររៀបចំភេសជ្ជៈផ្ទាល់' : '● LIVE BARISTA QUEUE'}
                 </span>
               </div>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-slate-500">
                 {isKhmer
                   ? 'វិក្កយបត្រភេសជ្ជៈសកម្ម ទំហំកែវ កម្រិតជាតិស្ករ & ទឹកកក និងការឆុងភេសជ្ជៈ'
                   : 'Active drink tickets, cup size specifications, sweetness & ice custom scores, and preparation fulfillment'}
@@ -175,38 +175,38 @@ export const KitchenDisplaySystem = () => {
 
         {/* Station Stat Badges */}
         <div className="flex items-center gap-3">
-          <div className="px-4 py-2 rounded-xl bg-stone-900 border border-stone-800 text-center">
-            <span className="text-[10px] uppercase font-bold text-stone-400 block">
+          <div className="px-4 py-2 rounded-xl bg-white shadow-xs border border-slate-200 text-center">
+            <span className="text-[10px] uppercase font-bold text-slate-500 block">
               {isKhmer ? 'កំពុងរង់ចាំឆុង' : 'Pending Queue'}
             </span>
-            <span className="text-xl font-extrabold text-amber-400 font-mono">{activeOrders.length}</span>
+            <span className="text-xl font-extrabold text-amber-700 font-mono">{activeOrders.length}</span>
           </div>
-          <div className="px-4 py-2 rounded-xl bg-stone-900 border border-stone-800 text-center">
-            <span className="text-[10px] uppercase font-bold text-stone-400 block">
+          <div className="px-4 py-2 rounded-xl bg-white shadow-xs border border-slate-200 text-center">
+            <span className="text-[10px] uppercase font-bold text-slate-500 block">
               {isKhmer ? 'ឆុងរួចរាល់ថ្ងៃនេះ' : 'Fulfilled Today'}
             </span>
-            <span className="text-xl font-extrabold text-emerald-400 font-mono">{completedOrders.length}</span>
+            <span className="text-xl font-extrabold text-emerald-700 font-mono">{completedOrders.length}</span>
           </div>
-          <div className="px-4 py-2 rounded-xl bg-stone-900 border border-stone-800 text-center">
-            <span className="text-[10px] uppercase font-bold text-stone-400 block">
+          <div className="px-4 py-2 rounded-xl bg-white shadow-xs border border-slate-200 text-center">
+            <span className="text-[10px] uppercase font-bold text-slate-500 block">
               {isKhmer ? 'គោលដៅល្បឿន' : 'Target Speed'}
             </span>
-            <span className="text-xl font-extrabold text-stone-200 font-mono">&lt; 3:00</span>
+            <span className="text-xl font-extrabold text-slate-800 font-mono">&lt; 3:00</span>
           </div>
         </div>
       </div>
 
       {/* Orders Grid */}
       {activeOrders.length === 0 ? (
-        <div className="p-16 rounded-3xl bg-stone-900/60 border border-stone-800 text-center space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-950/60 border border-emerald-800/80 flex items-center justify-center text-emerald-400 mx-auto">
+        <div className="p-16 rounded-3xl bg-white shadow-xs border border-slate-200 text-center space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 mx-auto">
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-lg font-bold text-stone-100">
+            <h3 className="text-lg font-bold text-slate-900">
               {isKhmer ? 'ភេសជ្ជៈទាំងអស់ត្រូវបានឆុងរួចរាល់!' : 'All Drink Tickets Fulfilled!'}
             </h3>
-            <p className="text-xs text-stone-400 max-w-sm mx-auto">
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
               {isKhmer 
                 ? 'ជួររៀបចំភេសជ្ជៈនៅទទេស្អាត។ ការកម្ម៉ង់ថ្មីពីបញ្ជរ POS នឹងបង្ហាញនៅទីនេះភ្លាមៗ។'
                 : 'The beverage station queue is completely clear. Incoming orders from the POS terminal will appear here instantly.'}
@@ -226,23 +226,23 @@ export const KitchenDisplaySystem = () => {
                 key={order.id}
                 className={`rounded-2xl border transition-all duration-300 shadow-xl overflow-hidden flex flex-col justify-between ${
                   isDelayed
-                    ? 'bg-rose-950/20 border-rose-800/80 ring-1 ring-rose-500/50'
+                    ? 'bg-rose-50/20 border-rose-200/80 ring-1 ring-rose-500/50'
                     : isWarning
-                    ? 'bg-amber-950/20 border-amber-800/80'
-                    : 'bg-stone-900/90 border-stone-800'
+                    ? 'bg-amber-50/20 border-amber-200/80'
+                    : 'bg-white shadow-xs/90 border-slate-200'
                 }`}
               >
                 {/* Ticket Top Header */}
-                <div className="p-4 border-b border-stone-800/80 flex items-center justify-between">
+                <div className="p-4 border-b border-slate-200/80 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-extrabold text-base text-amber-400">
+                    <span className="font-mono font-extrabold text-base text-amber-700">
                       #{order.id.slice(-6).toUpperCase()}
                     </span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       order.channel === 'ONLINE_ECOMMERCE'
                         ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-700'
                         : order.orderType === 'DINE_IN' 
-                        ? 'bg-amber-950/80 text-amber-300 border border-amber-800' 
+                        ? 'bg-amber-50/80 text-amber-300 border border-amber-200' 
                         : 'bg-sky-950/80 text-sky-300 border border-sky-800'
                     }`}>
                       {order.channel === 'ONLINE_ECOMMERCE'
@@ -263,7 +263,7 @@ export const KitchenDisplaySystem = () => {
                     <div className="mt-2 p-2 rounded-xl bg-cyan-950/40 border border-cyan-800/60 text-[11px] text-cyan-200">
                       <p className="font-bold">👤 {order.customerName || 'Online Customer'} ({order.customerPhone})</p>
                       {order.deliveryAddress && (
-                        <p className="text-[10px] text-stone-300 truncate mt-0.5">📍 {order.deliveryAddress}</p>
+                        <p className="text-[10px] text-slate-700 truncate mt-0.5">📍 {order.deliveryAddress}</p>
                       )}
                     </div>
                   )}
@@ -271,10 +271,10 @@ export const KitchenDisplaySystem = () => {
                   {/* Elapsed Live Timer */}
                   <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl font-mono text-xs font-bold border ${
                     isDelayed
-                      ? 'bg-rose-950 text-rose-300 border-rose-700 animate-pulse'
+                      ? 'bg-rose-50 text-rose-300 border-rose-700 animate-pulse'
                       : isWarning
-                      ? 'bg-amber-950 text-amber-300 border-amber-700'
-                      : 'bg-stone-800 text-stone-300 border-stone-700'
+                      ? 'bg-amber-50 text-amber-300 border-amber-700'
+                      : 'bg-slate-100 text-slate-700 border-slate-200'
                   }`}>
                     <Clock className="w-3.5 h-3.5" />
                     <span>{formatElapsed(elapsed)}</span>
@@ -282,9 +282,9 @@ export const KitchenDisplaySystem = () => {
                 </div>
 
                 {/* Customer & Server Info */}
-                <div className="px-4 py-2 bg-stone-950/60 border-b border-stone-800/60 flex items-center justify-between text-xs text-stone-400">
-                  <span>{isKhmer ? 'ភ្ញៀវ:' : 'Guest:'} <strong className="text-stone-200">{order.customerName || (isKhmer ? 'ភ្ញៀវទូទៅ' : 'Walk-in Guest')}</strong></span>
-                  <span>{isKhmer ? 'បេឡាធិការ:' : 'Cashier:'} <strong className="text-stone-300">{order.cashierName || (isKhmer ? 'បុគ្គលិក' : 'Staff')}</strong></span>
+                <div className="px-4 py-2 bg-white/60 border-b border-slate-200/60 flex items-center justify-between text-xs text-slate-500">
+                  <span>{isKhmer ? 'ភ្ញៀវ:' : 'Guest:'} <strong className="text-slate-800">{order.customerName || (isKhmer ? 'ភ្ញៀវទូទៅ' : 'Walk-in Guest')}</strong></span>
+                  <span>{isKhmer ? 'បេឡាធិការ:' : 'Cashier:'} <strong className="text-slate-700">{order.cashierName || (isKhmer ? 'បុគ្គលិក' : 'Staff')}</strong></span>
                 </div>
 
                 {/* Items Preparation List */}
@@ -299,14 +299,14 @@ export const KitchenDisplaySystem = () => {
                     return (
                       <div
                         key={idx}
-                        className="p-3 rounded-xl bg-stone-950/50 border border-stone-800/80 space-y-1.5"
+                        className="p-3 rounded-xl bg-white/50 border border-slate-200/80 space-y-1.5"
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex items-center gap-2.5">
-                            <span className="w-6 h-6 rounded-lg bg-amber-600/30 text-amber-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                            <span className="w-6 h-6 rounded-lg bg-amber-600/30 text-amber-700 font-mono font-bold text-xs flex items-center justify-center shrink-0">
                               {item.quantity}x
                             </span>
-                            <div className="relative w-8 h-8 rounded-lg overflow-hidden bg-stone-900 border border-stone-800 shrink-0">
+                            <div className="relative w-8 h-8 rounded-lg overflow-hidden bg-white shadow-xs border border-slate-200 shrink-0">
                               {itemImg ? (
                                 <img
                                   src={itemImg}
@@ -319,11 +319,11 @@ export const KitchenDisplaySystem = () => {
                                   }}
                                 />
                               ) : null}
-                              <div className={`w-full h-full flex items-center justify-center bg-stone-900 text-stone-600 fallback-icon ${itemImg ? 'hidden' : ''}`}>
+                              <div className={`w-full h-full flex items-center justify-center bg-white shadow-xs text-slate-600 fallback-icon ${itemImg ? 'hidden' : ''}`}>
                                 <Coffee className="w-3.5 h-3.5 text-amber-500/50" />
                               </div>
                             </div>
-                            <span className="font-bold text-sm text-stone-100">{itemDisplayName}</span>
+                            <span className="font-bold text-sm text-slate-900">{itemDisplayName}</span>
                           </div>
                         </div>
 
@@ -331,17 +331,17 @@ export const KitchenDisplaySystem = () => {
                         {item.modifiers && Object.keys(item.modifiers).length > 0 && (
                           <div className="pl-10 space-y-1 text-xs">
                             {Object.entries(item.modifiers).map(([group, val]) => (
-                              <div key={group} className="flex items-center gap-1 text-[11px] text-amber-400/90 font-medium">
+                              <div key={group} className="flex items-center gap-1 text-[11px] text-amber-700/90 font-medium">
                                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                 <span className="capitalize">{formatModifierGroup(group)}:</span>
-                                <span className="font-bold text-stone-200">{val}</span>
+                                <span className="font-bold text-slate-800">{val}</span>
                               </div>
                             ))}
                           </div>
                         )}
 
                         {item.notes && (
-                          <p className="pl-10 text-[11px] text-rose-300 italic font-sans bg-rose-950/30 p-1 rounded border border-rose-900/40">
+                          <p className="pl-10 text-[11px] text-rose-300 italic font-sans bg-rose-50/30 p-1 rounded border border-rose-900/40">
                             {isKhmer ? 'ចំណាំ:' : 'Note:'} "{item.notes}"
                           </p>
                         )}
@@ -351,16 +351,16 @@ export const KitchenDisplaySystem = () => {
                 </div>
 
                 {/* Bottom Action Footer */}
-                <div className="p-3 border-t border-stone-800/80 bg-stone-950/80 flex flex-col gap-2">
+                <div className="p-3 border-t border-slate-200/80 bg-slate-50/80 flex flex-col gap-2">
                   <div className="flex items-center gap-2">
                     {/* Call Customer Audio & Chime Button */}
                     <button
                       type="button"
                       onClick={() => handleCallCustomer(order)}
-                      className="flex-1 py-1.5 px-2.5 rounded-xl bg-amber-950/60 hover:bg-amber-900 border border-amber-700/60 text-amber-300 font-bold text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      className="flex-1 py-1.5 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-900 border border-amber-700/60 text-amber-300 font-bold text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer"
                       title={isKhmer ? "សំឡេងកណ្ដឹង & ប្រកាសហៅទទួលភេសជ្ជៈ" : "Audio Chime & Voice Call for Pickup"}
                     >
-                      <Volume2 className="w-3.5 h-3.5 text-amber-400" />
+                      <Volume2 className="w-3.5 h-3.5 text-amber-700" />
                       <span>
                         {order.buzzerNumber 
                           ? (isKhmer ? `ហៅ ${order.buzzerNumber}` : `Call ${order.buzzerNumber}`)
@@ -372,10 +372,10 @@ export const KitchenDisplaySystem = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenStickerModal(order, order.items[0])}
-                      className="py-1.5 px-2.5 rounded-xl bg-stone-900 hover:bg-stone-850 border border-stone-800 text-stone-300 font-semibold text-[11px] flex items-center justify-center gap-1 transition cursor-pointer"
+                      className="py-1.5 px-2.5 rounded-xl bg-white shadow-xs hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-[11px] flex items-center justify-center gap-1 transition cursor-pointer"
                       title={isKhmer ? "បោះពុម្ពស្លាកបិទកែវ 50mm" : "Print 50mm Barista Cup Sticker"}
                     >
-                      <Tag className="w-3.5 h-3.5 text-amber-400" />
+                      <Tag className="w-3.5 h-3.5 text-amber-700" />
                       <span>{isKhmer ? 'ស្លាកកែវ' : 'Sticker'}</span>
                     </button>
                   </div>
@@ -383,7 +383,7 @@ export const KitchenDisplaySystem = () => {
                   {status === 'PENDING' ? (
                     <button
                       onClick={() => handleUpdateStatus(order.id, 'IN_PROGRESS')}
-                      className="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-lg cursor-pointer"
+                      className="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-900 font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-lg cursor-pointer"
                     >
                       <Flame className="w-4 h-4" />
                       <span>{isKhmer ? 'ចាប់ផ្តើមឆុង' : 'Start Brewing'}</span>
@@ -391,7 +391,7 @@ export const KitchenDisplaySystem = () => {
                   ) : (
                     <button
                       onClick={() => handleUpdateStatus(order.id, 'COMPLETED')}
-                      className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-stone-950 font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-lg cursor-pointer"
+                      className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-900 font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-lg cursor-pointer"
                     >
                       <Check className="w-4 h-4 stroke-[3]" />
                       <span>{isKhmer ? 'ឆុងរួចរាល់ & ប្រគល់ជូន' : 'Complete & Dispatch'}</span>
@@ -406,10 +406,10 @@ export const KitchenDisplaySystem = () => {
 
       {/* Recently Completed Orders Drawer */}
       {completedOrders.length > 0 && (
-        <div className="mt-8 pt-6 border-t border-stone-800 space-y-3">
+        <div className="mt-8 pt-6 border-t border-slate-200 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-stone-300 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <h3 className="text-sm font-bold text-slate-700 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700" />
               <span>
                 {isKhmer 
                   ? `ភេសជ្ជៈដែលបានឆុងរួចរាល់ថ្មីៗ (${completedOrders.length})` 
@@ -422,17 +422,17 @@ export const KitchenDisplaySystem = () => {
             {completedOrders.slice(0, 4).map((o) => (
               <div
                 key={o.id}
-                className="p-3 rounded-xl bg-stone-950/60 border border-stone-800 flex items-center justify-between text-xs"
+                className="p-3 rounded-xl bg-white/60 border border-slate-200 flex items-center justify-between text-xs"
               >
                 <div>
-                  <span className="font-mono font-bold text-stone-300 block">#{o.id.slice(-6).toUpperCase()}</span>
-                  <span className="text-[10px] text-stone-500 truncate block max-w-[120px]">
+                  <span className="font-mono font-bold text-slate-700 block">#{o.id.slice(-6).toUpperCase()}</span>
+                  <span className="text-[10px] text-slate-400 truncate block max-w-[120px]">
                     {o.customerName || (isKhmer ? 'ភ្ញៀវ' : 'Guest')}
                   </span>
                 </div>
                 <button
                   onClick={() => handleResetTicket(o.id)}
-                  className="px-2 py-1 rounded bg-stone-800 hover:bg-stone-700 text-[10px] text-amber-400 flex items-center gap-1 transition cursor-pointer"
+                  className="px-2 py-1 rounded bg-slate-100 hover:bg-slate-700 text-[10px] text-amber-700 flex items-center gap-1 transition cursor-pointer"
                   title={isKhmer ? "ទាញវិក្កយបត្រត្រឡប់មកជួរឆុងវិញ" : "Recall ticket back to brewing queue"}
                 >
                   <RotateCcw className="w-3 h-3" />

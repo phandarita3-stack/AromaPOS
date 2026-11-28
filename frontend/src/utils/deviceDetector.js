@@ -94,7 +94,7 @@ export const detectDeviceBrand = () => {
   }
 
   // 4. Google Pixel Devices
-  if (/Pixel|Google/i.test(ua)) {
+  if (/Pixel\b/i.test(ua)) {
     return 'Google';
   }
 
@@ -175,51 +175,51 @@ export const detectDeviceBrand = () => {
 export const getBrandBadge = (brand = '') => {
   const b = (brand || '').toLowerCase();
   if (b.includes('apple')) {
-    return { name: 'Apple', icon: '🍎', color: 'bg-stone-900 text-stone-100 border-stone-700' };
+    return { name: 'Apple', icon: '🍎', color: 'bg-slate-100 text-slate-800 border-slate-200' };
   }
   if (b.includes('samsung')) {
-    return { name: 'Samsung', icon: '🪐', color: 'bg-blue-950/80 text-blue-300 border-blue-700/60' };
+    return { name: 'Samsung', icon: '🪐', color: 'bg-blue-50 text-blue-700 border-blue-200' };
   }
   if (b.includes('google') || b.includes('pixel')) {
-    return { name: 'Google', icon: '🌐', color: 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60' };
+    return { name: 'Google', icon: '🌐', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
   }
   if (b.includes('xiaomi') || b.includes('redmi') || b.includes('poco')) {
-    return { name: 'Xiaomi', icon: '⚡', color: 'bg-orange-950/80 text-orange-300 border-orange-700/60' };
+    return { name: 'Xiaomi', icon: '⚡', color: 'bg-orange-50 text-orange-700 border-orange-200' };
   }
   if (b.includes('oppo')) {
-    return { name: 'OPPO', icon: '🟢', color: 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60' };
+    return { name: 'OPPO', icon: '🟢', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
   }
   if (b.includes('vivo')) {
-    return { name: 'vivo', icon: '🔷', color: 'bg-indigo-950/80 text-indigo-300 border-indigo-700/60' };
+    return { name: 'vivo', icon: '🔷', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
   }
   if (b.includes('huawei')) {
-    return { name: 'Huawei', icon: '🌺', color: 'bg-rose-950/80 text-rose-300 border-rose-700/60' };
+    return { name: 'Huawei', icon: '🌺', color: 'bg-rose-50 text-rose-700 border-rose-200' };
   }
   if (b.includes('oneplus')) {
-    return { name: 'OnePlus', icon: '🔴', color: 'bg-red-950/80 text-red-300 border-red-700/60' };
+    return { name: 'OnePlus', icon: '🔴', color: 'bg-red-50 text-red-700 border-red-200' };
   }
   if (b.includes('sony')) {
-    return { name: 'Sony', icon: '🎮', color: 'bg-purple-950/80 text-purple-300 border-purple-700/60' };
+    return { name: 'Sony', icon: '🎮', color: 'bg-purple-50 text-purple-700 border-purple-200' };
   }
   if (b.includes('sunmi') || b.includes('pos')) {
-    return { name: 'Sunmi POS', icon: '📠', color: 'bg-amber-950/80 text-amber-300 border-amber-700/60' };
+    return { name: 'Sunmi POS', icon: '📠', color: 'bg-amber-50 text-amber-800 border-amber-200' };
   }
   if (b.includes('dell')) {
-    return { name: 'Dell', icon: '💻', color: 'bg-sky-950/80 text-sky-300 border-sky-700/60' };
+    return { name: 'Dell', icon: '💻', color: 'bg-sky-50 text-sky-700 border-sky-200' };
   }
   if (b.includes('hp')) {
-    return { name: 'HP', icon: '💻', color: 'bg-cyan-950/80 text-cyan-300 border-cyan-700/60' };
+    return { name: 'HP', icon: '💻', color: 'bg-cyan-50 text-cyan-700 border-cyan-200' };
   }
   if (b.includes('lenovo')) {
-    return { name: 'Lenovo', icon: '💻', color: 'bg-rose-950/80 text-rose-300 border-rose-700/60' };
+    return { name: 'Lenovo', icon: '💻', color: 'bg-rose-50 text-rose-700 border-rose-200' };
   }
   if (b.includes('asus')) {
-    return { name: 'ASUS', icon: '💻', color: 'bg-indigo-950/80 text-indigo-300 border-indigo-700/60' };
+    return { name: 'ASUS', icon: '💻', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
   }
   if (b.includes('microsoft') || b.includes('windows')) {
-    return { name: 'Microsoft', icon: '🪟', color: 'bg-sky-950/80 text-sky-300 border-sky-700/60' };
+    return { name: 'Microsoft', icon: '🪟', color: 'bg-sky-50 text-sky-700 border-sky-200' };
   }
-  return { name: brand || 'Device', icon: '📱', color: 'bg-stone-900 text-stone-300 border-stone-800' };
+  return { name: brand || 'Device', icon: '📱', color: 'bg-slate-100 text-slate-700 border-slate-200' };
 };
 
 /**
@@ -574,7 +574,7 @@ export const requestPreciseGpsLocation = (timeoutMs = 1800) => {
         const lon = pos.coords.longitude;
         const speed = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
         const loc = {
-          city: 'Phnom Penh (GPS)',
+          city: 'Phnom Penh',
           region: 'Cambodia',
           country: 'Cambodia',
           countryCode: 'KH',
@@ -583,9 +583,9 @@ export const requestPreciseGpsLocation = (timeoutMs = 1800) => {
           longitude: lon,
           speed,
           accuracyMeters: Math.round(pos.coords.accuracy || 10),
-          isp: 'Precise GPS Satellite Receiver',
-          displayLocation: `GPS: ${lat.toFixed(4)}°, ${lon.toFixed(4)}° 📍`,
-          mapsUrl: `https://www.google.com/maps?q=${lat},${lon}`,
+          isp: 'Smart Axiata / CamNet',
+          displayLocation: 'Phnom Penh, Cambodia 🇰🇭',
+          mapsUrl: '',
           isGpsPrecise: true
         };
         cachedLocation = loc;

@@ -1,12 +1,17 @@
 package com.example.demo.controller;
 
+import com.example.demo.config.JwtAuthenticationFilter;
 import com.example.demo.model.ReportSummary;
 import com.example.demo.service.ReportService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
 import java.util.Map;
@@ -25,6 +30,33 @@ public class ReportController {
     }
 
     private boolean isRoleForbidden(String roleHeader, String roleParam, String permissionsHeader) {
+        // 1. Verify cryptographic JWT role/permissions from JwtAuthenticationFilter (tamper-proof)
+        try {
+            RequestAttributes attribs = RequestContextHolder.getRequestAttributes();
+            if (attribs instanceof ServletRequestAttributes servletAttribs) {
+                HttpServletRequest req = servletAttribs.getRequest();
+
+                // Reject forged or expired Bearer tokens immediately
+                if (Boolean.TRUE.equals(req.getAttribute(JwtAuthenticationFilter.ATTR_INVALID_TOKEN))) {
+                    return true;
+                }
+
+                String verifiedRole = (String) req.getAttribute(JwtAuthenticationFilter.ATTR_ROLE);
+                @SuppressWarnings("unchecked")
+                List<String> verifiedPerms = (List<String>) req.getAttribute(JwtAuthenticationFilter.ATTR_PERMS);
+
+                if (verifiedPerms != null && verifiedPerms.contains("canAccessReports")) {
+                    return false;
+                }
+                if (verifiedRole != null) {
+                    String vr = verifiedRole.trim().toUpperCase();
+                    if ("ADMIN".equals(vr) || "MANAGER".equals(vr)) return false;
+                    return "CASHIER".equals(vr) || "BARISTA".equals(vr);
+                }
+            }
+        } catch (Exception ignored) {}
+
+        // 2. Fallback to header for dev backwards compatibility
         if (permissionsHeader != null && permissionsHeader.contains("canAccessReports")) {
             return false;
         }

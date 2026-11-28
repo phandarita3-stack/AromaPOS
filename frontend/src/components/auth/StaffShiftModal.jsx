@@ -416,7 +416,7 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
   const displayShift = reportShift || activeShift;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-fade-in select-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-xs animate-fade-in select-none">
       {/* Hidden printable receipt / A4 sheet that isolates during window.print() */}
       <div id="pos-shift-print-slip" className="hidden">
         {displayShift && (
@@ -508,31 +508,31 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
       </div>
 
       {/* Main UI Dialog */}
-      <div className="bg-stone-900 border border-stone-800 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-scale-up">
+      <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-scale-up">
         {/* Top Header */}
-        <div className="p-4 sm:p-5 border-b border-stone-800 flex items-center justify-between bg-stone-950/80">
+        <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/90">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-inner ${
+            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-xs border ${
               activeShift 
-                ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400' 
-                : 'bg-amber-500/10 border border-amber-500/30 text-amber-500'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-600' 
+                : 'bg-amber-50 border-amber-200 text-amber-700'
             }`}>
               {activeShift ? <Unlock className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-bold text-stone-100">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900">
                   {isKhmer ? 'ការគ្រប់គ្រងវេនការងារ & ថតប្រាក់ (Shift Management)' : 'Cash Drawer & Shift Management'}
                 </h3>
                 <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase border ${
                   activeShift 
-                    ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60' 
-                    : 'bg-stone-800 text-stone-400 border-stone-700'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                    : 'bg-slate-100 text-slate-500 border-slate-200'
                 }`}>
                   {activeShift ? (isKhmer ? 'កំពុងបើកដំណើរការ' : 'Register Open') : (isKhmer ? 'បានបិទ' : 'Register Closed')}
                 </span>
               </div>
-              <p className="text-xs text-stone-400 font-medium">
+              <p className="text-xs text-slate-500 font-medium">
                 {activeShift 
                   ? `${activeShift.registerName} • ${activeShift.staffName} (${elapsedTimeStr})` 
                   : (isKhmer ? 'បើកវេនថ្មីដើម្បីចាប់ផ្តើមទទួលការទូទាត់' : 'Open register drawer to initialize shift & cash float')}
@@ -542,14 +542,14 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-800/80 hover:bg-stone-700 text-stone-400 hover:text-stone-200 flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Navigation Mode Bar */}
-        <div className="px-4 py-2 border-b border-stone-800/80 bg-stone-950/40 flex items-center gap-2 overflow-x-auto">
+        <div className="px-4 py-2 border-b border-slate-200 bg-slate-50/60 flex items-center gap-2 overflow-x-auto">
           {activeShift ? (
             <>
               <button
@@ -557,8 +557,8 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                 onClick={() => setCurrentMode('ACTIVE')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                   currentMode === 'ACTIVE'
-                    ? 'bg-amber-600 text-stone-950 shadow-sm'
-                    : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
                 }`}
               >
                 <TrendingUp className="w-3.5 h-3.5" />
@@ -572,8 +572,8 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                   currentMode === 'CLOSE'
-                    ? 'bg-rose-600 text-white shadow-sm'
-                    : 'text-rose-400 hover:text-rose-300 hover:bg-rose-950/40'
+                    ? 'bg-rose-600 text-white shadow-xs'
+                    : 'text-rose-600 hover:text-rose-700 hover:bg-rose-50'
                 }`}
               >
                 <Lock className="w-3.5 h-3.5" />
@@ -586,8 +586,8 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
               onClick={() => setCurrentMode('OPEN')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                 currentMode === 'OPEN'
-                  ? 'bg-amber-600 text-stone-950 shadow-sm'
-                  : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
               }`}
             >
               <Unlock className="w-3.5 h-3.5" />
@@ -600,8 +600,8 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
             onClick={() => setCurrentMode('HISTORY')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
               currentMode === 'HISTORY'
-                ? 'bg-stone-800 text-stone-100 shadow-sm'
-                : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60'
+                ? 'bg-slate-100 text-slate-900 shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
@@ -616,8 +616,8 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
           {/* ============================================================ */}
           {currentMode === 'OPEN' && (
             <form onSubmit={handleOpenShiftSubmit} className="space-y-4">
-              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <p>
                   {isKhmer
                     ? 'សូមរាប់ចំនួនទឹកប្រាក់បឋម (Float) ទាំងជាដុល្លារ ($) និងប្រាក់រៀល (៛) មុនពេលចាប់ផ្តើមទទួលការបញ្ជាទិញ។ ប្រព័ន្ធនឹងកត់ត្រាដោយស្វ័យប្រវត្តិ។'
@@ -628,13 +628,13 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
               {/* Cashier & Terminal Pickers */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-stone-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     {isKhmer ? 'បុគ្គលិកទទួលវេន' : 'Shift Operator / Cashier'}
                   </label>
                   <select
                     value={openStaffId}
                     onChange={(e) => setOpenStaffId(e.target.value)}
-                    className="w-full bg-stone-950 border border-stone-800 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-stone-100 focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none"
                   >
                     {staffList.map((st) => (
                       <option key={st.id} value={st.id}>
@@ -645,13 +645,13 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-stone-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     {isKhmer ? 'ស្ថានីយ / ម៉ាស៊ីន POS' : 'Register Terminal'}
                   </label>
                   <select
                     value={openRegisterName}
                     onChange={(e) => setOpenRegisterName(e.target.value)}
-                    className="w-full bg-stone-950 border border-stone-800 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-stone-100 focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none"
                   >
                     <option value="Register #1 - Main Bar">Register #1 - Main Bar</option>
                     <option value="Register #2 - Express Takeaway">Register #2 - Express Takeaway</option>
@@ -661,15 +661,15 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
               </div>
 
               {/* Starting Float Inputs */}
-              <div className="p-4 rounded-2xl bg-stone-950 border border-stone-800 space-y-3">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-stone-300">
+                  <span className="text-xs font-bold text-slate-700">
                     {isKhmer ? 'ទឹកប្រាក់បឋមក្នុងថត (Starting Cash Float)' : 'Starting Cash Float'}
                   </span>
                   <button
                     type="button"
                     onClick={() => setOpenUseDenom(!openUseDenom)}
-                    className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 cursor-pointer"
+                    className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1 cursor-pointer"
                   >
                     <Coins className="w-3.5 h-3.5" />
                     <span>{openUseDenom ? 'Simple Amount' : 'Bill Counter'}</span>
@@ -680,32 +680,32 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <span className="text-[11px] text-stone-400 block mb-1 font-semibold">USD Float ($)</span>
+                        <span className="text-[11px] text-slate-500 block mb-1 font-semibold">USD Float ($)</span>
                         <div className="relative">
-                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 font-bold">$</span>
+                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
                           <input
                             type="number"
                             step="5"
                             min="0"
                             value={openFloatUSD}
                             onChange={(e) => setOpenFloatUSD(e.target.value)}
-                            className="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl py-2 pl-8 pr-3 text-base font-mono font-bold text-amber-400 focus:outline-none"
+                            className="w-full bg-white border border-slate-200 focus:border-emerald-500 rounded-xl py-2 pl-8 pr-3 text-base font-mono font-bold text-emerald-700 focus:outline-none"
                             placeholder="100.00"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <span className="text-[11px] text-stone-400 block mb-1 font-semibold">Khmer Riel Float (៛)</span>
+                        <span className="text-[11px] text-slate-500 block mb-1 font-semibold">Khmer Riel Float (៛)</span>
                         <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 font-bold">៛</span>
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">៛</span>
                           <input
                             type="number"
                             step="1000"
                             min="0"
                             value={openFloatKHR}
                             onChange={(e) => setOpenFloatKHR(e.target.value)}
-                            className="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl py-2 pl-8 pr-3 text-base font-mono font-bold text-amber-400 focus:outline-none"
+                            className="w-full bg-white border border-slate-200 focus:border-emerald-500 rounded-xl py-2 pl-8 pr-3 text-base font-mono font-bold text-emerald-700 focus:outline-none"
                             placeholder="0"
                           />
                         </div>
@@ -724,8 +724,8 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                           }}
                           className={`flex-1 py-1.5 rounded-xl text-xs font-mono font-bold border transition cursor-pointer ${
                             parseFloat(openFloatUSD) === amt && parseFloat(openFloatKHR) === 0
-                              ? 'bg-amber-600 text-stone-950 border-amber-500 shadow-sm'
-                              : 'bg-stone-900 text-stone-400 border-stone-800 hover:border-stone-700'
+                              ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
                           }`}
                         >
                           ${amt}
@@ -736,7 +736,7 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                 ) : (
                   /* Denomination Bill Breakdown */
                   <div className="space-y-3">
-                    <span className="text-[11px] text-stone-400 block font-semibold">USD Bills</span>
+                    <span className="text-[11px] text-slate-500 block font-semibold">USD Bills</span>
                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                       {[
                         { key: 'b100', label: '$100' },
@@ -746,21 +746,21 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                         { key: 'b5', label: '$5' },
                         { key: 'b1', label: '$1' }
                       ].map((d) => (
-                        <div key={d.key} className="p-2 rounded-xl bg-stone-900 border border-stone-800">
-                          <span className="text-[10px] text-stone-400 font-bold block">{d.label}</span>
+                        <div key={d.key} className="p-2 rounded-xl bg-white border border-slate-200">
+                          <span className="text-[10px] text-slate-500 font-bold block">{d.label}</span>
                           <input
                             type="number"
                             min="0"
                             value={openDenoms[d.key] || ''}
                             onChange={(e) => setOpenDenoms((prev) => ({ ...prev, [d.key]: parseInt(e.target.value) || 0 }))}
-                            className="w-full bg-stone-950 border border-stone-700 rounded-lg p-1 text-xs font-mono font-bold text-stone-100 mt-1"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1 text-xs font-mono font-bold text-slate-900 mt-1"
                             placeholder="0"
                           />
                         </div>
                       ))}
                     </div>
 
-                    <span className="text-[11px] text-stone-400 block font-semibold mt-2">Khmer Riel Notes (៛)</span>
+                    <span className="text-[11px] text-slate-500 block font-semibold mt-2">Khmer Riel Notes (៛)</span>
                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                       {[
                         { key: 'k50000', label: '50,000៛' },
@@ -770,14 +770,14 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                         { key: 'k1000', label: '1,000៛' },
                         { key: 'k500', label: '500៛' }
                       ].map((d) => (
-                        <div key={d.key} className="p-2 rounded-xl bg-stone-900 border border-stone-800">
-                          <span className="text-[10px] text-stone-400 font-bold block">{d.label}</span>
+                        <div key={d.key} className="p-2 rounded-xl bg-white border border-slate-200">
+                          <span className="text-[10px] text-slate-500 font-bold block">{d.label}</span>
                           <input
                             type="number"
                             min="0"
                             value={openDenoms[d.key] || ''}
                             onChange={(e) => setOpenDenoms((prev) => ({ ...prev, [d.key]: parseInt(e.target.value) || 0 }))}
-                            className="w-full bg-stone-950 border border-stone-700 rounded-lg p-1 text-xs font-mono font-bold text-stone-100 mt-1"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1 text-xs font-mono font-bold text-slate-900 mt-1"
                             placeholder="0"
                           />
                         </div>
@@ -787,13 +787,13 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                 )}
 
                 {/* Combined Total Float Display */}
-                <div className="pt-3 border-t border-stone-800/80 flex items-center justify-between text-xs">
-                  <span className="text-stone-400 font-bold">Total Opening Float:</span>
+                <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
+                  <span className="text-slate-500 font-bold">Total Opening Float:</span>
                   <div className="text-right">
-                    <span className="text-lg font-black font-mono text-amber-400 block">
+                    <span className="text-lg font-black font-mono text-emerald-700 block">
                       ${totalOpenFloatUSD.toFixed(2)}
                     </span>
-                    <span className="text-[11px] text-stone-500 font-mono">
+                    <span className="text-[11px] text-slate-400 font-mono">
                       ≈ ៛{Math.round(totalOpenFloatUSD * khrExchangeRate).toLocaleString()} KHR
                     </span>
                   </div>
@@ -802,30 +802,30 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
 
               {/* Opening Notes */}
               <div>
-                <label className="block text-xs font-bold text-stone-300 mb-1">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
                   {isKhmer ? 'កំណត់ចំណាំពេលបើកវេន' : 'Opening Verification Notes'}
                 </label>
                 <input
                   type="text"
                   value={openNotes}
                   onChange={(e) => setOpenNotes(e.target.value)}
-                  className="w-full bg-stone-950 border border-stone-800 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-stone-200 focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none"
                   placeholder="e.g. Cash drawer verified clean and counted."
                 />
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-3 border-t border-stone-800 flex items-center justify-end gap-2.5">
+              <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2.5 rounded-xl border border-stone-700 text-stone-300 text-xs font-semibold hover:bg-stone-800 transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-stone-950 text-xs font-extrabold shadow-md transition flex items-center gap-2 cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-2 cursor-pointer"
                 >
                   <Unlock className="w-4 h-4" />
                   <span>{isKhmer ? 'បញ្ជាក់ & បើកថតប្រាក់' : 'Confirm & Open Register Drawer'}</span>
@@ -840,19 +840,19 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
           {currentMode === 'ACTIVE' && activeShift && (
             <div className="space-y-4">
               {/* Top Shift Status Card */}
-              <div className="p-4 rounded-2xl bg-stone-950 border border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span className="text-xs font-extrabold text-stone-200 uppercase tracking-wider">
+                    <span className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">
                       {activeShift.shiftNumber}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-stone-800 text-stone-300 font-bold">
+                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold">
                       {activeShift.registerName}
                     </span>
                   </div>
-                  <p className="text-xs text-stone-400 mt-1">
-                    Operator: <strong className="text-stone-200">{activeShift.staffName}</strong> • Elapsed: <strong>{elapsedTimeStr}</strong>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Operator: <strong className="text-slate-800">{activeShift.staffName}</strong> • Elapsed: <strong>{elapsedTimeStr}</strong>
                   </p>
                 </div>
 
@@ -860,7 +860,7 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-md"
+                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-xs"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>{isKhmer ? 'ចាប់ផ្តើមលក់ក្នុង POS' : 'Go to POS'}</span>
@@ -868,9 +868,9 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                   <button
                     type="button"
                     onClick={handlePrintSlip}
-                    className="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Printer className="w-3.5 h-3.5 text-amber-400" />
+                    <Printer className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Print X-Report</span>
                   </button>
                   <button
@@ -879,7 +879,7 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                       setCurrentMode('CLOSE');
                       setCloseStep(1);
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     <span>Close Shift</span>
@@ -889,82 +889,82 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
 
               {/* 4 Live Shift KPI Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3.5 rounded-2xl bg-stone-950/80 border border-stone-800">
-                  <span className="text-[10px] text-stone-400 font-bold uppercase tracking-wider block">
+                <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
                     Gross Revenue
                   </span>
-                  <span className="text-lg font-black font-mono text-amber-400 block mt-0.5">
+                  <span className="text-lg font-black font-mono text-emerald-700 block mt-0.5">
                     ${(activeShift.totalGrossSales || 0).toFixed(2)}
                   </span>
-                  <span className="text-[10px] text-stone-500 font-mono">
+                  <span className="text-[10px] text-slate-400 font-mono">
                     {activeShift.totalOrders || 0} tickets
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-stone-950/80 border border-stone-800">
-                  <span className="text-[10px] text-stone-400 font-bold uppercase tracking-wider block">
+                <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
                     Cash in Drawer
                   </span>
-                  <span className="text-lg font-black font-mono text-emerald-400 block mt-0.5">
+                  <span className="text-lg font-black font-mono text-emerald-600 block mt-0.5">
                     ${expectedCashAmount.toFixed(2)}
                   </span>
-                  <span className="text-[10px] text-stone-500 font-mono">
+                  <span className="text-[10px] text-slate-400 font-mono">
                     Float: ${(activeShift.startingFloat || 0).toFixed(2)}
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-stone-950/80 border border-stone-800">
-                  <span className="text-[10px] text-stone-400 font-bold uppercase tracking-wider block">
+                <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
                     Bakong KHQR
                   </span>
-                  <span className="text-lg font-black font-mono text-rose-400 block mt-0.5">
+                  <span className="text-lg font-black font-mono text-rose-600 block mt-0.5">
                     ${(activeShift.qrSales || 0).toFixed(2)}
                   </span>
-                  <span className="text-[10px] text-stone-500 font-mono">
+                  <span className="text-[10px] text-slate-400 font-mono">
                     NBC Integrated
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-stone-950/80 border border-stone-800">
-                  <span className="text-[10px] text-stone-400 font-bold uppercase tracking-wider block">
+                <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
                     Card Sales
                   </span>
-                  <span className="text-lg font-black font-mono text-sky-400 block mt-0.5">
+                  <span className="text-lg font-black font-mono text-sky-600 block mt-0.5">
                     ${(activeShift.cardSales || 0).toFixed(2)}
                   </span>
-                  <span className="text-[10px] text-stone-500 font-mono">
+                  <span className="text-[10px] text-slate-400 font-mono">
                     Terminal POS
                   </span>
                 </div>
               </div>
 
               {/* Cash Movements Ledger & Quick Drop / Add Action */}
-              <div className="p-4 rounded-2xl bg-stone-950 border border-stone-800 space-y-3">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Banknote className="w-4 h-4 text-amber-500" />
-                    <span className="text-xs font-bold text-stone-200 uppercase tracking-wider">
+                    <Banknote className="w-4 h-4 text-emerald-600" />
+                    <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                       {isKhmer ? 'ចលនាទឹកប្រាក់ក្នុងថត (Cash Drops & Payouts)' : 'Cash Drawer Movements'}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowCashMovementForm(!showCashMovementForm)}
-                    className="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-400 text-xs font-bold transition cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-emerald-700 text-xs font-bold transition cursor-pointer flex items-center gap-1"
                   >
                     <span>{showCashMovementForm ? 'Hide Form' : '+ Record Cash Drop / In'}</span>
                   </button>
                 </div>
 
                 {showCashMovementForm && (
-                  <form onSubmit={handleCashMovementSubmit} className="p-3 rounded-xl bg-stone-900 border border-stone-800 space-y-2.5 animate-fade-in">
+                  <form onSubmit={handleCashMovementSubmit} className="p-3 rounded-xl bg-white border border-slate-200 space-y-2.5 animate-fade-in">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <div>
-                        <span className="text-[10px] text-stone-400 font-bold block mb-1">Type</span>
+                        <span className="text-[10px] text-slate-500 font-bold block mb-1">Type</span>
                         <select
                           value={movementType}
                           onChange={(e) => setMovementType(e.target.value)}
-                          className="w-full bg-stone-950 border border-stone-700 rounded-lg p-1.5 text-xs font-bold text-stone-200"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs font-bold text-slate-800"
                         >
                           <option value="CASH_OUT">Cash Drop / Pay-Out (-)</option>
                           <option value="CASH_IN">Cash In / Float Top-Up (+)</option>
@@ -972,7 +972,7 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-stone-400 font-bold block mb-1">Amount ($)</span>
+                        <span className="text-[10px] text-slate-500 font-bold block mb-1">Amount ($)</span>
                         <input
                           type="number"
                           step="0.5"
@@ -980,19 +980,19 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                           value={movementAmount}
                           onChange={(e) => setMovementAmount(e.target.value)}
                           placeholder="e.g. 50.00"
-                          className="w-full bg-stone-950 border border-stone-700 rounded-lg p-1.5 text-xs font-bold font-mono text-amber-400"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs font-bold font-mono text-emerald-700"
                           required
                         />
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-stone-400 font-bold block mb-1">Reason / Notes</span>
+                        <span className="text-[10px] text-slate-500 font-bold block mb-1">Reason / Notes</span>
                         <input
                           type="text"
                           value={movementReason}
                           onChange={(e) => setMovementReason(e.target.value)}
                           placeholder="e.g. Safe deposit drop"
-                          className="w-full bg-stone-950 border border-stone-700 rounded-lg p-1.5 text-xs text-stone-200"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-xs text-slate-800"
                           required
                         />
                       </div>
@@ -1002,13 +1002,13 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                       <button
                         type="button"
                         onClick={() => setShowCashMovementForm(false)}
-                        className="px-3 py-1 rounded-lg text-xs text-stone-400 hover:text-stone-200"
+                        className="px-3 py-1 rounded-lg text-xs text-slate-500 hover:text-slate-800"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="px-4 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs shadow-sm cursor-pointer"
+                        className="px-4 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs cursor-pointer"
                       >
                         Save Movement
                       </button>
@@ -1019,26 +1019,26 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                 {/* History of movements */}
                 <div className="text-xs">
                   {(!activeShift.cashMovements || activeShift.cashMovements.length === 0) ? (
-                    <p className="text-stone-500 text-[11px] italic py-1">
+                    <p className="text-slate-400 text-[11px] italic py-1">
                       No cash drops or payouts recorded for this shift yet.
                     </p>
                   ) : (
                     <div className="space-y-1.5 max-h-36 overflow-y-auto">
                       {activeShift.cashMovements.map((m, idx) => (
-                        <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-stone-900/60 border border-stone-800/80">
+                        <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200">
                           <div className="flex items-center gap-2">
                             {m.type === 'CASH_IN' ? (
-                              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
+                              <ArrowUpRight className="w-3.5 h-3.5 text-emerald-600" />
                             ) : (
-                              <ArrowDownRight className="w-3.5 h-3.5 text-rose-400" />
+                              <ArrowDownRight className="w-3.5 h-3.5 text-rose-600" />
                             )}
                             <div>
-                              <span className="font-bold text-stone-200 block text-[11px]">{m.reason}</span>
-                              <span className="text-[9px] text-stone-500 font-mono">By {m.performedBy}</span>
+                              <span className="font-bold text-slate-800 block text-[11px]">{m.reason}</span>
+                              <span className="text-[9px] text-slate-500 font-mono">By {m.performedBy}</span>
                             </div>
                           </div>
                           <span className={`font-mono font-bold text-xs ${
-                            m.type === 'CASH_IN' ? 'text-emerald-400' : 'text-rose-400'
+                            m.type === 'CASH_IN' ? 'text-emerald-600' : 'text-rose-600'
                           }`}>
                             {m.type === 'CASH_IN' ? `+$${Number(m.amount).toFixed(2)}` : `-$${Number(m.amount).toFixed(2)}`}
                           </span>
@@ -1057,24 +1057,24 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
           {currentMode === 'CLOSE' && activeShift && (
             <div className="space-y-4">
               {/* Step Wizard Progress Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-stone-800 text-xs">
-                <div className={`flex items-center gap-2 ${closeStep >= 1 ? 'text-amber-400 font-bold' : 'text-stone-500'}`}>
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200 text-xs">
+                <div className={`flex items-center gap-2 ${closeStep >= 1 ? 'text-emerald-700 font-bold' : 'text-slate-400'}`}>
                   <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black ${
-                    closeStep >= 1 ? 'bg-amber-600 text-stone-950' : 'bg-stone-800 text-stone-400'
+                    closeStep >= 1 ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'
                   }`}>1</span>
                   <span>1. Sales Review</span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-stone-600" />
-                <div className={`flex items-center gap-2 ${closeStep >= 2 ? 'text-amber-400 font-bold' : 'text-stone-500'}`}>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+                <div className={`flex items-center gap-2 ${closeStep >= 2 ? 'text-emerald-700 font-bold' : 'text-slate-400'}`}>
                   <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black ${
-                    closeStep >= 2 ? 'bg-amber-600 text-stone-950' : 'bg-stone-800 text-stone-400'
+                    closeStep >= 2 ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'
                   }`}>2</span>
                   <span>2. Cash Count & Variance</span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-stone-600" />
-                <div className={`flex items-center gap-2 ${closeStep >= 3 ? 'text-emerald-400 font-bold' : 'text-stone-500'}`}>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+                <div className={`flex items-center gap-2 ${closeStep >= 3 ? 'text-emerald-700 font-bold' : 'text-slate-400'}`}>
                   <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black ${
-                    closeStep >= 3 ? 'bg-emerald-600 text-stone-950' : 'bg-stone-800 text-stone-400'
+                    closeStep >= 3 ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'
                   }`}>3</span>
                   <span>3. Official Z-Report</span>
                 </div>
@@ -1083,63 +1083,63 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
               {/* STEP 1: REVIEW SALES & TENDERS */}
               {closeStep === 1 && (
                 <div className="space-y-4 animate-fade-in">
-                  <div className="p-4 rounded-2xl bg-stone-950 border border-stone-800 space-y-2 text-xs">
-                    <span className="text-[10px] text-stone-400 uppercase font-bold tracking-wider block">
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                    <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">
                       Tender & Revenue Summary
                     </span>
-                    <div className="flex justify-between py-1 border-b border-stone-800/80">
-                      <span className="text-stone-400">Gross Sales Revenue:</span>
-                      <span className="font-mono font-bold text-amber-400 text-sm">
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-500">Gross Sales Revenue:</span>
+                      <span className="font-mono font-bold text-emerald-700 text-sm">
                         ${(activeShift.totalGrossSales || 0).toFixed(2)}
                       </span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-stone-800/80">
-                      <span className="text-stone-400">Total Customer Tickets:</span>
-                      <span className="font-mono text-stone-200">{activeShift.totalOrders || 0} tickets</span>
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-500">Total Customer Tickets:</span>
+                      <span className="font-mono text-slate-800">{activeShift.totalOrders || 0} tickets</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-stone-800/80">
-                      <span className="text-stone-400 flex items-center gap-1.5">
-                        <Banknote className="w-3.5 h-3.5 text-emerald-400" /> Cash Sales:
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-500 flex items-center gap-1.5">
+                        <Banknote className="w-3.5 h-3.5 text-emerald-600" /> Cash Sales:
                       </span>
-                      <span className="font-mono text-stone-200">+${(activeShift.cashSales || 0).toFixed(2)}</span>
+                      <span className="font-mono text-slate-800">+${(activeShift.cashSales || 0).toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-stone-800/80">
-                      <span className="text-stone-400 flex items-center gap-1.5">
-                        <QrCode className="w-3.5 h-3.5 text-rose-400" /> Bakong KHQR Sales:
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-500 flex items-center gap-1.5">
+                        <QrCode className="w-3.5 h-3.5 text-rose-600" /> Bakong KHQR Sales:
                       </span>
-                      <span className="font-mono text-stone-200">${(activeShift.qrSales || 0).toFixed(2)}</span>
+                      <span className="font-mono text-slate-800">${(activeShift.qrSales || 0).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between py-1">
-                      <span className="text-stone-400 flex items-center gap-1.5">
-                        <CreditCard className="w-3.5 h-3.5 text-sky-400" /> Credit / Debit Card:
+                      <span className="text-slate-500 flex items-center gap-1.5">
+                        <CreditCard className="w-3.5 h-3.5 text-sky-600" /> Credit / Debit Card:
                       </span>
-                      <span className="font-mono text-stone-200">${(activeShift.cardSales || 0).toFixed(2)}</span>
+                      <span className="font-mono text-slate-800">${(activeShift.cardSales || 0).toFixed(2)}</span>
                     </div>
                   </div>
 
                   {/* Cash Drawer Balancing Formula */}
-                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2 text-xs font-mono">
-                    <div className="flex justify-between text-stone-300">
+                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2 text-xs font-mono">
+                    <div className="flex justify-between text-slate-700">
                       <span>Starting Cash Float:</span>
                       <span>${(activeShift.startingFloat || 0).toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between text-emerald-400">
+                    <div className="flex justify-between text-emerald-700">
                       <span>+ Cash Sales Collected:</span>
                       <span>+${(activeShift.cashSales || 0).toFixed(2)}</span>
                     </div>
                     {(activeShift.payIns || 0) > 0 && (
-                      <div className="flex justify-between text-emerald-400">
+                      <div className="flex justify-between text-emerald-700">
                         <span>+ Cash In / Float Top-up:</span>
                         <span>+${(activeShift.payIns || 0).toFixed(2)}</span>
                       </div>
                     )}
                     {(activeShift.payOuts || 0) > 0 && (
-                      <div className="flex justify-between text-rose-400">
+                      <div className="flex justify-between text-rose-600">
                         <span>- Cash Drops / Payouts:</span>
                         <span>-${(activeShift.payOuts || 0).toFixed(2)}</span>
                       </div>
                     )}
-                    <div className="pt-2 border-t border-amber-500/30 flex justify-between items-center text-sm font-black text-amber-300">
+                    <div className="pt-2 border-t border-emerald-200 flex justify-between items-center text-sm font-black text-emerald-900">
                       <span>= System Expected Cash in Drawer:</span>
                       <span className="text-base">${expectedCashAmount.toFixed(2)}</span>
                     </div>
@@ -1149,14 +1149,14 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                     <button
                       type="button"
                       onClick={() => setCurrentMode('ACTIVE')}
-                      className="px-4 py-2 rounded-xl text-xs text-stone-400 hover:text-stone-200 cursor-pointer"
+                      className="px-4 py-2 rounded-xl text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
                     >
                       Back
                     </button>
                     <button
                       type="button"
                       onClick={() => setCloseStep(2)}
-                      className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
                     >
                       <span>Proceed to Cash Drawer Count</span>
                       <ChevronRight className="w-4 h-4" />
@@ -1169,13 +1169,13 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
               {closeStep === 2 && (
                 <form onSubmit={handleCloseShiftSubmit} className="space-y-4 animate-fade-in">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-stone-200">
+                    <label className="text-xs font-bold text-slate-800">
                       {isKhmer ? 'រាប់ប្រាក់ជាក់ស្តែងក្នុងថត (Physical Drawer Count)' : 'Count Physical Cash in Drawer'}
                     </label>
                     <button
                       type="button"
                       onClick={() => setCloseUseDenom(!closeUseDenom)}
-                      className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 cursor-pointer"
+                      className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       <Coins className="w-3.5 h-3.5" />
                       <span>{closeUseDenom ? 'Enter Dual Currency' : 'Use Bill Breakdown Counter'}</span>
@@ -1183,11 +1183,11 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                   </div>
 
                   {!closeUseDenom ? (
-                    <div className="grid grid-cols-2 gap-3 p-4 bg-stone-950 rounded-2xl border border-stone-800">
+                    <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200">
                       <div>
-                        <span className="text-[11px] text-stone-400 block mb-1 font-semibold">USD Cash ($)</span>
+                        <span className="text-[11px] text-slate-500 block mb-1 font-semibold">USD Cash ($)</span>
                         <div className="relative">
-                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 font-bold">$</span>
+                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
                           <input
                             type="number"
                             step="0.05"
@@ -1195,15 +1195,15 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                             value={closeCashUSD}
                             onChange={(e) => setCloseCashUSD(e.target.value)}
                             placeholder={expectedCashAmount.toFixed(2)}
-                            className="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl py-2 pl-8 pr-3 text-lg font-mono font-bold text-amber-400 focus:outline-none"
+                            className="w-full bg-white border border-slate-200 focus:border-emerald-500 rounded-xl py-2 pl-8 pr-3 text-lg font-mono font-bold text-emerald-700 focus:outline-none"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <span className="text-[11px] text-stone-400 block mb-1 font-semibold">Khmer Riel Cash (៛)</span>
+                        <span className="text-[11px] text-slate-500 block mb-1 font-semibold">Khmer Riel Cash (៛)</span>
                         <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 font-bold">៛</span>
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">៛</span>
                           <input
                             type="number"
                             step="500"
@@ -1211,22 +1211,22 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                             value={closeCashKHR}
                             onChange={(e) => setCloseCashKHR(e.target.value)}
                             placeholder="0"
-                            className="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl py-2 pl-8 pr-3 text-lg font-mono font-bold text-amber-400 focus:outline-none"
+                            className="w-full bg-white border border-slate-200 focus:border-emerald-500 rounded-xl py-2 pl-8 pr-3 text-lg font-mono font-bold text-emerald-700 focus:outline-none"
                           />
                         </div>
                       </div>
 
-                      <div className="col-span-2 pt-2 border-t border-stone-800 flex justify-between text-xs">
-                        <span className="text-stone-400">Total Counted (USD equivalent):</span>
-                        <span className="font-mono font-extrabold text-amber-400 text-sm">
+                      <div className="col-span-2 pt-2 border-t border-slate-200 flex justify-between text-xs">
+                        <span className="text-slate-500">Total Counted (USD equivalent):</span>
+                        <span className="font-mono font-extrabold text-emerald-700 text-sm">
                           ${totalClosePhysicalUSD.toFixed(2)}
                         </span>
                       </div>
                     </div>
                   ) : (
                     /* Bill Denomination Breakdown */
-                    <div className="space-y-3 p-4 bg-stone-950 rounded-2xl border border-stone-800">
-                      <span className="text-[11px] text-stone-400 block font-semibold">USD Currency Notes</span>
+                    <div className="space-y-3 p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                      <span className="text-[11px] text-slate-500 block font-semibold">USD Currency Notes</span>
                       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                         {[
                           { key: 'b100', label: '$100' },
@@ -1236,21 +1236,21 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                           { key: 'b5', label: '$5' },
                           { key: 'b1', label: '$1' }
                         ].map((d) => (
-                          <div key={d.key} className="p-2 rounded-xl bg-stone-900 border border-stone-800">
-                            <span className="text-[10px] text-stone-400 font-bold block">{d.label}</span>
+                          <div key={d.key} className="p-2 rounded-xl bg-white border border-slate-200">
+                            <span className="text-[10px] text-slate-500 font-bold block">{d.label}</span>
                             <input
                               type="number"
                               min="0"
                               value={closeDenoms[d.key] || ''}
                               onChange={(e) => setCloseDenoms((prev) => ({ ...prev, [d.key]: parseInt(e.target.value) || 0 }))}
-                              className="w-full bg-stone-950 border border-stone-700 rounded-lg p-1 text-xs font-mono font-bold text-stone-100 mt-1"
+                              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1 text-xs font-mono font-bold text-slate-900 mt-1"
                               placeholder="0"
                             />
                           </div>
                         ))}
                       </div>
 
-                      <span className="text-[11px] text-stone-400 block font-semibold mt-2">Khmer Riel Currency (៛)</span>
+                      <span className="text-[11px] text-slate-500 block font-semibold mt-2">Khmer Riel Currency (៛)</span>
                       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                         {[
                           { key: 'k50000', label: '50,000៛' },
@@ -1260,23 +1260,23 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                           { key: 'k1000', label: '1,000៛' },
                           { key: 'k500', label: '500៛' }
                         ].map((d) => (
-                          <div key={d.key} className="p-2 rounded-xl bg-stone-900 border border-stone-800">
-                            <span className="text-[10px] text-stone-400 font-bold block">{d.label}</span>
+                          <div key={d.key} className="p-2 rounded-xl bg-white border border-slate-200">
+                            <span className="text-[10px] text-slate-500 font-bold block">{d.label}</span>
                             <input
                               type="number"
                               min="0"
                               value={closeDenoms[d.key] || ''}
                               onChange={(e) => setCloseDenoms((prev) => ({ ...prev, [d.key]: parseInt(e.target.value) || 0 }))}
-                              className="w-full bg-stone-950 border border-stone-700 rounded-lg p-1 text-xs font-mono font-bold text-stone-100 mt-1"
+                              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1 text-xs font-mono font-bold text-slate-900 mt-1"
                               placeholder="0"
                             />
                           </div>
                         ))}
                       </div>
 
-                      <div className="pt-2 border-t border-stone-800 flex justify-between text-xs">
-                        <span className="text-stone-400">Total Counted:</span>
-                        <span className="font-mono font-extrabold text-amber-400 text-sm">${totalClosePhysicalUSD.toFixed(2)}</span>
+                      <div className="pt-2 border-t border-slate-200 flex justify-between text-xs">
+                        <span className="text-slate-500">Total Counted:</span>
+                        <span className="font-mono font-extrabold text-emerald-700 text-sm">${totalClosePhysicalUSD.toFixed(2)}</span>
                       </div>
                     </div>
                   )}
@@ -1284,16 +1284,16 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                   {/* Dynamic Variance Real-Time Banner */}
                   <div className={`p-4 rounded-2xl border flex items-center justify-between ${
                     currentVariance === 0
-                      ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                       : currentVariance > 0
-                      ? 'bg-sky-950/40 border-sky-500/50 text-sky-300'
-                      : 'bg-rose-950/40 border-rose-500/50 text-rose-300'
+                      ? 'bg-sky-50 border-sky-200 text-sky-800'
+                      : 'bg-rose-50 border-rose-200 text-rose-800'
                   }`}>
                     <div className="flex items-center gap-3">
                       {currentVariance === 0 ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                       ) : (
-                        <AlertTriangle className={`w-5 h-5 shrink-0 ${currentVariance > 0 ? 'text-sky-400' : 'text-rose-400'}`} />
+                        <AlertTriangle className={`w-5 h-5 shrink-0 ${currentVariance > 0 ? 'text-sky-600' : 'text-rose-600'}`} />
                       )}
                       <div>
                         <span className="text-xs font-extrabold block">
@@ -1315,7 +1315,7 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
 
                   {/* Discrepancy explanation & sign-off */}
                   <div>
-                    <label className="block text-xs font-bold text-stone-300 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
                       {currentVariance !== 0 
                         ? 'Variance Explanation Note (Required)' 
                         : 'Reconciliation Notes & Handover Sign-off'}
@@ -1325,25 +1325,25 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                       value={closeNotes}
                       onChange={(e) => setCloseNotes(e.target.value)}
                       placeholder={currentVariance !== 0 ? 'Explain reason for variance (e.g. tip jar drop or miscounted bill)' : 'e.g. Register drawer counted and sealed for evening bank deposit.'}
-                      className="w-full bg-stone-950 border border-stone-800 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-stone-200 focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none"
                     />
                   </div>
 
-                  <label className="flex items-center gap-2 text-xs text-stone-300 cursor-pointer pt-1">
+                  <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
                     <input
                       type="checkbox"
                       checked={isSupervisorConfirmed}
                       onChange={(e) => setIsSupervisorConfirmed(e.target.checked)}
-                      className="rounded border-stone-700 bg-stone-950 text-amber-500 focus:ring-0"
+                      className="rounded border-slate-200 bg-slate-50 text-amber-500 focus:ring-0"
                     />
                     <span>I verify that the cash in drawer was counted accurately and ready for handover.</span>
                   </label>
 
-                  <div className="flex justify-between items-center pt-3 border-t border-stone-800">
+                  <div className="flex justify-between items-center pt-3 border-t border-slate-200">
                     <button
                       type="button"
                       onClick={() => setCloseStep(1)}
-                      className="px-4 py-2 rounded-xl text-xs text-stone-400 hover:text-stone-200 cursor-pointer"
+                      className="px-4 py-2 rounded-xl text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
                     >
                       Back to Review
                     </button>
@@ -1353,7 +1353,7 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                       className={`px-6 py-2.5 rounded-xl font-extrabold text-xs flex items-center gap-2 shadow-lg transition cursor-pointer ${
                         isSupervisorConfirmed
                           ? 'bg-rose-600 hover:bg-rose-500 text-white'
-                          : 'bg-stone-800 text-stone-500 cursor-not-allowed'
+                          : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                       }`}
                     >
                       <Lock className="w-4 h-4" />
@@ -1366,39 +1366,39 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
               {/* STEP 3: OFFICIAL Z-REPORT COMPLETED */}
               {closeStep === 3 && reportShift && (
                 <div className="space-y-4 animate-fade-in">
-                  <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-600/50 text-center space-y-1">
-                    <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-1" />
-                    <h4 className="text-base font-extrabold text-stone-100">
+                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-1">
+                    <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-1" />
+                    <h4 className="text-base font-extrabold text-slate-900">
                       Shift Successfully Closed & Sealed!
                     </h4>
-                    <p className="text-xs text-stone-400 font-mono">
+                    <p className="text-xs text-slate-500 font-mono">
                       Shift #{reportShift.shiftNumber} • {reportShift.registerName}
                     </p>
                   </div>
 
                   {/* Summary Slip Card */}
-                  <div className="p-4 rounded-2xl bg-stone-950 border border-stone-800 space-y-2 text-xs">
-                    <div className="flex justify-between py-1 border-b border-stone-800">
-                      <span className="text-stone-400">Total Gross Sales:</span>
-                      <span className="font-mono font-bold text-amber-400">${(reportShift.totalGrossSales || 0).toFixed(2)}</span>
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-500">Total Gross Sales:</span>
+                      <span className="font-mono font-bold text-emerald-700">${(reportShift.totalGrossSales || 0).toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-stone-800">
-                      <span className="text-stone-400">Expected Cash:</span>
-                      <span className="font-mono text-stone-200">${(reportShift.expectedCash || 0).toFixed(2)}</span>
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-500">Expected Cash:</span>
+                      <span className="font-mono text-slate-800">${(reportShift.expectedCash || 0).toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-stone-800">
-                      <span className="text-stone-400">Actual Cash Counted:</span>
-                      <span className="font-mono text-stone-200">${(reportShift.actualCashCount || 0).toFixed(2)}</span>
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-500">Actual Cash Counted:</span>
+                      <span className="font-mono text-slate-800">${(reportShift.actualCashCount || 0).toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-stone-800">
-                      <span className="text-stone-400">Final Variance:</span>
-                      <span className={`font-mono font-bold ${reportShift.variance === 0 ? 'text-emerald-400' : reportShift.variance > 0 ? 'text-sky-400' : 'text-rose-400'}`}>
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-500">Final Variance:</span>
+                      <span className={`font-mono font-bold ${reportShift.variance === 0 ? 'text-emerald-600' : reportShift.variance > 0 ? 'text-sky-600' : 'text-rose-600'}`}>
                         {reportShift.variance >= 0 ? `+$${(reportShift.variance || 0).toFixed(2)}` : `-$${Math.abs(reportShift.variance || 0).toFixed(2)}`}
                       </span>
                     </div>
                     <div className="flex justify-between py-1">
-                      <span className="text-stone-400">Closed By:</span>
-                      <span className="text-stone-200">{reportShift.closedBy}</span>
+                      <span className="text-slate-500">Closed By:</span>
+                      <span className="text-slate-800">{reportShift.closedBy}</span>
                     </div>
                   </div>
 
@@ -1407,37 +1407,37 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                     <button
                       type="button"
                       onClick={handlePrintSlip}
-                      className="p-3 rounded-2xl bg-stone-950 hover:bg-stone-850 border border-stone-800 text-stone-200 text-xs font-bold flex flex-col items-center gap-1.5 transition cursor-pointer"
+                      className="p-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold flex flex-col items-center gap-1.5 transition cursor-pointer"
                     >
-                      <Printer className="w-5 h-5 text-amber-400" />
+                      <Printer className="w-5 h-5 text-amber-600" />
                       <span>Print Z-Report</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleExportExcel(reportShift)}
-                      className="p-3 rounded-2xl bg-stone-950 hover:bg-stone-850 border border-stone-800 text-stone-200 text-xs font-bold flex flex-col items-center gap-1.5 transition cursor-pointer"
+                      className="p-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold flex flex-col items-center gap-1.5 transition cursor-pointer"
                     >
-                      <FileSpreadsheet className="w-5 h-5 text-emerald-400" />
+                      <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
                       <span>Export Excel (.xlsx)</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleExportCSV(reportShift)}
-                      className="p-3 rounded-2xl bg-stone-950 hover:bg-stone-850 border border-stone-800 text-stone-200 text-xs font-bold flex flex-col items-center gap-1.5 transition cursor-pointer"
+                      className="p-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold flex flex-col items-center gap-1.5 transition cursor-pointer"
                     >
-                      <Download className="w-5 h-5 text-sky-400" />
+                      <Download className="w-5 h-5 text-sky-600" />
                       <span>Export CSV</span>
                     </button>
                   </div>
 
-                  <div className="pt-3 border-t border-stone-800 flex items-center justify-between">
+                  <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => {
                         setReportShift(null);
                         setCurrentMode('OPEN');
                       }}
-                      className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5"
                     >
                       <Unlock className="w-4 h-4" />
                       <span>Open Next Shift (Handover)</span>
@@ -1448,7 +1448,7 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                         onClose();
                         lockScreen();
                       }}
-                      className="px-4 py-2 rounded-xl border border-stone-700 text-stone-300 hover:text-stone-100 text-xs font-semibold cursor-pointer"
+                      className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:text-slate-900 text-xs font-semibold cursor-pointer"
                     >
                       Lock Terminal Screen
                     </button>
@@ -1464,10 +1464,10 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
           {currentMode === 'HISTORY' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Past Shift Records ({shifts.length})
                 </span>
-                <span className="text-[11px] text-stone-500">
+                <span className="text-[11px] text-slate-400">
                   Click any shift to view or reprint Z-Report
                 </span>
               </div>
@@ -1481,33 +1481,33 @@ export const StaffShiftModal = ({ isOpen, onClose, initialMode = 'AUTO' }) => {
                       setCurrentMode('CLOSE');
                       setCloseStep(3);
                     }}
-                    className="p-3.5 rounded-2xl bg-stone-950/70 hover:bg-stone-950 border border-stone-800/80 hover:border-amber-500/40 transition cursor-pointer flex items-center justify-between text-xs"
+                    className="p-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-300 transition cursor-pointer flex items-center justify-between text-xs"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-extrabold text-stone-200">{s.shiftNumber}</span>
-                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                        <span className="font-extrabold text-slate-800">{s.shiftNumber}</span>
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
                           s.status === 'OPEN'
-                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-700'
-                            : 'bg-stone-800 text-stone-400'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-slate-100 text-slate-500 border-slate-200'
                         }`}>
                           {s.status}
                         </span>
                       </div>
-                      <p className="text-stone-400 text-[11px] mt-0.5">
+                      <p className="text-slate-500 text-[11px] mt-0.5">
                         {s.staffName} ({s.staffRole}) • {s.registerName}
                       </p>
-                      <span className="text-[10px] text-stone-500 font-mono">
+                      <span className="text-[10px] text-slate-400 font-mono">
                         {s.openedAt ? s.openedAt.replace('T', ' ').substring(0, 16) : '—'}
                       </span>
                     </div>
 
                     <div className="text-right">
-                      <span className="font-mono font-bold text-amber-400 block text-sm">
+                      <span className="font-mono font-bold text-emerald-700 block text-sm">
                         ${(s.totalGrossSales || 0).toFixed(2)}
                       </span>
                       <span className={`text-[10px] font-mono font-bold ${
-                        (s.variance || 0) === 0 ? 'text-emerald-400' : 'text-rose-400'
+                        (s.variance || 0) === 0 ? 'text-emerald-600' : 'text-rose-600'
                       }`}>
                         Var: {(s.variance || 0) >= 0 ? `+$${(s.variance || 0).toFixed(2)}` : `-$${Math.abs(s.variance || 0).toFixed(2)}`}
                       </span>

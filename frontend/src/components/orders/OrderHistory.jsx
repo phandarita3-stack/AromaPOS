@@ -232,21 +232,21 @@ export const OrderHistory = () => {
       case 'BAKONG_KHQR':
       case 'KHQR':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-950/60 border border-rose-800/60 text-rose-300 font-semibold text-[11px]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-[11px]">
             <QrCode className="w-3.5 h-3.5 text-rose-400" />
             <span>Bakong KHQR</span>
           </span>
         );
       case 'CARD':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-950/60 border border-sky-800/60 text-sky-300 font-semibold text-[11px]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 font-semibold text-[11px]">
             <CreditCard className="w-3.5 h-3.5 text-sky-400" />
             <span>Card</span>
           </span>
         );
       case 'COD':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-950/60 border border-amber-800/60 text-amber-300 font-semibold text-[11px]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-semibold text-[11px]">
             <Banknote className="w-3.5 h-3.5 text-amber-400" />
             <span>Cash on Delivery</span>
           </span>
@@ -254,7 +254,7 @@ export const OrderHistory = () => {
       case 'CASH':
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/60 border border-emerald-800/60 text-emerald-300 font-semibold text-[11px]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold text-[11px]">
             <Banknote className="w-3.5 h-3.5 text-emerald-400" />
             <span>Cash</span>
           </span>
@@ -461,16 +461,16 @@ export const OrderHistory = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 bg-stone-950/70 text-stone-100 font-sans">
+    <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 bg-slate-50 text-slate-800 font-sans">
       {/* Page Title & Quick Actions */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-100 flex items-center gap-2.5">
-            <Receipt className="w-6 h-6 text-amber-500" />
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2.5">
+            <Receipt className="w-6 h-6 text-emerald-600" />
             <span>{isKhmer ? 'ប្រវត្តិការលក់ & បញ្ជីប្រតិបត្តិការ' : 'Order Transactions & Ledger'}</span>
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
           </h2>
-          <p className="text-xs sm:text-sm text-stone-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
             {isKhmer 
               ? 'ត្រួតពិនិត្យប្រតិបត្តិការលក់ទាំងអស់ បោះពុម្ពវិក្កយបត្រឡើងវិញ និងបង្វិលសង'
               : 'Comprehensive ledger of completed tickets, refunds, and live audit reprints'}
@@ -482,19 +482,19 @@ export const OrderHistory = () => {
           <button
             type="button"
             onClick={exportToExcel}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold transition cursor-pointer shadow-md"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer shadow-xs"
             title="Export filtered transactions to Excel (.xlsx)"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-stone-950" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-white" />
             <span>{isKhmer ? 'នាំចេញ Excel (.xlsx)' : 'Export Excel (.xlsx)'}</span>
           </button>
           <button
             type="button"
             onClick={exportToCSV}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-850 text-stone-300 hover:text-amber-400 border border-stone-800 text-xs font-semibold transition cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition cursor-pointer shadow-xs"
             title="Export filtered transactions to CSV"
           >
-            <Download className="w-3.5 h-3.5 text-amber-500" />
+            <Download className="w-3.5 h-3.5 text-slate-500" />
             <span>{isKhmer ? 'ទាញយក CSV' : 'Export CSV'}</span>
           </button>
         </div>
@@ -502,26 +502,26 @@ export const OrderHistory = () => {
 
       {/* Cashier Personal Scope Alert Banner */}
       {isRestrictedCashier && (
-        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-sky-950/40 border border-sky-800/60 shadow-lg">
+        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-sky-50 border border-sky-200 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-sky-100 border border-sky-200 flex items-center justify-center text-sky-600 shrink-0">
               <User className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-sky-200 flex items-center gap-2">
+              <div className="text-xs font-bold text-sky-900 flex items-center gap-2">
                 <span>{isKhmer ? 'ប្រវត្តិការលក់សម្រាប់តែគណនីបេឡាករផ្ទាល់ខ្លួន' : 'Personal Cashier Sales History View'}</span>
-                <span className="px-2 py-0.5 rounded-full bg-sky-900/90 text-[10px] text-sky-300 font-mono border border-sky-700/60 font-semibold uppercase">
+                <span className="px-2 py-0.5 rounded-full bg-sky-100 text-[10px] text-sky-800 font-mono border border-sky-300 font-semibold uppercase">
                   {user?.name || 'Cashier'}
                 </span>
               </div>
-              <p className="text-[11px] text-stone-400 mt-0.5">
+              <p className="text-[11px] text-sky-700 mt-0.5">
                 {isKhmer 
                   ? 'អ្នកអាចមើលឃើញតែប្រតិបត្តិការលក់ដែលបានធ្វើឡើងដោយគណនីរបស់អ្នកប៉ុណ្ណោះ។'
                   : 'You are restricted to viewing only sales transactions processed by your logged-in cashier account.'}
               </p>
             </div>
           </div>
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-900/40 border border-sky-700/60 text-sky-300 text-xs font-semibold">
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-100 border border-sky-200 text-sky-800 text-xs font-semibold">
             🔒 {isKhmer ? 'គណនីបេឡាករ' : 'Cashier Filter Active'}
           </span>
         </div>
@@ -530,8 +530,8 @@ export const OrderHistory = () => {
       {/* Top Key Metrics Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Revenue */}
-        <div className="p-4 rounded-2xl bg-stone-900/80 border border-stone-800/80 shadow-md">
-          <div className="flex items-center justify-between text-xs text-stone-400 font-medium">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
             <span>
               {isRestrictedCashier 
                 ? (isKhmer ? 'ចំណូលលក់របស់អ្នក (My Revenue)' : 'My Sales Revenue') 
@@ -540,18 +540,18 @@ export const OrderHistory = () => {
             <DollarSign className="w-4 h-4 text-amber-500" />
           </div>
           <div className="mt-2">
-            <span className="text-xl sm:text-2xl font-black text-amber-400 font-mono tracking-tight block">
+            <span className="text-xl sm:text-2xl font-black text-slate-900 font-mono tracking-tight block">
               ${stats.totalRevenue.toFixed(2)}
             </span>
-            <span className="text-xs text-stone-400 font-mono mt-0.5 block">
+            <span className="text-xs text-slate-500 font-mono mt-0.5 block">
               ≈ {formatKHR(stats.totalRevenue)}
             </span>
           </div>
         </div>
 
         {/* Total Orders Count */}
-        <div className="p-4 rounded-2xl bg-stone-900/80 border border-stone-800/80 shadow-md">
-          <div className="flex items-center justify-between text-xs text-stone-400 font-medium">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
             <span>
               {isRestrictedCashier 
                 ? (isKhmer ? 'វិក្កយបត្ររបស់អ្នក (My Tickets)' : 'My Tickets') 
@@ -560,10 +560,10 @@ export const OrderHistory = () => {
             <ShoppingBag className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="mt-2">
-            <span className="text-xl sm:text-2xl font-black text-stone-100 font-mono tracking-tight block">
+            <span className="text-xl sm:text-2xl font-black text-slate-900 font-mono tracking-tight block">
               {stats.totalCount}
             </span>
-            <span className="text-xs text-emerald-400 mt-0.5 font-medium flex items-center gap-1">
+            <span className="text-xs text-emerald-700 mt-0.5 font-medium flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3" />
               <span>{filteredOrders.filter(o => o.status !== 'REFUNDED').length} Settled</span>
             </span>
@@ -571,32 +571,32 @@ export const OrderHistory = () => {
         </div>
 
         {/* Average Order Value */}
-        <div className="p-4 rounded-2xl bg-stone-900/80 border border-stone-800/80 shadow-md">
-          <div className="flex items-center justify-between text-xs text-stone-400 font-medium">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
             <span>{isKhmer ? 'តម្លៃជាមធ្យម (AOV)' : 'Average Ticket'}</span>
             <TrendingUp className="w-4 h-4 text-cyan-400" />
           </div>
           <div className="mt-2">
-            <span className="text-xl sm:text-2xl font-black text-cyan-400 font-mono tracking-tight block">
+            <span className="text-xl sm:text-2xl font-black text-slate-900 font-mono tracking-tight block">
               ${stats.averageOrder.toFixed(2)}
             </span>
-            <span className="text-xs text-stone-400 font-mono mt-0.5 block">
+            <span className="text-xs text-slate-500 font-mono mt-0.5 block">
               ≈ {formatKHR(stats.averageOrder)}
             </span>
           </div>
         </div>
 
         {/* Bakong KHQR Volume */}
-        <div className="p-4 rounded-2xl bg-stone-900/80 border border-stone-800/80 shadow-md">
-          <div className="flex items-center justify-between text-xs text-stone-400 font-medium">
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
             <span>{isKhmer ? 'ស្កេន Bakong KHQR' : 'Bakong KHQR'}</span>
             <QrCode className="w-4 h-4 text-rose-500" />
           </div>
           <div className="mt-2">
-            <span className="text-xl sm:text-2xl font-black text-rose-400 font-mono tracking-tight block">
+            <span className="text-xl sm:text-2xl font-black text-slate-900 font-mono tracking-tight block">
               ${stats.khqrRevenue.toFixed(2)}
             </span>
-            <span className="text-xs text-stone-400 mt-0.5 font-medium block">
+            <span className="text-xs text-slate-500 mt-0.5 font-medium block">
               Cash: ${stats.cashRevenue.toFixed(2)} · Card: ${stats.cardRevenue.toFixed(2)}
             </span>
           </div>
@@ -604,29 +604,29 @@ export const OrderHistory = () => {
       </div>
 
       {/* Comprehensive Filter Toolbar with Clear Section Labels */}
-      <div className="p-4 md:p-5 rounded-2xl bg-stone-900/90 border border-stone-800 space-y-4 shadow-xl">
+      <div className="p-4 md:p-5 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-xs">
         {/* Row 1: Search & Date Range Filters with Visible Descriptive Labels */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Search Input with explicit Label */}
           <div className="flex-1 max-w-lg">
-            <div className="flex items-center gap-1.5 mb-1.5 text-stone-300 text-xs font-bold">
+            <div className="flex items-center gap-1.5 mb-1.5 text-slate-700 text-xs font-bold">
               <Search className="w-3.5 h-3.5 text-amber-500" />
               <span>{isKhmer ? 'ស្វែងរកវិក្កយបត្រ (Quick Search):' : 'Search Tickets & Customers:'}</span>
             </div>
             <div className="relative">
-              <Search className="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isKhmer ? 'ស្វែងរកលេខវិក្កយបត្រ (ឧ. #ORD-1036), អតិថិជន, ទំនិញ, បេឡាករ...' : 'Search ticket # (e.g. #ORD-1036), customer, items, cashier...'}
-                className="w-full bg-stone-950/80 border border-stone-800 focus:border-amber-500 rounded-xl py-2 pl-10 pr-8 text-xs text-stone-100 placeholder:text-stone-500 focus:outline-none transition shadow-inner"
+                className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl py-2 pl-10 pr-8 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none transition shadow-xs"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-300 text-xs cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs cursor-pointer"
                 >
                   ✕
                 </button>
@@ -636,7 +636,7 @@ export const OrderHistory = () => {
 
           {/* Quick Date Range Filter with explicit Label */}
           <div>
-            <div className="flex items-center gap-1.5 mb-1.5 text-stone-300 text-xs font-bold">
+            <div className="flex items-center gap-1.5 mb-1.5 text-slate-700 text-xs font-bold">
               <Calendar className="w-3.5 h-3.5 text-amber-500" />
               <span>{isKhmer ? 'ចន្លោះកាលបរិច្ឆេទ (Date Range):' : 'Filter by Date Range:'}</span>
             </div>
@@ -655,8 +655,8 @@ export const OrderHistory = () => {
                   onClick={() => setDateFilter(d.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                     dateFilter === d.id
-                      ? 'bg-amber-600 text-stone-950 shadow-sm'
-                      : 'bg-stone-950/60 border border-stone-800 text-stone-400 hover:text-stone-200 hover:bg-stone-850'
+                      ? 'bg-emerald-600 text-white shadow-xs font-bold'
+                      : 'bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
                   }`}
                 >
                   {isKhmer ? d.km : d.en}
@@ -668,30 +668,30 @@ export const OrderHistory = () => {
 
         {/* Custom Date Range Picker when CUSTOM is selected */}
         {dateFilter === 'CUSTOM' && (
-          <div className="flex flex-wrap items-center gap-4 p-3.5 rounded-xl bg-stone-950/80 border border-amber-600/40 text-xs animate-fade-in shadow-inner">
+          <div className="flex flex-wrap items-center gap-4 p-3.5 rounded-xl bg-slate-50/80 border border-amber-600/40 text-xs animate-fade-in shadow-inner">
             <div className="flex items-center gap-2">
-              <span className="text-stone-400 font-bold">{isKhmer ? 'ចាប់ពីថ្ងៃ (From):' : 'From Date:'}</span>
+              <span className="text-slate-500 font-bold">{isKhmer ? 'ចាប់ពីថ្ងៃ (From):' : 'From Date:'}</span>
               <input
                 type="date"
                 value={customStartDate}
                 onChange={(e) => setCustomStartDate(e.target.value)}
-                className="bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-lg px-2.5 py-1 text-stone-100 text-xs focus:outline-none"
+                className="bg-white border border-slate-200 focus:border-emerald-500 rounded-lg px-2.5 py-1 text-slate-800 text-xs focus:outline-none shadow-xs"
               />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-stone-400 font-bold">{isKhmer ? 'ដល់ថ្ងៃ (To):' : 'To Date:'}</span>
+              <span className="text-slate-500 font-bold">{isKhmer ? 'ដល់ថ្ងៃ (To):' : 'To Date:'}</span>
               <input
                 type="date"
                 value={customEndDate}
                 onChange={(e) => setCustomEndDate(e.target.value)}
-                className="bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-lg px-2.5 py-1 text-stone-100 text-xs focus:outline-none"
+                className="bg-white border border-slate-200 focus:border-emerald-500 rounded-lg px-2.5 py-1 text-slate-800 text-xs focus:outline-none shadow-xs"
               />
             </div>
             {(customStartDate || customEndDate) && (
               <button
                 type="button"
                 onClick={() => { setCustomStartDate(''); setCustomEndDate(''); }}
-                className="text-stone-400 hover:text-rose-400 text-xs underline cursor-pointer"
+                className="text-slate-500 hover:text-rose-400 text-xs underline cursor-pointer"
               >
                 {isKhmer ? 'កំណត់ឡើងវិញ' : 'Reset Dates'}
               </button>
@@ -700,10 +700,10 @@ export const OrderHistory = () => {
         )}
 
         {/* Row 2: Secondary Filter Deck with Explicit Labels for Payment, Type, Status & Cashier */}
-        <div className="pt-3 border-t border-stone-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <div className="pt-3 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           {/* 1. Payment Method Filter with Label */}
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-stone-300 font-bold">
+            <div className="flex items-center gap-1.5 text-slate-700 font-bold">
               <CreditCard className="w-3.5 h-3.5 text-amber-500" />
               <span>{isKhmer ? 'វិធីទូទាត់ប្រាក់ (Payment):' : 'Payment Method:'}</span>
             </div>
@@ -720,8 +720,8 @@ export const OrderHistory = () => {
                   onClick={() => setMethodFilter(m.id)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                     methodFilter === m.id
-                      ? 'bg-amber-600 text-stone-950 font-black shadow-sm'
-                      : 'bg-stone-950/60 border border-stone-800 text-stone-400 hover:text-stone-200 hover:bg-stone-850'
+                      ? 'bg-amber-600 text-slate-950 font-black shadow-sm'
+                      : 'bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
                   }`}
                 >
                   {m.label}
@@ -732,7 +732,7 @@ export const OrderHistory = () => {
 
           {/* 2. Order / Service Type Filter with Label */}
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-stone-300 font-bold">
+            <div className="flex items-center gap-1.5 text-slate-700 font-bold">
               <Coffee className="w-3.5 h-3.5 text-amber-500" />
               <span>{isKhmer ? 'ប្រភេទសេវា (Order Type):' : 'Order Type:'}</span>
             </div>
@@ -749,8 +749,8 @@ export const OrderHistory = () => {
                   onClick={() => setTypeFilter(t.id)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                     typeFilter === t.id
-                      ? 'bg-amber-600/30 text-amber-300 border border-amber-500 font-bold shadow-sm'
-                      : 'bg-stone-950/60 border border-stone-800 text-stone-400 hover:text-stone-200 hover:bg-stone-850'
+                      ? 'bg-emerald-600 text-white border border-emerald-600 font-bold shadow-xs'
+                      : 'bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
                   }`}
                 >
                   {t.label}
@@ -761,7 +761,7 @@ export const OrderHistory = () => {
 
           {/* 3. Order Status Filter with Label */}
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-stone-300 font-bold">
+            <div className="flex items-center gap-1.5 text-slate-700 font-bold">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
               <span>{isKhmer ? 'ស្ថានភាពវិក្កយបត្រ (Status):' : 'Order Status:'}</span>
             </div>
@@ -778,9 +778,9 @@ export const OrderHistory = () => {
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                     statusFilter === s.id
                       ? s.id === 'REFUNDED'
-                        ? 'bg-rose-950 text-rose-300 border border-rose-600 font-bold'
-                        : 'bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold'
-                      : 'bg-stone-950/60 border border-stone-800 text-stone-400 hover:text-stone-200 hover:bg-stone-850'
+                        ? 'bg-rose-600 text-white border border-rose-600 font-bold shadow-xs'
+                        : 'bg-emerald-600 text-white border border-emerald-600 font-bold shadow-xs'
+                      : 'bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
                   }`}
                 >
                   {s.label}
@@ -791,17 +791,17 @@ export const OrderHistory = () => {
 
           {/* 4. Cashier Filter with Label */}
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-stone-300 font-bold">
+            <div className="flex items-center gap-1.5 text-slate-700 font-bold">
               <User className="w-3.5 h-3.5 text-cyan-400" />
               <span>{isKhmer ? 'បេឡាករ (Cashier):' : 'Cashier / Staff:'}</span>
             </div>
             {isRestrictedCashier ? (
-              <div className="flex items-center justify-between w-full bg-stone-950/90 border border-sky-800/70 rounded-lg py-1.5 px-2.5 text-xs text-sky-200 shadow-inner">
+              <div className="flex items-center justify-between w-full bg-sky-50 border border-sky-200 rounded-lg py-1.5 px-2.5 text-xs shadow-xs">
                 <div className="flex items-center gap-1.5 truncate">
-                  <div className="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></div>
-                  <span className="font-semibold text-stone-100 truncate">{user?.name || 'Cashier'}</span>
+                  <div className="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></div>
+                  <span className="font-semibold text-sky-900 truncate">{user?.name || 'Cashier'}</span>
                 </div>
-                <span className="text-[10px] bg-sky-950 px-2 py-0.5 rounded border border-sky-800/80 text-sky-300 font-mono font-bold uppercase tracking-wider shrink-0">
+                <span className="text-[10px] bg-sky-100 px-2 py-0.5 rounded border border-sky-200 text-sky-700 font-mono font-bold uppercase tracking-wider shrink-0">
                   {isKhmer ? 'ផ្ទាល់ខ្លួន' : 'My Sales Only'}
                 </span>
               </div>
@@ -809,7 +809,7 @@ export const OrderHistory = () => {
               <select
                 value={cashierFilter}
                 onChange={(e) => setCashierFilter(e.target.value)}
-                className="w-full bg-stone-950/80 border border-stone-800 rounded-lg py-1.5 px-2.5 text-xs text-stone-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+                className="w-full bg-white border border-slate-200 rounded-lg py-1.5 px-2.5 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 shadow-xs cursor-pointer"
               >
                 <option value="ALL">{isKhmer ? 'គ្រប់បេឡាករ និងបុគ្គលិកទាំងអស់' : 'All Cashiers & Staff'}</option>
                 {uniqueCashiers.map((c) => (
@@ -822,9 +822,9 @@ export const OrderHistory = () => {
 
         {/* Row 3: Active Filters Summary Bar & Reset All Button */}
         {activeFiltersCount > 0 && (
-          <div className="pt-2.5 border-t border-stone-800/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-stone-400 font-bold flex items-center gap-1">
+              <span className="text-slate-600 font-bold flex items-center gap-1">
                 <Filter className="w-3.5 h-3.5 text-amber-500" />
                 <span>Active Filters ({activeFiltersCount}):</span>
               </span>
@@ -835,52 +835,52 @@ export const OrderHistory = () => {
                 </span>
               ) : (
                 cashierFilter !== 'ALL' && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-800 text-stone-200 border border-stone-700 font-medium">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-medium">
                     Cashier: {cashierFilter}
-                    <button onClick={() => setCashierFilter('ALL')} className="text-stone-400 hover:text-stone-100 cursor-pointer">✕</button>
+                    <button onClick={() => setCashierFilter('ALL')} className="text-slate-500 hover:text-slate-900 cursor-pointer">✕</button>
                   </span>
                 )
               )}
               {searchQuery && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-800 text-stone-200 border border-stone-700">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
                   Search: "{searchQuery}"
-                  <button onClick={() => setSearchQuery('')} className="text-stone-400 hover:text-stone-100 cursor-pointer">✕</button>
+                  <button onClick={() => setSearchQuery('')} className="text-slate-500 hover:text-slate-900 cursor-pointer">✕</button>
                 </span>
               )}
               {dateFilter !== 'ALL' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-950/80 text-amber-300 border border-amber-800/80 font-medium">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-medium">
                   Date: {dateFilter}
                   <button onClick={() => setDateFilter('ALL')} className="text-amber-400 hover:text-amber-200 cursor-pointer">✕</button>
                 </span>
               )}
               {methodFilter !== 'ALL' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-800 text-stone-200 border border-stone-700 font-medium">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-medium">
                   Payment: {methodFilter}
-                  <button onClick={() => setMethodFilter('ALL')} className="text-stone-400 hover:text-stone-100 cursor-pointer">✕</button>
+                  <button onClick={() => setMethodFilter('ALL')} className="text-slate-500 hover:text-slate-900 cursor-pointer">✕</button>
                 </span>
               )}
               {typeFilter !== 'ALL' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-950/60 text-amber-300 border border-amber-800/60 font-medium">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-medium">
                   Type: {typeFilter}
                   <button onClick={() => setTypeFilter('ALL')} className="text-amber-400 hover:text-amber-200 cursor-pointer">✕</button>
                 </span>
               )}
               {statusFilter !== 'ALL' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-800 text-stone-200 border border-stone-700 font-medium">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-medium">
                   Status: {statusFilter}
-                  <button onClick={() => setStatusFilter('ALL')} className="text-stone-400 hover:text-stone-100 cursor-pointer">✕</button>
+                  <button onClick={() => setStatusFilter('ALL')} className="text-slate-500 hover:text-slate-900 cursor-pointer">✕</button>
                 </span>
               )}
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-stone-400 text-xs font-medium">
+              <span className="text-slate-500 text-xs font-medium">
                 Showing <span className="font-bold text-amber-400 font-mono">{filteredOrders.length}</span> {isRestrictedCashier ? (isKhmer ? 'វិក្កយបត្រផ្ទាល់ខ្លួន' : 'of your tickets') : `of ${orders.length} tickets`}
               </span>
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/80 font-bold transition cursor-pointer"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>{isKhmer ? 'សម្អាតតម្រងទាំងអស់' : 'Reset All Filters'}</span>
@@ -891,10 +891,10 @@ export const OrderHistory = () => {
       </div>
 
       {/* Main Transactions Table */}
-      <div className="rounded-2xl border border-stone-800/80 bg-stone-900/70 overflow-hidden shadow-xl">
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-stone-950/90 border-b border-stone-800 uppercase tracking-wider text-[11px] text-stone-400 font-semibold select-none">
+            <thead className="bg-slate-50 border-b border-slate-200 uppercase tracking-wider text-[11px] text-slate-600 font-semibold select-none">
               <tr>
                 <th className="py-3.5 px-4">{isKhmer ? 'លេខវិក្កយបត្រ' : 'Ticket #'}</th>
                 <th className="py-3.5 px-4">{isKhmer ? 'កាលបរិច្ឆេទ & ម៉ោង' : 'Date & Time'}</th>
@@ -907,12 +907,12 @@ export const OrderHistory = () => {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-stone-800/60 text-stone-300">
+            <tbody className="divide-y divide-slate-100 text-slate-800">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-16 text-stone-500">
-                    <Receipt className="w-12 h-12 mx-auto text-stone-700 mb-3" />
-                    <p className="font-bold text-stone-300 text-sm">
+                  <td colSpan={8} className="text-center py-16 text-slate-400">
+                    <Receipt className="w-12 h-12 mx-auto text-slate-700 mb-3" />
+                    <p className="font-bold text-slate-700 text-sm">
                       {isRestrictedCashier
                         ? (isKhmer 
                             ? `មិនទាន់មានការលក់សម្រាប់គណនីបេឡាករ ${user?.name || ''} នៅឡើយទេ` 
@@ -921,7 +921,7 @@ export const OrderHistory = () => {
                             ? 'មិនមានប្រវត្តិវិក្កយបត្រត្រូវនឹងការស្វែងរកទេ' 
                             : 'No matching sales tickets found')}
                     </p>
-                    <p className="text-xs text-stone-500 mt-1">
+                    <p className="text-xs text-slate-400 mt-1">
                       {isRestrictedCashier
                         ? (isKhmer 
                             ? 'ការលក់ថ្មីៗដែលបានកត់ត្រាតាមរយៈគណនីរបស់អ្នកនឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ។' 
@@ -949,29 +949,29 @@ export const OrderHistory = () => {
                     <tr
                       key={order.id}
                       onClick={() => setSelectedOrder(order)}
-                      className={`hover:bg-stone-850/60 transition group cursor-pointer ${
-                        isRefunded ? 'opacity-65 bg-rose-950/10' : ''
+                      className={`hover:bg-slate-50/80 transition group cursor-pointer ${
+                        isRefunded ? 'opacity-60 bg-rose-50/40' : ''
                       }`}
                     >
                       {/* Ticket Number */}
-                      <td className="py-3.5 px-4 font-mono font-bold text-amber-400 whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-mono font-bold text-emerald-700 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <span>{order.orderNumber}</span>
                         </div>
-                        <span className="text-[10px] text-stone-500 font-sans block mt-0.5">
+                        <span className="text-[10px] text-slate-400 font-sans block mt-0.5">
                           by {order.cashierName?.split(' ')[0] || 'Staff'}
                         </span>
                       </td>
 
                       {/* Date & Time */}
-                      <td className="py-3.5 px-4 text-stone-300 whitespace-nowrap">
-                        <div className="font-medium text-stone-200">{formattedDate}</div>
-                        <div className="text-[11px] text-stone-500 font-mono">{formattedTime}</div>
+                      <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
+                        <div className="font-medium text-slate-800">{formattedDate}</div>
+                        <div className="text-[11px] text-slate-400 font-mono">{formattedTime}</div>
                       </td>
 
                       {/* Customer / Service Type */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="font-bold text-stone-200 flex items-center gap-1.5">
+                        <div className="font-bold text-slate-800 flex items-center gap-1.5">
                           <span>{order.customerName || 'Walk-in Guest'}</span>
                           {order.buzzerNumber && (
                             <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 text-[10px] font-mono font-bold">
@@ -981,15 +981,15 @@ export const OrderHistory = () => {
                         </div>
                         <div className="mt-1">
                           {order.channel === 'ONLINE_ECOMMERCE' ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-950/80 text-cyan-300 border border-cyan-700/60 text-[10px] font-bold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-50 text-cyan-800 border border-cyan-200 text-[10px] font-bold">
                               {order.orderType === 'DELIVERY' ? '🛵 Online Delivery' : '🛍️ Online Pickup'}
                             </span>
                           ) : order.orderType === 'DINE_IN' ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-950/70 text-amber-300 border border-amber-700/60 text-[10px] font-bold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">
                               🍽️ Dine-In
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-950/70 text-sky-300 border border-sky-700/60 text-[10px] font-bold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-bold">
                               🥡 Takeaway
                             </span>
                           )}
@@ -1007,15 +1007,15 @@ export const OrderHistory = () => {
                                   <img
                                     src={prod.image}
                                     alt={i.productName}
-                                    className="w-5 h-5 rounded-md object-cover border border-stone-700 shrink-0"
+                                    className="w-5 h-5 rounded-md object-cover border border-slate-200 shrink-0"
                                   />
                                 ) : (
-                                  <span className="w-5 h-5 rounded-md bg-stone-800 border border-stone-700 flex items-center justify-center text-[10px] shrink-0">
+                                  <span className="w-5 h-5 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] shrink-0">
                                     ☕
                                   </span>
                                 )}
-                                <span className="font-bold text-amber-400 font-mono text-[11px] shrink-0">{i.quantity}×</span>
-                                <span className="text-stone-300 truncate">{i.productName}</span>
+                                <span className="font-bold text-amber-600 font-mono text-[11px] shrink-0">{i.quantity}×</span>
+                                <span className="text-slate-700 truncate">{i.productName}</span>
                               </div>
                             );
                           })}
@@ -1029,10 +1029,10 @@ export const OrderHistory = () => {
 
                       {/* Total */}
                       <td className="py-3.5 px-4 whitespace-nowrap font-mono">
-                        <div className={`font-extrabold text-sm ${isRefunded ? 'line-through text-stone-500' : 'text-stone-100'}`}>
+                        <div className={`font-extrabold text-sm ${isRefunded ? 'line-through text-slate-400' : 'text-slate-900'}`}>
                           ${(order.total || 0).toFixed(2)}
                         </div>
-                        <div className="text-[10px] text-stone-400">
+                        <div className="text-[10px] text-slate-500">
                           {formatKHR(order.total || 0)}
                         </div>
                       </td>
@@ -1040,12 +1040,12 @@ export const OrderHistory = () => {
                       {/* Status with prominent Badge Label */}
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         {isRefunded ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-600 text-[10px] font-bold shadow-sm">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shadow-xs">
                             <RotateCcw className="w-3 h-3 text-rose-400" />
                             <span>REFUNDED</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-600/80 text-[10px] font-bold shadow-sm">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shadow-xs">
                             <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                             <span>SETTLED</span>
                           </span>
@@ -1058,7 +1058,7 @@ export const OrderHistory = () => {
                           <button
                             type="button"
                             onClick={() => setSelectedOrder(order)}
-                            className="p-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-stone-100 transition cursor-pointer"
+                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
                             title="View order details"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -1066,7 +1066,7 @@ export const OrderHistory = () => {
                           <button
                             type="button"
                             onClick={() => duplicateOrder(order)}
-                            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-600 text-emerald-300 hover:text-stone-950 border border-emerald-700/60 font-semibold text-[11px] transition cursor-pointer"
+                            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 hover:text-emerald-900 border border-emerald-200 font-semibold text-[11px] transition cursor-pointer"
                             title={isKhmer ? "ចម្លងកម្មង់នេះទៅកន្ត្រក POS (Reorder)" : "Duplicate / Reorder this ticket to POS"}
                           >
                             <Copy className="w-3 h-3" />
@@ -1078,7 +1078,7 @@ export const OrderHistory = () => {
                               if (setReceiptModalView) setReceiptModalView('customer');
                               setReceiptModalOrder(order);
                             }}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-amber-600 text-stone-300 hover:text-stone-950 font-semibold text-[11px] transition cursor-pointer"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-800 border border-slate-200 hover:border-amber-200 font-semibold text-[11px] transition cursor-pointer"
                             title="Reprint receipt"
                           >
                             <Printer className="w-3 h-3" />
@@ -1090,7 +1090,7 @@ export const OrderHistory = () => {
                               if (setReceiptModalView) setReceiptModalView('label');
                               setReceiptModalOrder(order);
                             }}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-600 text-amber-300 hover:text-stone-950 border border-amber-700/60 font-semibold text-[11px] transition cursor-pointer"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 hover:text-amber-900 border border-amber-200 font-semibold text-[11px] transition cursor-pointer"
                             title="Print drink cup stickers / item labels"
                           >
                             <Tag className="w-3 h-3" />
@@ -1109,30 +1109,30 @@ export const OrderHistory = () => {
 
       {/* Order Details Modal / Drawer */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-stone-900 border border-stone-800 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             {/* Modal Header */}
-            <div className="p-5 border-b border-stone-800 flex items-center justify-between bg-stone-950/80">
+            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-600/20 border border-amber-500/40 flex items-center justify-center text-amber-500">
                   <Receipt className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-mono font-bold text-lg text-stone-100">
+                    <h3 className="font-mono font-bold text-lg text-slate-900">
                       {selectedOrder.orderNumber}
                     </h3>
                     {selectedOrder.status === 'REFUNDED' ? (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
                         REFUNDED
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                         SETTLED
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-stone-400 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     {new Date(selectedOrder.createdAt || Date.now()).toLocaleString()} · Register #01
                   </p>
                 </div>
@@ -1141,7 +1141,7 @@ export const OrderHistory = () => {
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
-                className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-100 flex items-center justify-center transition cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1150,14 +1150,14 @@ export const OrderHistory = () => {
             {/* Modal Body: Itemized Details */}
             <div className="p-6 overflow-y-auto space-y-5 text-xs">
               {/* Customer & Server Card */}
-              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-stone-950/70 border border-stone-800/80">
+              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
-                  <span className="text-[10px] text-stone-500 uppercase font-semibold block">{isKhmer ? 'អតិថិជន' : 'Customer'}</span>
-                  <span className="font-bold text-stone-200 text-sm mt-0.5 block">
+                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{isKhmer ? 'អតិថិជន' : 'Customer'}</span>
+                  <span className="font-bold text-slate-800 text-sm mt-0.5 block">
                     {selectedOrder.customerName || 'Walk-in Guest'}
                   </span>
                   {selectedOrder.customerPhone && (
-                    <span className="text-[11px] text-stone-400 font-mono block">{selectedOrder.customerPhone}</span>
+                    <span className="text-[11px] text-slate-500 font-mono block">{selectedOrder.customerPhone}</span>
                   )}
                   {selectedOrder.buzzerNumber && (
                     <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-mono font-bold">
@@ -1166,8 +1166,8 @@ export const OrderHistory = () => {
                   )}
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] text-stone-500 uppercase font-semibold block">{isKhmer ? 'បេឡាករ / Barista' : 'Cashier'}</span>
-                  <span className="font-bold text-stone-200 text-sm mt-0.5 block">
+                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{isKhmer ? 'បេឡាករ / Barista' : 'Cashier'}</span>
+                  <span className="font-bold text-slate-800 text-sm mt-0.5 block">
                     {selectedOrder.cashierName || 'Liam Vance'}
                   </span>
                   <span className="text-[11px] text-amber-500 uppercase tracking-wider font-semibold block">
@@ -1190,12 +1190,12 @@ export const OrderHistory = () => {
                     </span>
                   </div>
                   {selectedOrder.deliveryAddress && (
-                    <p className="text-[11px] text-stone-300">
+                    <p className="text-[11px] text-slate-700">
                       📍 {selectedOrder.deliveryAddress}
                     </p>
                   )}
                   {selectedOrder.deliveryNotes && (
-                    <p className="text-[10px] text-stone-400 italic">
+                    <p className="text-[10px] text-slate-500 italic">
                       Note: "{selectedOrder.deliveryNotes}"
                     </p>
                   )}
@@ -1204,16 +1204,16 @@ export const OrderHistory = () => {
 
               {/* Items List */}
               <div className="space-y-2">
-                <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
                   {isKhmer ? 'មុខទំនិញបានកម្ម៉ង់' : 'Ordered Items'}
                 </span>
-                <div className="border border-stone-800 rounded-xl divide-y divide-stone-800/70 overflow-hidden bg-stone-950/40">
+                <div className="border border-slate-200 rounded-xl divide-y divide-slate-800/70 overflow-hidden bg-white">
                   {(selectedOrder.items || []).map((item, idx) => {
                     const itemImg = item.imageUrl || products.find(p => p.id === item.productId || p.name === item.productName)?.imageUrl;
                     return (
                       <div key={idx} className="p-3 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-stone-900 border border-stone-800 shrink-0">
+                          <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-slate-900 border border-slate-200 shrink-0">
                             {itemImg ? (
                               <img
                                 src={itemImg}
@@ -1226,12 +1226,12 @@ export const OrderHistory = () => {
                                 }}
                               />
                             ) : null}
-                            <div className={`w-full h-full flex items-center justify-center bg-stone-900 text-stone-600 fallback-icon ${itemImg ? 'hidden' : ''}`}>
+                            <div className={`w-full h-full flex items-center justify-center bg-slate-900 text-slate-600 fallback-icon ${itemImg ? 'hidden' : ''}`}>
                               <Coffee className="w-4 h-4 text-amber-500/50" />
                             </div>
                           </div>
                           <div className="min-w-0">
-                            <div className="font-bold text-stone-200 text-sm truncate">
+                            <div className="font-bold text-slate-800 text-sm truncate">
                               {item.quantity}× {item.productName}
                             </div>
                             {item.modifiers && Object.keys(item.modifiers).length > 0 && (
@@ -1240,13 +1240,13 @@ export const OrderHistory = () => {
                               </div>
                             )}
                             {item.notes && (
-                              <div className="text-[10px] text-stone-400 italic mt-0.5">
+                              <div className="text-[10px] text-slate-500 italic mt-0.5">
                                 Note: {item.notes}
                               </div>
                             )}
                           </div>
                         </div>
-                        <div className="text-right font-mono font-bold text-stone-100 shrink-0">
+                        <div className="text-right font-mono font-bold text-slate-900 shrink-0">
                           ${((item.unitPrice || 0) * (item.quantity || 1)).toFixed(2)}
                         </div>
                       </div>
@@ -1256,8 +1256,8 @@ export const OrderHistory = () => {
               </div>
 
               {/* Payment & Financial Ledger */}
-              <div className="p-4 rounded-xl bg-stone-950/70 border border-stone-800 space-y-2 font-mono">
-                <div className="flex justify-between text-stone-400">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 font-mono">
+                <div className="flex justify-between text-slate-500">
                   <span>Subtotal:</span>
                   <span>${(selectedOrder.subtotal || selectedOrder.total || 0).toFixed(2)}</span>
                 </div>
@@ -1267,21 +1267,21 @@ export const OrderHistory = () => {
                     <span>-${selectedOrder.discount.toFixed(2)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-stone-400">
+                <div className="flex justify-between text-slate-500">
                   <span>Tax (8%):</span>
                   <span>${(selectedOrder.tax || 0).toFixed(2)}</span>
                 </div>
-                <div className="pt-2 border-t border-stone-800 flex justify-between items-baseline text-base font-bold text-amber-400">
+                <div className="pt-2 border-t border-slate-200 flex justify-between items-baseline text-base font-bold text-amber-400">
                   <span>Total Due:</span>
                   <div className="text-right">
                     <span>${(selectedOrder.total || 0).toFixed(2)}</span>
-                    <span className="text-xs text-stone-400 block font-normal">
+                    <span className="text-xs text-slate-500 block font-normal">
                       ≈ {formatKHR(selectedOrder.total || 0)}
                     </span>
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-stone-800 flex justify-between text-xs text-stone-300">
+                <div className="pt-2 border-t border-slate-200 flex justify-between text-xs text-slate-700">
                   <span>Tender ({selectedOrder.paymentMethod}):</span>
                   <span>${(selectedOrder.amountPaid || selectedOrder.total || 0).toFixed(2)}</span>
                 </div>
@@ -1295,7 +1295,7 @@ export const OrderHistory = () => {
             </div>
 
             {/* Modal Actions Footer */}
-            <div className="p-4 border-t border-stone-800 bg-stone-950/80 flex items-center justify-between gap-3">
+            <div className="p-4 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between gap-3">
               {/* Refund Button */}
               {selectedOrder.status !== 'REFUNDED' ? (
                 <button
@@ -1322,7 +1322,7 @@ export const OrderHistory = () => {
                     duplicateOrder(selectedOrder);
                     setSelectedOrder(null);
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-stone-950 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
                   title={isKhmer ? "ចម្លងទំនិញទាំងអស់ក្នុងកម្មង់នេះទៅកន្ត្រក POS សម្រាប់ការកុម្ម៉ង់ម្តងទៀត" : "Duplicate all items in this order directly to POS cart"}
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -1335,7 +1335,7 @@ export const OrderHistory = () => {
                     if (setReceiptModalView) setReceiptModalView('label');
                     setSelectedOrder(null);
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-stone-850 hover:bg-stone-750 text-stone-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border border-stone-700 shadow-sm"
+                  className="px-3.5 py-2 rounded-xl bg-slate-850 hover:bg-slate-750 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border border-slate-700 shadow-sm"
                   title="Print 50mm Barista Cup Stickers"
                 >
                   <Tag className="w-3.5 h-3.5 text-amber-400" />
@@ -1348,7 +1348,7 @@ export const OrderHistory = () => {
                     if (setReceiptModalView) setReceiptModalView('customer');
                     setSelectedOrder(null);
                   }}
-                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>Print Receipt</span>

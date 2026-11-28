@@ -338,24 +338,24 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 md:p-7 space-y-5 bg-stone-900/40">
+    <div className="flex-1 overflow-y-auto p-5 md:p-7 space-y-5 bg-slate-50 text-slate-800 font-sans">
       {/* Tier 1: Page Title, Live Indicator & High-Level Action Toolbar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-stone-800/80">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500/20 via-amber-600/10 to-stone-900 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-950/20 shrink-0">
-            <Boxes className="w-5 h-5 text-amber-400" />
+          <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shadow-xs shrink-0">
+            <Boxes className="w-5 h-5 text-emerald-600" />
           </div>
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-xl md:text-2xl font-black text-stone-100 tracking-tight font-khmer">
+              <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight font-khmer">
                 {isKhmer ? 'គ្រប់គ្រងស្តុក & មុខទំនិញ' : 'Inventory & Catalog'}
               </h1>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>Live POS</span>
               </span>
             </div>
-            <p className="text-xs text-stone-400 font-medium mt-0.5 font-khmer">
+            <p className="text-xs text-slate-500 font-medium mt-0.5 font-khmer">
               {isKhmer 
                 ? 'ប្រព័ន្ធគ្រប់គ្រងស្តុកកាហ្វេ ថ្លៃដើមរូបមន្ត BOM និងសវនកម្មស្តុកជាក់ស្តែង' 
                 : 'Automated F&B recipe costing, physical stocktake & movement audit ledger'}
@@ -370,38 +370,38 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
             <button
               type="button"
               onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-stone-900/90 hover:bg-stone-850 border border-emerald-500/40 hover:border-emerald-400 text-stone-100 font-bold text-xs shadow-md shadow-emerald-950/30 transition active:scale-95 cursor-pointer group whitespace-nowrap"
+              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer group whitespace-nowrap"
               title={isKhmer ? 'នាំចេញឯកសារ Excel' : 'Export Excel Master (.xlsx)'}
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition shrink-0" />
+              <FileSpreadsheet className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition shrink-0" />
               <span className="font-khmer">{isKhmer ? 'នាំចេញ Excel' : 'Export Excel'}</span>
-              <ChevronDown className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isExportMenuOpen && (
-              <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-stone-900/95 backdrop-blur-xl border border-stone-700 shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                <div className="px-3 py-2 border-b border-stone-800 text-[11px] font-bold text-stone-400 uppercase tracking-wider flex items-center justify-between">
+              <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-slate-200 shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-800">
+                <div className="px-3 py-2 border-b border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
                     <span className="font-khmer">{isKhmer ? 'ជម្រើសនាំចេញ Excel' : 'Export Excel Options'}</span>
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-mono font-bold">$1 = {khrExchangeRate || 4100}៛</span>
+                  <span className="text-[10px] text-emerald-600 font-mono font-bold">$1 = {khrExchangeRate || 4100}៛</span>
                 </div>
 
                 <div className="space-y-1 pt-1.5">
                   <button
                     type="button"
                     onClick={() => handleExportExcel('catalog')}
-                    className="w-full p-2.5 rounded-xl hover:bg-emerald-950/40 text-left transition flex items-start gap-2.5 group cursor-pointer"
+                    className="w-full p-2.5 rounded-xl hover:bg-emerald-50 text-left transition flex items-start gap-2.5 group cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
                       <Coffee className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-100 group-hover:text-emerald-300 font-khmer">
+                      <p className="text-xs font-bold text-slate-900 group-hover:text-emerald-300 font-khmer">
                         {isKhmer ? '១. បញ្ជីមុខទំនិញស្តង់ដារកម្ពុជា (.xlsx)' : '1. Menu Items Catalog (.xlsx)'}
                       </p>
-                      <p className="text-[11px] text-stone-400 leading-tight mt-0.5 font-khmer">
+                      <p className="text-[11px] text-slate-500 leading-tight mt-0.5 font-khmer">
                         {isKhmer
                           ? 'កូដទំនិញ ឈ្មោះខ្មែរ-អង់គ្លេស តម្លៃ ($/៛) ថ្លៃដើម BOM & ស្ថានភាពស្តុក'
                           : 'Bilingual names, USD ($) & KHR (៛), BOM recipe cost & stock status'}
@@ -412,16 +412,16 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                   <button
                     type="button"
                     onClick={() => handleExportExcel('inventory')}
-                    className="w-full p-2.5 rounded-xl hover:bg-stone-800 text-left transition flex items-start gap-2.5 group cursor-pointer"
+                    className="w-full p-2.5 rounded-xl hover:bg-slate-100 text-left transition flex items-start gap-2.5 group cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
                       <Layers className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-200 group-hover:text-amber-300 font-khmer">
+                      <p className="text-xs font-bold text-slate-800 group-hover:text-amber-700 font-khmer">
                         {isKhmer ? '២. បញ្ជីស្តុកវត្ថុធាតុដើម & រូបមន្ត (.xlsx)' : '2. Raw Materials & Recipes (.xlsx)'}
                       </p>
-                      <p className="text-[11px] text-stone-400 leading-tight mt-0.5 font-khmer">
+                      <p className="text-[11px] text-slate-500 leading-tight mt-0.5 font-khmer">
                         {isKhmer
                           ? 'ស្តុកគ្រឿងផ្សំ តម្លៃក្នុង១ខ្នាត និងការព្យាករណ៍ទិញបន្ថែម'
                           : 'Ingredient stock levels, unit costs, and reorder forecasts'}
@@ -432,16 +432,16 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                   <button
                     type="button"
                     onClick={() => handleExportExcel('movements')}
-                    className="w-full p-2.5 rounded-xl hover:bg-blue-950/40 text-left transition flex items-start gap-2.5 group cursor-pointer"
+                    className="w-full p-2.5 rounded-xl hover:bg-blue-50 text-left transition flex items-start gap-2.5 group cursor-pointer"
                   >
                     <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
                       <History className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-stone-200 group-hover:text-blue-300 font-khmer">
+                      <p className="text-xs font-bold text-slate-800 group-hover:text-blue-300 font-khmer">
                         {isKhmer ? '៣. ប្រវត្តិនាំចូល និងកែសម្រួលស្តុក (.xlsx)' : '3. Stock Movements & Audit Ledger (.xlsx)'}
                       </p>
-                      <p className="text-[11px] text-stone-400 leading-tight mt-0.5 font-khmer">
+                      <p className="text-[11px] text-slate-500 leading-tight mt-0.5 font-khmer">
                         {isKhmer
                           ? 'កំណត់ត្រានាំចូល ខូចខាត ចាក់ចោល និងកែតម្រូវស្តុកជាក់ស្តែង'
                           : 'Stock-in, spoilage, adjustments with timestamps, units & operator'}
@@ -449,21 +449,21 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                     </div>
                   </button>
 
-                  <div className="my-1 border-t border-stone-800/80"></div>
+                  <div className="my-1 border-t border-slate-200/80"></div>
 
                   <button
                     type="button"
                     onClick={() => handleExportExcel('all')}
-                    className="w-full p-2.5 rounded-xl bg-gradient-to-r from-emerald-950/60 to-stone-900 hover:from-emerald-900/60 hover:to-stone-850 text-left transition flex items-start gap-2.5 group cursor-pointer border border-emerald-500/30"
+                    className="w-full p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-left transition flex items-start gap-2.5 group cursor-pointer border border-emerald-500/30"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-emerald-500 text-stone-950 flex items-center justify-center shrink-0 mt-0.5 font-bold">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">
                       <FileSpreadsheet className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-extrabold text-emerald-300 group-hover:text-emerald-200 flex items-center gap-1.5 font-khmer">
+                      <p className="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5 font-khmer">
                         <span>{isKhmer ? '៤. កញ្ចប់ពេញលេញ ៣ សន្លឹក (.xlsx)' : '4. Complete 3-Sheet Master Workbook (.xlsx)'}</span>
                       </p>
-                      <p className="text-[11px] text-stone-400 leading-tight mt-0.5 font-khmer">
+                      <p className="text-[11px] text-slate-500 leading-tight mt-0.5 font-khmer">
                         {isKhmer
                           ? 'រួមបញ្ចូលទាំង បញ្ជីទំនិញ + វត្ថុធាតុដើម + ចលនាស្តុក'
                           : 'Full master workbook: Menu Catalog + Raw Materials + Movements Audit'}
@@ -479,10 +479,10 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
           <button
             type="button"
             onClick={() => handleOpenStockIn(null)}
-            className="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 hover:text-emerald-100 font-bold text-xs flex items-center gap-1.5 transition active:scale-95 cursor-pointer shadow-sm whitespace-nowrap"
+            className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-emerald-800 font-bold text-xs flex items-center gap-1.5 transition active:scale-95 cursor-pointer shadow-xs whitespace-nowrap"
             title={isKhmer ? 'កត់ត្រានាំចូលស្តុក' : 'Receive Stock In'}
           >
-            <ArrowDownToLine className="w-4 h-4 text-emerald-400" />
+            <ArrowDownToLine className="w-4 h-4 text-emerald-600" />
             <span className="font-khmer">{isKhmer ? 'នាំចូលស្តុក' : 'Stock In'}</span>
           </button>
 
@@ -490,10 +490,10 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
           <button
             type="button"
             onClick={() => setIsDailyWasteModalOpen(true)}
-            className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 hover:text-rose-100 font-bold text-xs flex items-center gap-1.5 transition active:scale-95 cursor-pointer shadow-sm whitespace-nowrap"
+            className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100/80 border border-rose-200 text-rose-700 font-bold text-xs flex items-center gap-1.5 transition active:scale-95 cursor-pointer shadow-xs whitespace-nowrap"
             title={isKhmer ? 'កត់ត្រាការខូចខាត & កិនសាកល្បងម៉ាស៊ីនកាហ្វេ' : 'Log Daily Barista Dial-In & Spoilage Waste'}
           >
-            <Trash2 className="w-4 h-4 text-rose-400" />
+            <Trash2 className="w-4 h-4 text-rose-600" />
             <span className="font-khmer">{isKhmer ? 'កិនសាក & ខូច' : 'Dial-In & Waste'}</span>
           </button>
 
@@ -501,10 +501,10 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
           <button
             type="button"
             onClick={() => setIsStocktakeAuditModalOpen(true)}
-            className="px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 hover:text-amber-100 font-bold text-xs flex items-center gap-1.5 transition active:scale-95 cursor-pointer shadow-sm whitespace-nowrap"
+            className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200 text-amber-800 font-bold text-xs flex items-center gap-1.5 transition active:scale-95 cursor-pointer shadow-xs whitespace-nowrap"
             title={isKhmer ? 'ផ្ទៀងផ្ទាត់ និងរាប់ស្តុកជាក់ស្តែង (Stocktake)' : 'Periodic Physical Stock Count & Variance Audit'}
           >
-            <Scale className="w-4 h-4 text-amber-400" />
+            <Scale className="w-4 h-4 text-amber-600" />
             <span className="font-khmer">{isKhmer ? 'រាប់ស្តុក' : 'Stocktake'}</span>
           </button>
 
@@ -512,7 +512,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
           <button
             type="button"
             onClick={activeSubTab === 'products' ? handleOpenAdd : handleOpenAddIngredient}
-            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md shadow-amber-950/40 transition active:scale-95 cursor-pointer whitespace-nowrap"
+            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span className="font-khmer">{activeSubTab === 'products' ? (isKhmer ? 'បន្ថែមទំនិញ' : 'New Product') : (isKhmer ? 'បន្ថែមគ្រឿងផ្សំ' : 'New Ingredient')}</span>
@@ -522,20 +522,20 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
       {/* Tier 2: Sub-Tabs View Switcher Strip */}
       <div className="flex items-center justify-between gap-3">
-        <div className="segmented-tab-container inline-flex items-center gap-1 p-1 rounded-2xl bg-stone-950/90 border border-stone-800/80 shadow-inner overflow-x-auto max-w-full no-scrollbar">
+        <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-white border border-slate-200 shadow-xs overflow-x-auto max-w-full no-scrollbar">
           {/* Sub-Tab 1: Menu Products */}
           <button
             onClick={() => setActiveSubTab('products')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
               activeSubTab === 'products'
                 ? 'segmented-tab-active shadow-md'
-                : 'text-stone-400 hover:text-stone-100 hover:bg-stone-900/60'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50/60'
             }`}
           >
             <Coffee className="w-4 h-4" />
             <span className="font-khmer">{isKhmer ? 'បញ្ជីមុខទំនិញ' : 'Menu Catalog'}</span>
             <span className={`text-[11px] px-2 py-0.5 rounded-full font-mono font-bold ${
-              activeSubTab === 'products' ? 'bg-stone-950/20 text-stone-950' : 'bg-stone-850 text-stone-400'
+              activeSubTab === 'products' ? 'bg-white/20 text-slate-950' : 'bg-slate-100 text-slate-500'
             }`}>
               {products.length}
             </span>
@@ -547,13 +547,13 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap relative ${
               activeSubTab === 'ingredients'
                 ? 'segmented-tab-active shadow-md'
-                : 'text-stone-400 hover:text-stone-100 hover:bg-stone-900/60'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50/60'
             }`}
           >
             <Layers className="w-4 h-4" />
             <span className="font-khmer">{isKhmer ? 'វត្ថុធាតុដើម & រូបមន្ត' : 'Raw Materials & BOM'}</span>
             <span className={`text-[11px] px-2 py-0.5 rounded-full font-mono font-bold ${
-              activeSubTab === 'ingredients' ? 'bg-stone-950/20 text-stone-950' : 'bg-stone-850 text-stone-400'
+              activeSubTab === 'ingredients' ? 'bg-white/20 text-slate-950' : 'bg-slate-100 text-slate-500'
             }`}>
               {ingredients.length}
             </span>
@@ -568,21 +568,21 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
               activeSubTab === 'movements'
                 ? 'segmented-tab-active shadow-md'
-                : 'text-stone-400 hover:text-stone-100 hover:bg-stone-900/60'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50/60'
             }`}
           >
             <History className="w-4 h-4" />
             <span className="font-khmer">{isKhmer ? 'ប្រវត្តិនាំចេញ-ចូលស្តុក' : 'Movements & Audit'}</span>
             <span className={`text-[11px] px-2 py-0.5 rounded-full font-mono font-bold ${
-              activeSubTab === 'movements' ? 'bg-stone-950/20 text-stone-950' : 'bg-stone-850 text-stone-400'
+              activeSubTab === 'movements' ? 'bg-white/20 text-slate-950' : 'bg-slate-100 text-slate-500'
             }`}>
               {stockMovements.length}
             </span>
           </button>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2 text-xs text-stone-400 font-mono">
-          <span className="text-amber-400 font-bold">$1 = {khrExchangeRate || 4100}៛</span>
+        <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-mono">
+          <span className="text-amber-600 font-bold">$1 = {khrExchangeRate || 4100}៛</span>
         </div>
       </div>
 
@@ -595,7 +595,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
               <div className="w-7 h-7 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center">
                 <Boxes className="w-4 h-4" />
               </div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 {activeSubTab === 'products' 
                   ? (isKhmer ? 'មុខទំនិញ' : 'Menu Items') 
                   : activeSubTab === 'ingredients'
@@ -603,20 +603,20 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                   : (isKhmer ? 'ប្រតិបត្តិការ' : 'Total Logs')}
               </span>
             </div>
-            <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20" title="Retail Valuation">
+            <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20" title="Retail Valuation">
               ${activeSubTab === 'ingredients'
                 ? ingredientsValuation.totalCostUSD.toFixed(0)
                 : catalogValuation.totalRetailUSD.toFixed(0)}
             </span>
           </div>
-          <p className="text-2xl font-black text-stone-100 font-mono mt-2 tracking-tight">
+          <p className="text-2xl font-black text-slate-900 font-mono mt-2 tracking-tight">
             {activeSubTab === 'products' 
               ? products.length 
               : activeSubTab === 'ingredients' 
               ? ingredients.length 
               : stockMovements.length}
           </p>
-          <p className="text-xs text-stone-400 font-medium mt-1 leading-relaxed">
+          <p className="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
             {activeSubTab === 'ingredients' 
               ? `${ingredients.length} ${isKhmer ? 'មុខគ្រឿងផ្សំក្នុងស្តុក' : 'ingredients in catalog'}`
               : `${catalogValuation.totalUnits} ${isKhmer ? 'ឯកតាក្នុងស្តុក' : 'total units in stock'}`}
@@ -627,27 +627,27 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
         <div className="modern-kpi-card">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-600 flex items-center justify-center">
                 <DollarSign className="w-4 h-4" />
               </div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 {activeSubTab === 'ingredients'
                   ? (isKhmer ? 'តម្លៃដើមស្តុក' : 'Raw Asset')
                   : (isKhmer ? 'ថ្លៃដើម (COGS)' : 'Inventory Cost')}
               </span>
             </div>
-            <span className="text-xs font-mono font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+            <span className="text-xs font-mono font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
               {activeSubTab === 'ingredients'
                 ? `${ingredients.length} items`
                 : `${catalogValuation.marginPercent}% ${isKhmer ? 'ចំណេញ' : 'Margin'}`}
             </span>
           </div>
-          <p className="text-2xl font-black text-amber-400 font-mono mt-2 tracking-tight">
+          <p className="text-2xl font-black text-slate-900 font-mono mt-2 tracking-tight">
             ${activeSubTab === 'ingredients'
               ? ingredientsValuation.totalCostUSD.toFixed(0)
               : catalogValuation.totalCostUSD.toFixed(0)}
           </p>
-          <p className="text-xs text-stone-400 font-medium mt-1 leading-relaxed">
+          <p className="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
             ៛{(activeSubTab === 'ingredients'
               ? ingredientsValuation.totalCostKHR
               : Math.round(catalogValuation.totalCostUSD * (khrExchangeRate || 4100))).toLocaleString()}
@@ -657,19 +657,19 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
         {/* Card 3: Adequate Stock */}
         <div className="modern-kpi-card">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               {isKhmer ? 'ស្តុកគ្រប់គ្រាន់' : 'Adequate Stock'}
             </span>
           </div>
-          <p className="text-2xl font-black text-emerald-400 font-mono mt-2 tracking-tight">
+          <p className="text-2xl font-black text-emerald-600 font-mono mt-2 tracking-tight">
             {activeSubTab === 'products'
               ? products.filter((p) => p.stock > (p.minStock || 5) && !p.isAutoDisabled).length
               : ingredients.filter((i) => i.stock > i.minThreshold).length}
           </p>
-          <div className="flex items-center gap-1.5 mt-1 text-xs text-emerald-400 font-medium">
+          <div className="flex items-center gap-1.5 mt-1 text-xs text-emerald-600 font-medium">
             <Check className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>{isKhmer ? 'ត្រៀមបម្រើការលក់' : 'Ready for sale'}</span>
           </div>
@@ -680,16 +680,16 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
           onClick={() => setFilterLowStockOnly(!filterLowStockOnly)}
           className={`modern-kpi-card cursor-pointer ${
             (activeSubTab === 'products' ? lowStockProducts.length : lowStockIngredients.length) > 0
-              ? 'ring-1 ring-rose-500/50 bg-rose-950/30'
+              ? 'ring-1 ring-rose-500/50 bg-rose-50'
               : ''
           }`}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-600 flex items-center justify-center">
                 <AlertTriangle className="w-4 h-4" />
               </div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-rose-300">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
                 {isKhmer ? 'ការព្រមានស្តុកតិច' : 'Low Stock Alert'}
               </span>
             </div>
@@ -697,10 +697,10 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
               <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
             )}
           </div>
-          <p className="text-2xl font-black text-rose-400 font-mono mt-2 tracking-tight">
+          <p className="text-2xl font-black text-rose-600 font-mono mt-2 tracking-tight">
             {activeSubTab === 'products' ? lowStockProducts.length : lowStockIngredients.length}
           </p>
-          <div className="flex items-center gap-1.5 mt-1 text-xs text-rose-400/90 font-medium">
+          <div className="flex items-center gap-1.5 mt-1 text-xs text-rose-600/90 font-medium">
             <AlertTriangle className="w-3.5 h-3.5" />
             <span>{isKhmer ? 'ចុចដើម្បីត្រងមើល' : 'Click to filter'}</span>
           </div>
@@ -709,21 +709,21 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
         {/* Card 5: Disabled / Depleted Items */}
         <div className="modern-kpi-card">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-600 flex items-center justify-center">
               <AlertOctagon className="w-4 h-4" />
             </div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               {activeSubTab === 'movements' 
                 ? (isKhmer ? 'កត់ត្រានាំចូល' : 'Stock In Logs') 
                 : (isKhmer ? 'ទំនិញត្រូវបានផ្អាក' : 'Auto-Disabled')}
             </span>
           </div>
-          <p className="text-2xl font-black text-amber-400 font-mono mt-2 tracking-tight">
+          <p className="text-2xl font-black text-slate-900 font-mono mt-2 tracking-tight">
             {activeSubTab === 'movements'
               ? stockMovements.filter((m) => m.type === 'STOCK_IN').length
               : products.filter((p) => p.isAutoDisabled).length}
           </p>
-          <p className="text-xs text-stone-400 font-medium mt-1 leading-relaxed">
+          <p className="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
             {activeSubTab === 'movements' 
               ? `${stockMovements.filter((m) => m.type === 'SPOILAGE').length} ${isKhmer ? 'កំណត់ត្រាខូចខាត' : 'spoilage logs'}`
               : (isKhmer ? 'ខ្វះគ្រឿងផ្សំរូបមន្ត' : 'BOM recipe depleted')}
@@ -732,9 +732,9 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
       </div>
 
       {/* Modern Filter and Search Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-stone-950/80 border border-stone-800/80 backdrop-blur-md shadow-lg">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
         <div className="relative flex-1 max-w-lg">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
@@ -746,12 +746,12 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                 ? (isKhmer ? 'ស្វែងរកវត្ថុធាតុដើម (beans, milk, cups)...' : 'Search raw ingredients (beans, milk, cups)...')
                 : (isKhmer ? 'ស្វែងរកលេខយោង ឈ្មោះទំនិញ អ្នកកត់ត្រា...' : 'Search movement ref, product name, operator...')
             }
-            className="w-full bg-stone-900/90 border border-stone-800 focus:border-amber-500 rounded-xl py-2.5 pl-10 pr-12 text-xs text-stone-100 placeholder:text-stone-500 focus:outline-none transition shadow-inner font-sans"
+            className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl py-2.5 pl-10 pr-12 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none transition shadow-xs font-sans"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-200 text-xs px-1.5 py-0.5 rounded hover:bg-stone-800 transition"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 text-xs px-1.5 py-0.5 rounded hover:bg-slate-100 transition"
             >
               ✕
             </button>
@@ -763,7 +763,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-stone-900 border border-stone-800 text-stone-200 text-xs font-medium rounded-xl py-2 px-3 focus:outline-none focus:border-amber-500 transition cursor-pointer"
+              className="bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-xl py-2 px-3 focus:outline-none focus:border-emerald-500 shadow-xs transition cursor-pointer"
             >
               <option value="all">{isKhmer ? 'គ្រប់ប្រភេទទាំងអស់' : 'All Categories'}</option>
               {CATEGORIES.filter((c) => c.id !== 'all').map((c) => (
@@ -775,12 +775,12 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
           )}
 
           {activeSubTab === 'movements' && (
-            <div className="flex items-center gap-1 bg-stone-900/90 p-1 rounded-xl border border-stone-800 text-xs">
+            <div className="flex items-center gap-1 bg-slate-50/90 p-1 rounded-xl border border-slate-200 text-xs">
               <button
                 type="button"
                 onClick={() => setMovementFilterType('all')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
-                  movementFilterType === 'all' ? 'bg-amber-500 text-stone-950 shadow-sm' : 'text-stone-400 hover:text-stone-200'
+                  movementFilterType === 'all' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
                 {isKhmer ? 'ទាំងអស់' : 'All'}
@@ -789,7 +789,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                 type="button"
                 onClick={() => setMovementFilterType('STOCK_IN')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
-                  movementFilterType === 'STOCK_IN' ? 'bg-emerald-600 text-white shadow-sm' : 'text-stone-400 hover:text-emerald-300'
+                  movementFilterType === 'STOCK_IN' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-500 hover:text-emerald-300'
                 }`}
               >
                 📥 {isKhmer ? 'នាំចូល' : 'Stock In'}
@@ -798,7 +798,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                 type="button"
                 onClick={() => setMovementFilterType('SALE_OUT')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
-                  movementFilterType === 'SALE_OUT' ? 'bg-sky-600 text-white shadow-sm' : 'text-stone-400 hover:text-sky-300'
+                  movementFilterType === 'SALE_OUT' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-500 hover:text-sky-300'
                 }`}
               >
                 🛒 {isKhmer ? 'លក់ចេញ' : 'Sales'}
@@ -807,7 +807,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                 type="button"
                 onClick={() => setMovementFilterType('SPOILAGE')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
-                  movementFilterType === 'SPOILAGE' ? 'bg-rose-600 text-white shadow-sm' : 'text-stone-400 hover:text-rose-300'
+                  movementFilterType === 'SPOILAGE' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 hover:text-rose-700'
                 }`}
               >
                 🍂 {isKhmer ? 'ខូចខាត' : 'Spoilage'}
@@ -816,7 +816,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                 type="button"
                 onClick={() => setMovementFilterType('ADJUSTMENT')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
-                  movementFilterType === 'ADJUSTMENT' ? 'bg-amber-500 text-stone-950 shadow-sm' : 'text-stone-400 hover:text-amber-300'
+                  movementFilterType === 'ADJUSTMENT' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-slate-500 hover:text-amber-700'
                 }`}
               >
                 📋 {isKhmer ? 'កែសម្រួល' : 'Adjust'}
@@ -830,14 +830,14 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
               onClick={() => setFilterLowStockOnly(!filterLowStockOnly)}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
                 filterLowStockOnly
-                  ? 'bg-rose-600 text-white shadow-md shadow-rose-950/50 ring-1 ring-rose-400'
-                  : 'bg-stone-900 hover:bg-stone-850 border border-stone-800 text-stone-300 hover:text-stone-100'
+                  ? 'bg-rose-600 text-white shadow-xs font-bold'
+                  : 'bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700'
               }`}
             >
-              <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+              <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
               <span className="font-khmer">{isKhmer ? 'ត្រងស្តុកទាប' : 'Low Stock Only'}</span>
               {(activeSubTab === 'products' ? lowStockProducts.length : lowStockIngredients.length) > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/30 text-rose-300 border border-rose-500/40">
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/30 text-rose-700 border border-rose-500/40">
                   {activeSubTab === 'products' ? lowStockProducts.length : lowStockIngredients.length}
                 </span>
               )}
@@ -848,10 +848,10 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
       {/* Tab 1: Menu Products Catalog Table with Standard Stock Actions */}
       {activeSubTab === 'products' && (
-        <div className="rounded-2xl border border-stone-800/80 bg-stone-900/70 overflow-hidden shadow-2xl backdrop-blur-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-stone-950/95 border-b border-stone-800 uppercase tracking-wider text-[11px] text-stone-400 font-bold">
+              <thead className="bg-slate-50 border-b border-slate-200 uppercase tracking-wider text-[11px] text-slate-600 font-bold">
                 <tr>
                   <th className="py-3.5 px-4 whitespace-nowrap font-khmer">{isKhmer ? 'មុខទំនិញ' : 'Product'}</th>
                   <th className="py-3.5 px-4 whitespace-nowrap font-khmer">{isKhmer ? 'ប្រភេទ' : 'Category'}</th>
@@ -862,7 +862,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                   <th className="py-3.5 px-4 text-right whitespace-nowrap font-khmer">{isKhmer ? 'សកម្មភាព' : 'Actions'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-800/60 text-stone-300">
+              <tbody className="divide-y divide-slate-100 text-slate-800">
                 {filteredProducts.map((product) => {
                   const minThreshold = product.minStock || 5;
                   const isLow = product.stock > 0 && product.stock <= minThreshold;
@@ -872,26 +872,26 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                   const marginPct = product.price > 0 ? (((product.price - unitCost) / product.price) * 100).toFixed(0) : '0';
 
                   return (
-                    <tr key={product.id} className="hover:bg-stone-800/40 transition group modern-table-row">
+                    <tr key={product.id} className="hover:bg-slate-50/80 transition group">
                       {/* Product Name & SKU */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
                           <img
                             src={product.imageUrl}
                             alt={product.name}
-                            className="w-12 h-12 rounded-xl object-cover ring-1 ring-stone-800 shrink-0 shadow-md"
+                            className="w-12 h-12 rounded-xl object-cover ring-1 ring-slate-200 shrink-0 shadow-md"
                           />
                           <div className="min-w-0">
-                            <p className="font-bold text-stone-100 text-sm group-hover:text-amber-400 transition truncate max-w-xs">
+                            <p className="font-bold text-slate-900 text-sm group-hover:text-emerald-700 font-bold transition truncate max-w-xs">
                               {product.name}
                             </p>
                             {product.nameKm && product.nameKm !== product.name && (
-                              <p className="text-xs text-amber-300/90 font-medium truncate max-w-xs mt-0.5">
+                              <p className="text-xs text-amber-700/90 font-medium truncate max-w-xs mt-0.5">
                                 {product.nameKm}
                               </p>
                             )}
                             <div className="flex items-center gap-2 mt-1">
-                              <span className="text-[10px] text-stone-400 font-mono bg-stone-950 px-1.5 py-0.5 rounded border border-stone-800">
+                              <span className="text-[10px] text-slate-500 font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">
                                 {product.sku}
                               </span>
                             </div>
@@ -908,7 +908,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                             : (catObj?.nameKm || product.category);
                           const enCat = catObj?.name || product.category;
                           return (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-950 text-stone-300 border border-stone-800 text-[11px] font-medium whitespace-nowrap shadow-xs font-khmer">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-medium whitespace-nowrap shadow-xs font-khmer">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-500/80 shrink-0"></span>
                               <span>{isKhmer ? kmCat : enCat}</span>
                             </span>
@@ -920,17 +920,17 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                       <td className="py-3 px-4">
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-amber-400 text-sm">
+                            <span className="font-mono font-bold text-slate-900 text-sm font-bold">
                               ${product.price.toFixed(2)}
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-emerald-950 text-emerald-400 border border-emerald-800/60">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                               +{marginPct}%
                             </span>
                           </div>
-                          <span className="text-xs text-stone-300 block">
+                          <span className="text-xs text-slate-700 block">
                             ៛{(Math.round(product.price * (khrExchangeRate || 4100))).toLocaleString()}
                           </span>
-                          <span className="text-[11px] text-stone-500 block">
+                          <span className="text-[11px] text-slate-400 block">
                             {isKhmer ? 'ថ្លៃដើម' : 'COGS'}: ${unitCost.toFixed(2)}
                           </span>
                         </div>
@@ -943,34 +943,34 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                             <button
                               onClick={() => restockProduct(product.id, -1)}
                               disabled={product.stock <= 0}
-                              className="w-6 h-6 rounded-lg bg-stone-950 border border-stone-800 hover:border-amber-500 text-stone-400 hover:text-stone-100 flex items-center justify-center transition disabled:opacity-30 cursor-pointer font-bold"
+                              className="w-6 h-6 rounded-lg bg-slate-100 border border-slate-200 hover:border-slate-300 text-slate-700 hover:bg-slate-200 flex items-center justify-center transition disabled:opacity-30 cursor-pointer font-bold"
                               title="Decrease 1"
                             >
                               -
                             </button>
                             <span
                               className={`min-w-[40px] text-center font-mono font-bold text-sm ${
-                                isDepleted ? 'text-rose-500 font-extrabold line-through' : isLow ? 'text-rose-400 font-extrabold' : 'text-stone-100'
+                                isDepleted ? 'text-rose-500 font-extrabold line-through' : isLow ? 'text-rose-600 font-extrabold' : 'text-slate-900'
                               }`}
                             >
                               {product.stock}
                             </span>
                             <button
                               onClick={() => restockProduct(product.id, 1)}
-                              className="w-6 h-6 rounded-lg bg-stone-950 border border-stone-800 hover:border-amber-500 text-stone-400 hover:text-stone-100 flex items-center justify-center transition cursor-pointer font-bold"
+                              className="w-6 h-6 rounded-lg bg-slate-100 border border-slate-200 hover:border-slate-300 text-slate-700 hover:bg-slate-200 flex items-center justify-center transition cursor-pointer font-bold"
                               title="Increase 1"
                             >
                               +
                             </button>
                             <button
                               onClick={() => handleQuickRestockProduct(product, 10)}
-                              className="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 font-bold border border-amber-500/30 transition ml-0.5 cursor-pointer"
+                              className="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/30 text-amber-700 font-bold border border-amber-500/30 transition ml-0.5 cursor-pointer"
                               title="Quick +10 units"
                             >
                               +10
                             </button>
                           </div>
-                          <span className="inline-block px-2 py-0.5 rounded-full bg-stone-950 text-stone-400 border border-stone-800 text-[10px] font-medium">
+                          <span className="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-medium">
                             {product.uom || 'Cup'}
                           </span>
                         </div>
@@ -978,7 +978,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
                       {/* Minimum Alert Threshold */}
                       <td className="py-3 px-4 font-mono">
-                        <span className={`text-xs ${product.stock <= minThreshold ? 'text-rose-400 font-bold' : 'text-stone-400'}`}>
+                        <span className={`text-xs ${product.stock <= minThreshold ? 'text-rose-600 font-bold' : 'text-slate-500'}`}>
                           &le; {minThreshold} {product.uom || 'Cup'}
                         </span>
                       </td>
@@ -986,13 +986,13 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                       {/* POS Status */}
                       <td className="py-3 px-4 whitespace-nowrap">
                         {isAutoDisabled ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-600 text-[11px] font-extrabold shadow-sm">
-                            <XCircle className="w-3 h-3 text-rose-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">
+                            <XCircle className="w-3 h-3 text-rose-600" />
                             <span>Auto-Disabled</span>
                           </span>
                         ) : isDepleted ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-700 text-[11px] font-extrabold">
-                            <XCircle className="w-3 h-3 text-rose-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">
+                            <XCircle className="w-3 h-3 text-rose-600" />
                             <span>Out of Stock</span>
                           </span>
                         ) : isLow ? (
@@ -1001,7 +1001,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                             <span>Low ({product.stock} left)</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-800/50 text-[11px] font-semibold">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
                             <CheckCircle2 className="w-3 h-3" />
                             <span>Live on POS</span>
                           </span>
@@ -1015,7 +1015,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                           <button
                             type="button"
                             onClick={() => handleOpenStockIn(product)}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 hover:text-white border border-emerald-500/30 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer shadow-xs"
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer shadow-xs"
                             title={isKhmer ? 'កត់ត្រានាំចូលស្តុក' : 'Receive Stock In'}
                           >
                             <ArrowDownToLine className="w-3.5 h-3.5" />
@@ -1026,7 +1026,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                           <button
                             type="button"
                             onClick={() => handleOpenAdjustment(product)}
-                            className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-white border border-amber-500/30 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer shadow-xs"
+                            className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer shadow-xs"
                             title={isKhmer ? 'កែសម្រួល / ខូចខាត' : 'Record Spoilage / Adjustment'}
                           >
                             <AlertOctagon className="w-3.5 h-3.5" />
@@ -1034,11 +1034,11 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                           </button>
 
                           {/* Action Icon Cluster */}
-                          <div className="flex items-center gap-1 bg-stone-950/70 p-1 rounded-xl border border-stone-800/80">
+                          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
                             {/* Duplicate Product Specs */}
                             <button
                               onClick={() => handleDuplicate(product)}
-                              className="p-1.5 rounded-lg hover:bg-stone-800 text-stone-400 hover:text-stone-200 transition cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 shadow-xs transition cursor-pointer"
                               title={isKhmer ? "ចម្លងគំរូទំនិញនេះ (Duplicate)" : "Duplicate Product Specs"}
                             >
                               <Copy className="w-3.5 h-3.5" />
@@ -1047,7 +1047,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                             {/* Edit Product Master */}
                             <button
                               onClick={() => handleEdit(product)}
-                              className="p-1.5 rounded-lg hover:bg-stone-800 text-stone-400 hover:text-amber-400 transition cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-emerald-700 shadow-xs transition cursor-pointer"
                               title="Edit Product Specs"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -1056,7 +1056,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                             {/* Delete */}
                             <button
                               onClick={() => handleDelete(product)}
-                              className="p-1.5 rounded-lg hover:bg-rose-950/40 text-stone-400 hover:text-rose-400 transition cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-rose-50 text-slate-500 hover:text-rose-600 transition cursor-pointer"
                               title="Delete Product"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1075,10 +1075,10 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
       {/* Tab 2: Raw Ingredients & Recipe BOM Table */}
       {activeSubTab === 'ingredients' && (
-        <div className="rounded-2xl border border-stone-800/80 bg-stone-900/70 overflow-hidden shadow-2xl backdrop-blur-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-stone-950/95 border-b border-stone-800 uppercase tracking-wider text-[11px] text-stone-400 font-bold">
+              <thead className="bg-slate-50 border-b border-slate-200 uppercase tracking-wider text-[11px] text-slate-600 font-bold">
                 <tr>
                   <th className="py-3.5 px-4 whitespace-nowrap font-khmer">{isKhmer ? 'វត្ថុធាតុដើម & រូបមន្ត' : 'Raw Material & Recipes'}</th>
                   <th className="py-3.5 px-4 whitespace-nowrap font-khmer">{isKhmer ? 'ខ្នាត & ប្រភេទ' : 'UOM & Category'}</th>
@@ -1089,7 +1089,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                   <th className="py-3.5 px-4 text-right whitespace-nowrap font-khmer">{isKhmer ? 'សកម្មភាព' : 'Actions'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-800/60 text-stone-300">
+              <tbody className="divide-y divide-slate-100 text-slate-800">
                 {filteredIngredients.map((ing) => {
                   const isLow = ing.stock <= ing.minThreshold && ing.stock > 0;
                   const isDepleted = ing.stock <= 0;
@@ -1103,35 +1103,35 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                   );
 
                   return (
-                    <tr key={ing.id} className="hover:bg-stone-800/40 transition group modern-table-row">
+                    <tr key={ing.id} className="hover:bg-slate-50/80 transition group">
                       {/* Name, Khmer Name, SKU & Linked Recipes */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-start gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-950/70 to-stone-900 border border-amber-800/50 flex items-center justify-center text-amber-500 font-bold shrink-0 text-lg shadow-sm">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-950/70 to-slate-900 border border-amber-200 flex items-center justify-center text-amber-500 font-bold shrink-0 text-lg shadow-sm">
                             {ing.unit === 'g' ? '🫘' : ing.unit === 'ml' ? '🥛' : ing.unit === 'cups' ? '🥤' : '🥐'}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-bold text-stone-100 text-sm group-hover:text-amber-400 transition">
+                            <p className="font-bold text-slate-900 text-sm group-hover:text-emerald-700 font-bold transition">
                               {ing.name}
                             </p>
                             {ing.nameKm && ing.nameKm !== ing.name && (
-                              <p className="text-xs text-amber-300/90 font-medium mt-0.5">
+                              <p className="text-xs text-amber-700/90 font-medium mt-0.5">
                                 {ing.nameKm}
                               </p>
                             )}
                             <div className="flex items-center gap-2 mt-1 flex-wrap">
-                              <span className="text-[10px] text-stone-400 font-mono bg-stone-950 px-1.5 py-0.5 rounded border border-stone-800">
+                              <span className="text-[10px] text-slate-500 font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">
                                 {ing.id}
                               </span>
                               {linkedProducts.length > 0 ? (
-                                <span className="text-[11px] text-amber-400/90 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800/50 flex items-center gap-1 font-medium">
-                                  <Coffee className="w-3 h-3 text-amber-400 shrink-0" />
+                                <span className="text-[11px] text-amber-600/90 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 flex items-center gap-1 font-medium">
+                                  <Coffee className="w-3 h-3 text-amber-600 shrink-0" />
                                   <span>
                                     {isKhmer ? `ប្រើក្នុង ${linkedProducts.length} មុខ:` : `Used in ${linkedProducts.length} drinks:`} {linkedProducts.map((p) => p.name).slice(0, 2).join(', ')}{linkedProducts.length > 2 ? '...' : ''}
                                   </span>
                                 </span>
                               ) : (
-                                <span className="text-[10px] text-stone-500 italic">
+                                <span className="text-[10px] text-slate-400 italic">
                                   {isKhmer ? 'មិនទាន់ភ្ជាប់ក្នុងរូបមន្ត' : 'Not linked to recipes yet'}
                                 </span>
                               )}
@@ -1142,34 +1142,34 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
                       {/* Category & Unit */}
                       <td className="py-3.5 px-4">
-                        <span className="px-2.5 py-1 rounded-full bg-stone-950 text-stone-300 border border-stone-800 text-[11px] font-medium whitespace-nowrap">
+                        <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-medium whitespace-nowrap">
                           {ing.category || 'General'} ({ing.unit})
                         </span>
                       </td>
 
                       {/* Current Stock */}
                       <td className="py-3.5 px-4 font-mono font-extrabold text-sm whitespace-nowrap">
-                        <span className={isDepleted ? 'text-rose-500 line-through' : isLow ? 'text-rose-400' : 'text-stone-100'}>
-                          {(Number(ing.stock) || 0).toLocaleString()} <span className="text-xs text-stone-400 font-normal">{ing.unit}</span>
+                        <span className={isDepleted ? 'text-rose-500 line-through' : isLow ? 'text-rose-600' : 'text-slate-900'}>
+                          {(Number(ing.stock) || 0).toLocaleString()} <span className="text-xs text-slate-500 font-normal">{ing.unit}</span>
                         </span>
                       </td>
 
                       {/* Safety Min Alert */}
                       <td className="py-3.5 px-4 font-mono text-xs whitespace-nowrap">
-                        <span className={ing.stock <= ing.minThreshold ? 'text-rose-400 font-bold' : 'text-stone-400'}>
+                        <span className={ing.stock <= ing.minThreshold ? 'text-rose-600 font-bold' : 'text-slate-500'}>
                           &le; {(Number(ing.minThreshold) || 0).toLocaleString()} {ing.unit}
                         </span>
                       </td>
 
                       {/* Cost & Asset Valuation */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        <span className="font-mono text-xs font-bold text-emerald-400 block">
+                        <span className="font-mono text-xs font-bold text-emerald-600 block">
                           ${totalValUSD.toFixed(2)}
                         </span>
-                        <span className="text-xs text-stone-400 block mt-0.5">
+                        <span className="text-xs text-slate-500 block mt-0.5">
                           ៛{totalValKHR.toLocaleString()}
                         </span>
-                        <span className="text-[11px] text-stone-500 block">
+                        <span className="text-[11px] text-slate-400 block">
                           @${unitCost.toFixed(3)}/{ing.unit}
                         </span>
                       </td>
@@ -1177,8 +1177,8 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                       {/* Status Badge */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         {isDepleted ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-700 text-[11px] font-extrabold shadow-sm">
-                            <XCircle className="w-3 h-3 text-rose-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold shadow-sm">
+                            <XCircle className="w-3 h-3 text-rose-600" />
                             <span>{isKhmer ? '❌ អស់ពីស្តុក' : 'Depleted'}</span>
                           </span>
                         ) : isLow ? (
@@ -1187,7 +1187,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                             <span>{isKhmer ? '⚠️ ស្តុកទាប' : 'Low Stock'}</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-800/50 text-[11px] font-semibold">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
                             <CheckCircle2 className="w-3 h-3" />
                             <span>{isKhmer ? '✓ គ្រប់គ្រាន់' : 'Plentiful'}</span>
                           </span>
@@ -1211,12 +1211,12 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                           </button>
 
                           {/* Workflow Action Buttons Cluster */}
-                          <div className="flex items-center gap-1 bg-stone-950/70 p-1 rounded-xl border border-stone-800/80">
+                          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
                             {/* Receive Stock In Modal */}
                             <button
                               type="button"
                               onClick={() => handleOpenStockIn(ing)}
-                              className="p-1.5 rounded-lg hover:bg-emerald-950/60 text-stone-400 hover:text-emerald-400 transition cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-emerald-50 text-slate-500 hover:text-emerald-600 transition cursor-pointer"
                               title={isKhmer ? 'កត់ត្រានាំចូលស្តុកលម្អិត (+ In)' : 'Receive Detailed Stock In'}
                             >
                               <ArrowDownToLine className="w-3.5 h-3.5" />
@@ -1226,7 +1226,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                             <button
                               type="button"
                               onClick={() => handleOpenAdjustment(ing)}
-                              className="p-1.5 rounded-lg hover:bg-amber-950/60 text-stone-400 hover:text-amber-400 transition cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-amber-50 text-slate-500 hover:text-amber-600 transition cursor-pointer"
                               title={isKhmer ? 'កែសម្រួលស្តុក ឬខូចខាត (Adjust)' : 'Record Spoilage / Adjustment'}
                             >
                               <Scale className="w-3.5 h-3.5" />
@@ -1236,7 +1236,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                             <button
                               type="button"
                               onClick={() => handleDuplicateIngredient(ing)}
-                              className="p-1.5 rounded-lg hover:bg-stone-800 text-stone-400 hover:text-stone-200 transition cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 shadow-xs transition cursor-pointer"
                               title={isKhmer ? 'ចម្លងគំរូគ្រឿងផ្សំនេះ (Duplicate)' : 'Duplicate Ingredient Specs'}
                             >
                               <Copy className="w-3.5 h-3.5" />
@@ -1246,7 +1246,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                             <button
                               type="button"
                               onClick={() => handleEditIngredient(ing)}
-                              className="p-1.5 rounded-lg hover:bg-stone-800 text-stone-400 hover:text-amber-400 transition cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-emerald-700 shadow-xs transition cursor-pointer"
                               title={isKhmer ? 'កែសម្រួលព័ត៌មាន (Edit)' : 'Edit Ingredient Specs'}
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -1256,7 +1256,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                             <button
                               type="button"
                               onClick={() => handleDeleteIngredient(ing)}
-                              className="p-1.5 rounded-lg hover:bg-rose-950/40 text-stone-400 hover:text-rose-400 transition cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-rose-50 text-slate-500 hover:text-rose-600 transition cursor-pointer"
                               title={isKhmer ? 'លុបចេញពីបញ្ជី (Delete)' : 'Delete Ingredient'}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1275,10 +1275,10 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
       {/* Tab 3: Stock Movements & Audit Ledger */}
       {activeSubTab === 'movements' && (
-        <div className="rounded-2xl border border-stone-800/80 bg-stone-900/70 overflow-hidden shadow-2xl backdrop-blur-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-stone-950/95 border-b border-stone-800 uppercase tracking-wider text-[11px] text-stone-400 font-bold">
+              <thead className="bg-slate-50 border-b border-slate-200 uppercase tracking-wider text-[11px] text-slate-600 font-bold">
                 <tr>
                   <th className="py-3.5 px-4 whitespace-nowrap font-khmer">{isKhmer ? 'កាលបរិច្ឆេទ & ម៉ោង' : 'Date & Time'}</th>
                   <th className="py-3.5 px-4 whitespace-nowrap font-khmer">{isKhmer ? 'ប្រភេទប្រតិបត្តិការ' : 'Movement Type'}</th>
@@ -1290,47 +1290,47 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                   <th className="py-3.5 px-4 whitespace-nowrap font-khmer">{isKhmer ? 'អ្នកកត់ត្រា' : 'Operator'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-800/60 text-stone-300">
+              <tbody className="divide-y divide-slate-100 text-slate-800">
                 {filteredMovements.length === 0 ? (
                   <tr>
-                    <td colSpan="8" className="py-12 text-center text-stone-500">
+                    <td colSpan="8" className="py-12 text-center text-slate-400">
                       <History className="w-8 h-8 mx-auto mb-2 opacity-40" />
                       <p className="text-sm font-semibold">{isKhmer ? 'មិនមានប្រវត្តិប្រតិបត្តិការស្តុកនៅឡើយទេ' : 'No stock movements recorded yet'}</p>
-                      <p className="text-xs text-stone-500 mt-1">{isKhmer ? 'រាល់ការលក់ ការនាំចូលស្តុក ឬការខូចខាតនឹងបង្ហាញនៅទីនេះ' : 'All POS sales, receiving stock-in, and waste adjustments will log here automatically'}</p>
+                      <p className="text-xs text-slate-400 mt-1">{isKhmer ? 'រាល់ការលក់ ការនាំចូលស្តុក ឬការខូចខាតនឹងបង្ហាញនៅទីនេះ' : 'All POS sales, receiving stock-in, and waste adjustments will log here automatically'}</p>
                     </td>
                   </tr>
                 ) : (
                   filteredMovements.map((mov) => {
                     const isPositive = mov.quantity > 0;
                     return (
-                      <tr key={mov.id} className="hover:bg-stone-800/40 transition modern-table-row">
+                      <tr key={mov.id} className="hover:bg-slate-100/40 transition modern-table-row">
                         {/* Timestamp */}
-                        <td className="py-3 px-4 font-mono text-stone-400 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono text-slate-500 whitespace-nowrap">
                           {new Date(mov.date).toLocaleDateString()} {new Date(mov.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </td>
 
                         {/* Movement Type */}
                         <td className="py-3 px-4 whitespace-nowrap">
                           {mov.type === 'STOCK_IN' && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800/60 text-[11px] font-bold">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
                               <ArrowDownToLine className="w-3 h-3" />
                               <span>{isKhmer ? 'នាំចូលស្តុក' : 'Stock In'}</span>
                             </span>
                           )}
                           {mov.type === 'SALE_OUT' && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-950 text-sky-400 border border-sky-800/60 text-[11px] font-bold">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 font-bold border border-sky-200 text-[11px] font-bold">
                               <ShoppingBag className="w-3 h-3" />
                               <span>{isKhmer ? 'លក់ចេញ' : 'Sale Out'}</span>
                             </span>
                           )}
                           {mov.type === 'SPOILAGE' && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950 text-rose-400 border border-rose-800/60 text-[11px] font-bold">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">
                               <AlertOctagon className="w-3 h-3" />
                               <span>{isKhmer ? 'ខូចខាត / ហួសកាល' : 'Spoilage / Waste'}</span>
                             </span>
                           )}
                           {mov.type === 'ADJUSTMENT' && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-950 text-amber-400 border border-amber-800/60 text-[11px] font-bold">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-600 border border-amber-200/60 text-[11px] font-bold">
                               <History className="w-3 h-3" />
                               <span>{isKhmer ? 'កែសម្រួលស្តុក' : 'Adjustment'}</span>
                             </span>
@@ -1339,21 +1339,21 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
                         {/* Product */}
                         <td className="py-3 px-4">
-                          <p className="font-bold text-stone-100 text-sm">{mov.productName}</p>
+                          <p className="font-bold text-slate-900 text-sm">{mov.productName}</p>
                           {mov.productNameKm && mov.productNameKm !== mov.productName && (
-                            <p className="text-xs text-amber-300/90 font-medium mt-0.5">{mov.productNameKm}</p>
+                            <p className="text-xs text-amber-700/90 font-medium mt-0.5">{mov.productNameKm}</p>
                           )}
                         </td>
 
                         {/* Quantity Delta */}
                         <td className="py-3 px-4 font-mono font-bold text-sm">
-                          <span className={isPositive ? 'text-emerald-400' : 'text-rose-400'}>
+                          <span className={isPositive ? 'text-emerald-600' : 'text-rose-600'}>
                             {isPositive ? `+${mov.quantity}` : mov.quantity}
                           </span>
                         </td>
 
                         {/* Balance */}
-                        <td className="py-3 px-4 font-mono text-stone-300">
+                        <td className="py-3 px-4 font-mono text-slate-700">
                           {mov.newStock}
                         </td>
 
@@ -1361,11 +1361,11 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                         <td className="py-3 px-4 font-mono">
                           {mov.unitCost ? (
                             <div>
-                              <span className="text-emerald-400 font-bold block">${Number(mov.totalCost || (mov.unitCost * Math.abs(mov.quantity))).toFixed(2)}</span>
-                              <span className="text-[11px] text-stone-500 block">@${Number(mov.unitCost).toFixed(2)}/u</span>
+                              <span className="text-emerald-600 font-bold block">${Number(mov.totalCost || (mov.unitCost * Math.abs(mov.quantity))).toFixed(2)}</span>
+                              <span className="text-[11px] text-slate-400 block">@${Number(mov.unitCost).toFixed(2)}/u</span>
                             </div>
                           ) : (
-                            <span className="text-stone-500">-</span>
+                            <span className="text-slate-400">-</span>
                           )}
                         </td>
 
@@ -1373,23 +1373,23 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                         <td className="py-3 px-4">
                           <div className="space-y-0.5">
                             {mov.reference && (
-                              <span className="text-[10px] font-mono font-bold text-amber-400 bg-stone-950 px-1.5 py-0.5 rounded border border-stone-800 inline-block">
+                              <span className="text-[10px] font-mono font-bold text-amber-600 bg-white px-1.5 py-0.5 rounded border border-slate-200 inline-block">
                                 {mov.reference}
                               </span>
                             )}
                             {mov.supplier && (
-                              <p className="text-xs text-stone-300 flex items-center gap-1">
-                                <Truck className="w-3 h-3 text-stone-500" />
+                              <p className="text-xs text-slate-700 flex items-center gap-1">
+                                <Truck className="w-3 h-3 text-slate-400" />
                                 <span>{mov.supplier}</span>
                               </p>
                             )}
                             {mov.reason && (
-                              <p className="text-xs text-stone-400 italic">
+                              <p className="text-xs text-slate-500 italic">
                                 {mov.reason}
                               </p>
                             )}
                             {mov.notes && (
-                              <p className="text-xs text-stone-500">
+                              <p className="text-xs text-slate-400">
                                 {mov.notes}
                               </p>
                             )}
@@ -1397,9 +1397,9 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                         </td>
 
                         {/* Operator */}
-                        <td className="py-3 px-4 font-medium text-stone-300 whitespace-nowrap">
+                        <td className="py-3 px-4 font-medium text-slate-700 whitespace-nowrap">
                           <span className="inline-flex items-center gap-1.5">
-                            <User className="w-3 h-3 text-stone-500" />
+                            <User className="w-3 h-3 text-slate-400" />
                             <span>{mov.operator || 'System'}</span>
                           </span>
                         </td>

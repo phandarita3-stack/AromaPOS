@@ -19,7 +19,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="km" suppressHydrationWarning>
+    <html lang="km" className="theme-white" data-theme="white" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -39,29 +39,23 @@ export default function RootLayout({ children }) {
             __html: `
               (function() {
                 try {
-                  // White theme is the primary, clean SaaS look
-                  var t = localStorage.getItem('aromapos_theme_v3') || localStorage.getItem('aromapos_theme') || localStorage.getItem('aromapos_theme_v2');
-                  if (t === 'black') {
-                    document.documentElement.classList.add('theme-black');
-                    document.documentElement.classList.remove('theme-white');
-                    document.documentElement.setAttribute('data-theme', 'black');
-                  } else {
-                    document.documentElement.classList.add('theme-white');
-                    document.documentElement.classList.remove('theme-black');
-                    document.documentElement.setAttribute('data-theme', 'white');
-                    if (!localStorage.getItem('aromapos_theme_v3')) {
-                      localStorage.setItem('aromapos_theme_v3', 'white');
-                      localStorage.setItem('aromapos_theme', 'white');
-                      localStorage.setItem('aromapos_theme_v2', 'white');
-                    }
-                  }
+                  // Pure Clean SaaS White Theme is the enforced standard
+                  localStorage.setItem('aromapos_theme_v6', 'white');
+                  localStorage.setItem('aromapos_theme_v5', 'white');
+                  localStorage.setItem('aromapos_theme_v4', 'white');
+                  localStorage.setItem('aromapos_theme_v3', 'white');
+                  localStorage.setItem('aromapos_theme', 'white');
+                  localStorage.setItem('aromapos_theme_v2', 'white');
+                  document.documentElement.classList.add('theme-white');
+                  document.documentElement.classList.remove('theme-black');
+                  document.documentElement.setAttribute('data-theme', 'white');
                 } catch (e) {}
               })();
             `,
           }}
         />
       </head>
-      <body className="bg-stone-950 text-stone-100 antialiased selection:bg-amber-600/30 selection:text-amber-200">
+      <body className="bg-slate-50 text-slate-900 antialiased selection:bg-emerald-500/20 selection:text-emerald-900">
         <AntiTamperGuard />
         <LanguageProvider>
           <AppProvider>
