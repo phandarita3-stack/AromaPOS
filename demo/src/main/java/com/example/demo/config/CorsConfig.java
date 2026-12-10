@@ -8,48 +8,54 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 
+/**
+ * Web MVC configuration for CORS, static SPA route forwarding, and uploaded media serving.
+ */
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
+
+    private static final String UPLOADS_DIR = "uploads";
+    private static final List<String> SPA_ROUTES = List.of(
+        "/dashboard",
+        "/admin",
+        "/pos",
+        "/login",
+        "/staff",
+        "/customer",
+        "/shop",
+        "/privacy",
+        "/terms",
+        "/app"
+    );
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOriginPatterns("*")
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                .allowedHeaders("*")
-                .allowCredentials(true);
+            .allowedOriginPatterns("*")
+            .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+            .allowedHeaders("*")
+            .allowCredentials(true);
     }
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/dashboard").setViewName("forward:/dashboard/index.html");
-        registry.addViewController("/dashboard/").setViewName("forward:/dashboard/index.html");
-        registry.addViewController("/admin").setViewName("forward:/admin/index.html");
-        registry.addViewController("/admin/").setViewName("forward:/admin/index.html");
-        registry.addViewController("/pos").setViewName("forward:/pos/index.html");
-        registry.addViewController("/pos/").setViewName("forward:/pos/index.html");
-        registry.addViewController("/login").setViewName("forward:/login/index.html");
-        registry.addViewController("/login/").setViewName("forward:/login/index.html");
-        registry.addViewController("/staff").setViewName("forward:/staff/index.html");
-        registry.addViewController("/staff/").setViewName("forward:/staff/index.html");
-        registry.addViewController("/customer").setViewName("forward:/customer/index.html");
-        registry.addViewController("/customer/").setViewName("forward:/customer/index.html");
-        registry.addViewController("/shop").setViewName("forward:/shop/index.html");
-        registry.addViewController("/shop/").setViewName("forward:/shop/index.html");
-        registry.addViewController("/privacy").setViewName("forward:/privacy/index.html");
-        registry.addViewController("/terms").setViewName("forward:/terms/index.html");
-        registry.addViewController("/app").setViewName("forward:/app/index.html");
+        for (String route : SPA_ROUTES) {
+            String targetView = "forward:" + route + "/index.html";
+            registry.addViewController(route).setViewName(targetView);
+            registry.addViewController(route + "/").setViewName(targetView);
+        }
     }
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        Path uploadPath = Paths.get("uploads").toAbsolutePath().normalize();
+        Path uploadPath = Paths.get(UPLOADS_DIR).toAbsolutePath().normalize();
         String uploadLocation = uploadPath.toUri().toString();
         if (!uploadLocation.endsWith("/")) {
             uploadLocation += "/";
         }
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations(uploadLocation, "file:uploads/");
+            .addResourceLocations(uploadLocation, "file:" + UPLOADS_DIR + "/");
     }
 }

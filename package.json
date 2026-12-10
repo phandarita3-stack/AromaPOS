@@ -9,7 +9,10 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "build": "npm run build:frontend && npm run build:backend",
     "build:frontend": "npm --prefix frontend run build",
-    "build:backend": "cd demo && .\\mvnw.cmd clean package -DskipTests"
+    "build:backend": "cd demo && .\\mvnw.cmd clean package -DskipTests",
+    "lint": "npm run lint:frontend && npm run check:backend",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "check:backend": "cd demo && .\\mvnw.cmd checkstyle:check"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

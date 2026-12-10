@@ -1,0 +1,12 @@
+# Files to ignore during Render deployment
+*.log
+*.tmp
+.DS_Store
+target/
+.mvn/wrapper/maven-wrapper.jar
+.git/
+.idea/
+*.iml
+.vscode/
+*.class
+uploads/

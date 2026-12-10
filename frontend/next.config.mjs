@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
-const isExport = process.env.NEXT_EXPORT === 'true' || 
-                 process.env.npm_lifecycle_event === 'build:static' ||
-                 process.env.npm_lifecycle_event === 'export';
+const isExport = process.env.NEXT_EXPORT === 'true' ||
+  process.env.npm_lifecycle_event === 'build:static' ||
+  process.env.npm_lifecycle_event === 'export';
 
 let rawBackend = (process.env.BACKEND_URL || 'http://localhost:8080').trim();
 if (rawBackend && !rawBackend.startsWith('http://') && !rawBackend.startsWith('https://')) {

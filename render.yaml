@@ -20,19 +20,37 @@ services:
       - key: BAKONG_API_URL
         value: https://api-bakong.nbc.gov.kh
       - key: BAKONG_TOKEN
-        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7ImlkIjoiODEwNjdlMjA1YTRhNGFiNyJ9LCJpYXQiOjE3OTUxNTk4ODYsImV4cCI6MTgwMjkzNTg4Nn0.D48X1axSI3BR3f73lH5p9mfTInkmG56oyZjkqUcEvBI
+        sync: false
+      - key: BAKONG_EMAIL
+        value: Lensophara@gmail.com
       - key: BAKONG_MERCHANT_ID
         value: sophara_len1@bkrt
+      - key: BAKONG_MERCHANT_NAME
+        value: COFFEE POS
+      - key: BAKONG_MERCHANT_CITY
+        value: Phnom Penh
+      - key: BAKONG_ACQUIRING_BANK
+        value: Bakong
       - key: TELEGRAM_ENABLED
         value: "true"
       - key: TELEGRAM_BOT_TOKEN
-        value: 8789211551:AAExoknzxZxTQ6QfW9aoEphQ5YpS9GyDabs
+        sync: false
       - key: TELEGRAM_CHAT_ID
-        value: "1886655363"
+        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      - key: SPRING_MAIL_HOST
+        value: smtp.gmail.com
+      - key: SPRING_MAIL_PORT
+        value: 587
+      - key: SPRING_MAIL_USERNAME
+        value: lensophara@gmail.com
+      - key: SPRING_MAIL_PASSWORD
+        sync: false
+      - key: APP_MAIL_FROM_NAME
+        value: Aroma Specialty Coffee
 
   # ---------------------------------------------------------------------------
   # 2. Next.js Enterprise Frontend POS & Customer Display
