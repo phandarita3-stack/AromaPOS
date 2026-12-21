@@ -145,7 +145,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
         return;
       }
 
-      let key = idStr; // Use ID as key instead of name to avoid duplicates
+      let key = idStr; // Use ID as unique key instead of name
       let name = nameStr;
       let nameKm = c.nameKm || c.nameKhmer || nameStr;
       let id = c.id || nameStr;
@@ -190,7 +190,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       const catLower = cat.toLowerCase().trim();
       if (catLower === 'all' || catLower === 'all items' || catLower === 'all menu') return;
 
-      // Use catId as map key to avoid duplicates
+      // Use catId as unique key instead of cat name
       if (!catMap.has(catId)) {
         catMap.set(catId, {
           id: catId,
@@ -998,8 +998,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               type="button"
               onClick={() => setFulfillmentMode('DELIVERY')}
               className={`py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer active:scale-95 ${fulfillmentMode === 'DELIVERY'
-                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 scale-[1.02]'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 scale-[1.02]'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                 }`}
             >
               <Bike className="w-4 h-4" />
@@ -1010,8 +1010,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               type="button"
               onClick={() => setFulfillmentMode('PICKUP')}
               className={`py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer active:scale-95 ${fulfillmentMode === 'PICKUP'
-                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 scale-[1.02]'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
+                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 scale-[1.02]'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                 }`}
             >
               <Store className="w-4 h-4" />
@@ -1105,8 +1105,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`py-2 px-4 rounded-2xl font-bold text-xs whitespace-nowrap flex items-center gap-2 transition-all duration-300 cursor-pointer shrink-0 hover:scale-105 active:scale-95 ${isSelected
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 font-black scale-[1.03]'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-emerald-300 shadow-xs'
+                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 font-black scale-[1.03]'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-emerald-300 shadow-xs'
                   }`}
               >
                 <Icon className={`w-3.5 h-3.5 transition-transform duration-300 ${isSelected ? 'scale-110' : ''}`} />
@@ -1483,8 +1483,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                         type="button"
                         onClick={() => setFooterSlideIndex(dotIdx)}
                         className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${dotIdx === footerSlideIndex
-                            ? 'w-8 bg-amber-500 shadow-md shadow-amber-500/50'
-                            : 'w-2 bg-slate-400 hover:bg-slate-200'
+                          ? 'w-8 bg-amber-500 shadow-md shadow-amber-500/50'
+                          : 'w-2 bg-slate-400 hover:bg-slate-200'
                           }`}
                         title={`Slide ${dotIdx + 1}`}
                       />
@@ -1953,8 +1953,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                       setIsBranchModalOpen(false);
                     }}
                     className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${isSelected
-                        ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400/20 shadow-sm'
-                        : 'bg-slate-50/70 border-slate-200 hover:border-slate-300 hover:bg-white'
+                      ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400/20 shadow-sm'
+                      : 'bg-slate-50/70 border-slate-200 hover:border-slate-300 hover:bg-white'
                       }`}
                   >
                     <div className="space-y-1">
@@ -1986,8 +1986,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                       <button
                         type="button"
                         className={`mt-2 py-1.5 px-3 rounded-xl text-xs font-bold transition ${isSelected
-                            ? 'bg-amber-500 text-white shadow-xs'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          ? 'bg-amber-500 text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                           }`}
                       >
                         {isSelected ? '✓ Selected' : 'Choose'}
@@ -2065,8 +2065,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                       setIsAddressModalOpen(false);
                     }}
                     className={`py-1.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer ${selectedDistrictFilter === d
-                        ? 'bg-amber-500 text-white font-black shadow-xs'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
+                      ? 'bg-amber-500 text-white font-black shadow-xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
                       }`}
                   >
                     {d}
