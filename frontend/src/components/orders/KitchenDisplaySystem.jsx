@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { 
-  Coffee, 
-  Flame, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle, 
-  ChefHat, 
-  ShoppingBag, 
-  Sparkles, 
-  RotateCcw, 
-  Check, 
-  Timer, 
+import {
+  Coffee,
+  Flame,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  ChefHat,
+  ShoppingBag,
+  Sparkles,
+  RotateCcw,
+  Check,
+  Timer,
   Volume2,
   Tag
 } from 'lucide-react';
@@ -43,7 +43,7 @@ export const KitchenDisplaySystem = () => {
     setOrderStatuses(next);
     try {
       localStorage.setItem('aromapos_kds_statuses', JSON.stringify(next));
-    } catch (e) {}
+    } catch (e) { }
   };
 
   const handleUpdateStatus = (orderId, newStatus) => {
@@ -78,24 +78,45 @@ export const KitchenDisplaySystem = () => {
     );
   };
 
-  // Barista Call Customer with Chime & Web Speech API Voice Announcement
+  // Barista Call Customer with Chime & Khmer Voice Announcement
   const handleCallCustomer = (order) => {
-    if (soundService?.playKaChing) soundService.playKaChing();
-    const buzzerText = order.buzzerNumber ? `${order.buzzerNumber}` : `Order #${order.orderNumber || order.id?.slice(-4)}`;
+    // Play emergency alarm chime to get customer's attention
+    if (soundService?.playEmergencyAlarmSound) {
+      soundService.playEmergencyAlarmSound('CHIME');
+    }
+
+    const buzzerText = order.buzzerNumber ? `${order.buzzerNumber}` : `Order #${order.orderNumber || String(order.id ?? '').slice(-4)}`;
     const guest = order.customerName || (isKhmer ? 'ភ្ញៀវ' : 'Guest');
 
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const text = isKhmer
-          ? `ការកម្ម៉ង់លេខ ${order.orderNumber || order.id?.slice(-4)} ${buzzerText} ឆុងរួចរាល់ហើយ!`
-          : `Order ${order.orderNumber || order.id?.slice(-4)}, ${buzzerText}, is ready for pickup!`;
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 0.95;
-        utterance.pitch = 1.0;
-        window.speechSynthesis.speak(utterance);
-      } catch (e) {}
-    }
+    // Delay voice announcement by 500ms to let the chime play first
+    setTimeout(() => {
+      if (isKhmer) {
+        // Khmer voice announcement: "សូមអញ្ជើញភ្ញៀវ [buzzer number] មកទទួលភេសជ្ជៈ"
+        const khmerText = order.buzzerNumber
+          ? `សូមអញ្ជើញភ្ញៀវលេខ ${order.buzzerNumber} មកទទួលភេសជ្ជៈ`
+          : `សូមអញ្ជើញភ្ញៀវមកទទួលភេសជ្ជៈ`;
+
+        if (soundService?.speakKhmerPhrase) {
+          soundService.speakKhmerPhrase(khmerText);
+        }
+      } else {
+        // English voice announcement
+        const englishText = order.buzzerNumber
+          ? `Attention guest number ${order.buzzerNumber}, your order is ready for pickup!`
+          : `Attention guest, your order is ready for pickup!`;
+
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(englishText);
+            utterance.rate = 0.95;
+            utterance.pitch = 1.0;
+            utterance.lang = 'en-US';
+            window.speechSynthesis.speak(utterance);
+          } catch (e) { }
+        }
+      }
+    }, 500);
 
     showToast(
       isKhmer
@@ -112,12 +133,13 @@ export const KitchenDisplaySystem = () => {
   };
 
   // Filter orders
-  const activeOrders = orders.filter((o) => {
+  const tickets = orders.filter(o => !['CANCELLED', 'REFUNDED'].includes(o.status));
+  const activeOrders = tickets.filter((o) => {
     const status = orderStatuses[o.id] || 'PENDING';
     return status !== 'COMPLETED';
   });
 
-  const completedOrders = orders.filter((o) => {
+  const completedOrders = tickets.filter((o) => {
     const status = orderStatuses[o.id] || 'PENDING';
     return status === 'COMPLETED';
   });
@@ -147,7 +169,7 @@ export const KitchenDisplaySystem = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50 text-slate-800 select-none">
+    <div className="flex-1 overflow-y-auto p-3 md:p-7 space-y-5 bg-slate-50 text-slate-800 select-none">
       {/* Top Bar with Live Station Metrics */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
@@ -158,7 +180,7 @@ export const KitchenDisplaySystem = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-extrabold text-slate-900">
-                  {isKhmer ? 'ប្រព័ន្ធបង្ហាញផ្ទះបាយ (KDS)' : 'Kitchen Display System (KDS)'}
+                  {isKhmer ? 'ប្រព័ន្ធបង្ហាញផ្ទះបាយ (KDS)' : 'Kitchen queue'}
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 animate-pulse">
                   {isKhmer ? '● ជួររៀបចំភេសជ្ជៈផ្ទាល់' : '● LIVE BARISTA QUEUE'}
@@ -167,14 +189,14 @@ export const KitchenDisplaySystem = () => {
               <p className="text-xs text-slate-500">
                 {isKhmer
                   ? 'វិក្កយបត្រភេសជ្ជៈសកម្ម ទំហំកែវ កម្រិតជាតិស្ករ & ទឹកកក និងការឆុងភេសជ្ជៈ'
-                  : 'Active drink tickets, cup size specifications, sweetness & ice custom scores, and preparation fulfillment'}
+                  : 'Start a ticket, then mark it ready for pickup.'}
               </p>
             </div>
           </div>
         </div>
 
         {/* Station Stat Badges */}
-        <div className="flex items-center gap-3">
+        <div className="grid grid-cols-3 gap-2 shrink-0">
           <div className="px-4 py-2 rounded-xl bg-white shadow-xs border border-slate-200 text-center">
             <span className="text-[10px] uppercase font-bold text-slate-500 block">
               {isKhmer ? 'កំពុងរង់ចាំឆុង' : 'Pending Queue'}
@@ -183,7 +205,7 @@ export const KitchenDisplaySystem = () => {
           </div>
           <div className="px-4 py-2 rounded-xl bg-white shadow-xs border border-slate-200 text-center">
             <span className="text-[10px] uppercase font-bold text-slate-500 block">
-              {isKhmer ? 'ឆុងរួចរាល់ថ្ងៃនេះ' : 'Fulfilled Today'}
+              {isKhmer ? 'ឆុងរួចរាល់' : 'Fulfilled'}
             </span>
             <span className="text-xl font-extrabold text-emerald-700 font-mono">{completedOrders.length}</span>
           </div>
@@ -198,7 +220,7 @@ export const KitchenDisplaySystem = () => {
 
       {/* Orders Grid */}
       {activeOrders.length === 0 ? (
-        <div className="p-16 rounded-3xl bg-white shadow-xs border border-slate-200 text-center space-y-4">
+        <div className="p-6 md:p-16 rounded-3xl bg-white shadow-xs border border-slate-200 text-center space-y-4">
           <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 mx-auto">
             <CheckCircle2 className="w-8 h-8" />
           </div>
@@ -207,7 +229,7 @@ export const KitchenDisplaySystem = () => {
               {isKhmer ? 'ភេសជ្ជៈទាំងអស់ត្រូវបានឆុងរួចរាល់!' : 'All Drink Tickets Fulfilled!'}
             </h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              {isKhmer 
+              {isKhmer
                 ? 'ជួររៀបចំភេសជ្ជៈនៅទទេស្អាត។ ការកម្ម៉ង់ថ្មីពីបញ្ជរ POS នឹងបង្ហាញនៅទីនេះភ្លាមៗ។'
                 : 'The beverage station queue is completely clear. Incoming orders from the POS terminal will appear here instantly.'}
             </p>
@@ -224,32 +246,30 @@ export const KitchenDisplaySystem = () => {
             return (
               <div
                 key={order.id}
-                className={`rounded-2xl border transition-all duration-300 shadow-xl overflow-hidden flex flex-col justify-between ${
-                  isDelayed
+                className={`rounded-2xl border transition-all duration-300 shadow-xl overflow-hidden flex flex-col justify-between ${isDelayed
                     ? 'bg-rose-50/20 border-rose-200/80 ring-1 ring-rose-500/50'
                     : isWarning
-                    ? 'bg-amber-50/20 border-amber-200/80'
-                    : 'bg-white shadow-xs/90 border-slate-200'
-                }`}
+                      ? 'bg-amber-50/20 border-amber-200/80'
+                      : 'bg-white shadow-xs/90 border-slate-200'
+                  }`}
               >
                 {/* Ticket Top Header */}
-                <div className="p-4 border-b border-slate-200/80 flex items-center justify-between">
+                <div className="p-4 border-b border-slate-200/80 flex flex-wrap gap-2 items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-extrabold text-base text-amber-700">
-                      #{order.id.slice(-6).toUpperCase()}
+                      #{String(order.orderNumber || order.id).replace(/^#/, '')}
                     </span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      order.channel === 'ONLINE_ECOMMERCE'
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${order.channel === 'ONLINE_ECOMMERCE'
                         ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-700'
-                        : order.orderType === 'DINE_IN' 
-                        ? 'bg-amber-50/80 text-amber-300 border border-amber-200' 
-                        : 'bg-sky-950/80 text-sky-300 border border-sky-800'
-                    }`}>
+                        : order.orderType === 'DINE_IN'
+                          ? 'bg-amber-50/80 text-amber-300 border border-amber-200'
+                          : 'bg-sky-950/80 text-sky-300 border border-sky-800'
+                      }`}>
                       {order.channel === 'ONLINE_ECOMMERCE'
                         ? (order.orderType === 'DELIVERY' ? '🛵 Online Delivery' : '🛍️ Online Pickup')
-                        : order.orderType === 'DINE_IN' 
-                        ? (isKhmer ? '🍽️ ញ៉ាំនៅហាង' : '🍽️ Dine-In') 
-                        : (isKhmer ? '🥡 ខ្ចប់ទៅក្រៅ' : '🥡 Takeaway')}
+                        : order.orderType === 'DINE_IN'
+                          ? (isKhmer ? '🍽️ ញ៉ាំនៅហាង' : '🍽️ Dine-In')
+                          : (isKhmer ? '🥡 ខ្ចប់ទៅក្រៅ' : '🥡 Takeaway')}
                     </span>
                     {order.buzzerNumber && (
                       <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse">
@@ -259,9 +279,9 @@ export const KitchenDisplaySystem = () => {
                   </div>
 
                   {/* Online Delivery / Customer Details Pill */}
-                  {order.channel === 'ONLINE_ECOMMERCE' && (
-                    <div className="mt-2 p-2 rounded-xl bg-cyan-950/40 border border-cyan-800/60 text-[11px] text-cyan-200">
-                      <p className="font-bold">👤 {order.customerName || 'Online Customer'} ({order.customerPhone})</p>
+                  {order.channel === 'ONLINE_ECOMMERCE' && (order.customerPhone || order.deliveryAddress) && (
+                    <div className="order-last w-full p-2 rounded-xl bg-cyan-50 border border-cyan-200 text-xs text-cyan-800">
+                      {order.customerPhone && <p className="font-bold">{order.customerPhone}</p>}
                       {order.deliveryAddress && (
                         <p className="text-[10px] text-slate-700 truncate mt-0.5">📍 {order.deliveryAddress}</p>
                       )}
@@ -269,13 +289,12 @@ export const KitchenDisplaySystem = () => {
                   )}
 
                   {/* Elapsed Live Timer */}
-                  <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl font-mono text-xs font-bold border ${
-                    isDelayed
-                      ? 'bg-rose-50 text-rose-300 border-rose-700 animate-pulse'
+                  <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl font-mono text-xs font-bold border ${isDelayed
+                      ? 'bg-rose-50 text-rose-700 border-rose-300 animate-pulse'
                       : isWarning
-                      ? 'bg-amber-50 text-amber-300 border-amber-700'
-                      : 'bg-slate-100 text-slate-700 border-slate-200'
-                  }`}>
+                        ? 'bg-amber-50 text-amber-700 border-amber-300'
+                        : 'bg-slate-100 text-slate-700 border-slate-200'
+                    }`}>
                     <Clock className="w-3.5 h-3.5" />
                     <span>{formatElapsed(elapsed)}</span>
                   </div>
@@ -283,18 +302,18 @@ export const KitchenDisplaySystem = () => {
 
                 {/* Customer & Server Info */}
                 <div className="px-4 py-2 bg-white/60 border-b border-slate-200/60 flex items-center justify-between text-xs text-slate-500">
-                  <span>{isKhmer ? 'ភ្ញៀវ:' : 'Guest:'} <strong className="text-slate-800">{order.customerName || (isKhmer ? 'ភ្ញៀវទូទៅ' : 'Walk-in Guest')}</strong></span>
+                  <span>{isKhmer ? 'ភ្ញៀវ:' : 'Guest:'} <strong className="text-slate-800">{order.customerName || (order.channel === 'ONLINE_ECOMMERCE' ? (isKhmer ? 'អនឡាញ' : 'Online') : (isKhmer ? 'ភ្ញៀវទូទៅ' : 'Walk-in Guest'))}</strong></span>
                   <span>{isKhmer ? 'បេឡាធិការ:' : 'Cashier:'} <strong className="text-slate-700">{order.cashierName || (isKhmer ? 'បុគ្គលិក' : 'Staff')}</strong></span>
                 </div>
 
                 {/* Items Preparation List */}
                 <div className="p-4 space-y-3 flex-1 overflow-y-auto max-h-[300px]">
                   {order.items.map((item, idx) => {
-                    const matchedProd = products.find(p => p.id === item.productId || p.name === item.productName);
+                    const matchedProd = products.find(p => p.id === item.productId || p.name === (item.productName || item.name));
                     const itemImg = item.imageUrl || matchedProd?.imageUrl;
-                    const itemDisplayName = isKhmer && (item.productNameKm || matchedProd?.nameKm) 
-                      ? (item.productNameKm || matchedProd.nameKm) 
-                      : item.productName;
+                    const itemDisplayName = isKhmer && (item.productNameKm || matchedProd?.nameKm)
+                      ? (item.productNameKm || matchedProd.nameKm)
+                      : item.productName || item.name || matchedProd?.name || (isKhmer ? 'មុខទំនិញ' : 'Item');
 
                     return (
                       <div
@@ -362,7 +381,7 @@ export const KitchenDisplaySystem = () => {
                     >
                       <Volume2 className="w-3.5 h-3.5 text-amber-700" />
                       <span>
-                        {order.buzzerNumber 
+                        {order.buzzerNumber
                           ? (isKhmer ? `ហៅ ${order.buzzerNumber}` : `Call ${order.buzzerNumber}`)
                           : (isKhmer ? 'ហៅភ្ញៀវ' : 'Call Guest')}
                       </span>
@@ -411,8 +430,8 @@ export const KitchenDisplaySystem = () => {
             <h3 className="text-sm font-bold text-slate-700 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-700" />
               <span>
-                {isKhmer 
-                  ? `ភេសជ្ជៈដែលបានឆុងរួចរាល់ថ្មីៗ (${completedOrders.length})` 
+                {isKhmer
+                  ? `ភេសជ្ជៈដែលបានឆុងរួចរាល់ថ្មីៗ (${completedOrders.length})`
                   : `Recently Fulfilled Beverage Tickets (${completedOrders.length})`}
               </span>
             </h3>
@@ -425,7 +444,7 @@ export const KitchenDisplaySystem = () => {
                 className="p-3 rounded-xl bg-white/60 border border-slate-200 flex items-center justify-between text-xs"
               >
                 <div>
-                  <span className="font-mono font-bold text-slate-700 block">#{o.id.slice(-6).toUpperCase()}</span>
+                  <span className="font-mono font-bold text-slate-700 block">#{String(o.orderNumber || o.id).replace(/^#/, '')}</span>
                   <span className="text-[10px] text-slate-400 truncate block max-w-[120px]">
                     {o.customerName || (isKhmer ? 'ភ្ញៀវ' : 'Guest')}
                   </span>
