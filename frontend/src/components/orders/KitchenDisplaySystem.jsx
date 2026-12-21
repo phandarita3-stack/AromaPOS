@@ -80,7 +80,7 @@ export const KitchenDisplaySystem = () => {
 
   // Barista Call Customer with Chime & Khmer Voice Announcement
   const handleCallCustomer = (order) => {
-    // Play emergency alarm chime to get customer's attention
+    // Play emergency chime to get customer's attention
     if (soundService?.playEmergencyAlarmSound) {
       soundService.playEmergencyAlarmSound('CHIME');
     }
@@ -247,10 +247,10 @@ export const KitchenDisplaySystem = () => {
               <div
                 key={order.id}
                 className={`rounded-2xl border transition-all duration-300 shadow-xl overflow-hidden flex flex-col justify-between ${isDelayed
-                    ? 'bg-rose-50/20 border-rose-200/80 ring-1 ring-rose-500/50'
-                    : isWarning
-                      ? 'bg-amber-50/20 border-amber-200/80'
-                      : 'bg-white shadow-xs/90 border-slate-200'
+                  ? 'bg-rose-50/20 border-rose-200/80 ring-1 ring-rose-500/50'
+                  : isWarning
+                    ? 'bg-amber-50/20 border-amber-200/80'
+                    : 'bg-white shadow-xs/90 border-slate-200'
                   }`}
               >
                 {/* Ticket Top Header */}
@@ -260,10 +260,10 @@ export const KitchenDisplaySystem = () => {
                       #{String(order.orderNumber || order.id).replace(/^#/, '')}
                     </span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${order.channel === 'ONLINE_ECOMMERCE'
-                        ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-700'
-                        : order.orderType === 'DINE_IN'
-                          ? 'bg-amber-50/80 text-amber-300 border border-amber-200'
-                          : 'bg-sky-950/80 text-sky-300 border border-sky-800'
+                      ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-700'
+                      : order.orderType === 'DINE_IN'
+                        ? 'bg-amber-50/80 text-amber-300 border border-amber-200'
+                        : 'bg-sky-950/80 text-sky-300 border border-sky-800'
                       }`}>
                       {order.channel === 'ONLINE_ECOMMERCE'
                         ? (order.orderType === 'DELIVERY' ? '🛵 Online Delivery' : '🛍️ Online Pickup')
@@ -290,10 +290,10 @@ export const KitchenDisplaySystem = () => {
 
                   {/* Elapsed Live Timer */}
                   <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl font-mono text-xs font-bold border ${isDelayed
-                      ? 'bg-rose-50 text-rose-700 border-rose-300 animate-pulse'
-                      : isWarning
-                        ? 'bg-amber-50 text-amber-700 border-amber-300'
-                        : 'bg-slate-100 text-slate-700 border-slate-200'
+                    ? 'bg-rose-50 text-rose-700 border-rose-300 animate-pulse'
+                    : isWarning
+                      ? 'bg-amber-50 text-amber-700 border-amber-300'
+                      : 'bg-slate-100 text-slate-700 border-slate-200'
                     }`}>
                     <Clock className="w-3.5 h-3.5" />
                     <span>{formatElapsed(elapsed)}</span>
