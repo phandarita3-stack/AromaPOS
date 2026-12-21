@@ -109,36 +109,38 @@ export const KitchenDisplaySystem = () => {
     // Delay voice announcement by 500ms to let the chime play first
     setTimeout(() => {
       if (isKhmer) {
-        // Khmer voice announcement with drink names: "សូមអញ្ជើញភ្ញៀវលេខ 42, កាហ្វេឡាតេ និង កាហ្វេអាមេរិកាណូ, មកទទួលភេសជ្ជៈ"
+        // Khmer voice announcement with order code and drink names: "លេខ ORD-1043, សូមអញ្ជើញភ្ញៀវលេខ 42, កាហ្វេឡាតេ និង កាហ្វេអាមេរិកាណូ, មកទទួលភេសជ្ជៈ"
         const drinks = getDrinkNames();
+        const orderCode = order.orderNumber || order.id || '';
         let khmerText = '';
 
         if (order.buzzerNumber) {
           khmerText = drinks
-            ? `សូមអញ្ជើញភ្ញៀវលេខ ${order.buzzerNumber}, ${drinks}, មកទទួលភេសជ្ជៈ`
-            : `សូមអញ្ជើញភ្ញៀវលេខ ${order.buzzerNumber} មកទទួលភេសជ្ជៈ`;
+            ? `លេខ ${orderCode}, សូមអញ្ជើញភ្ញៀវលេខ ${order.buzzerNumber}, ${drinks}, មកទទួលភេសជ្ជៈ`
+            : `លេខ ${orderCode}, សូមអញ្ជើញភ្ញៀវលេខ ${order.buzzerNumber} មកទទួលភេសជ្ជៈ`;
         } else {
           khmerText = drinks
-            ? `សូមអញ្ជើញភ្ញៀវ, ${drinks}, មកទទួលភេសជ្ជៈ`
-            : `សូមអញ្ជើញភ្ញៀវមកទទួលភេសជ្ជៈ`;
+            ? `លេខ ${orderCode}, សូមអញ្ជើញភ្ញៀវ, ${drinks}, មកទទួលភេសជ្ជៈ`
+            : `លេខ ${orderCode}, សូមអញ្ជើញភ្ញៀវមកទទួលភេសជ្ជៈ`;
         }
 
         if (soundService?.speakKhmerPhrase) {
           soundService.speakKhmerPhrase(khmerText);
         }
       } else {
-        // English voice announcement with drink names
+        // English voice announcement with order code and drink names
         const drinks = getDrinkNames();
+        const orderCode = order.orderNumber || order.id || '';
         let englishText = '';
 
         if (order.buzzerNumber) {
           englishText = drinks
-            ? `Attention guest number ${order.buzzerNumber}, ${drinks}, your order is ready for pickup!`
-            : `Attention guest number ${order.buzzerNumber}, your order is ready for pickup!`;
+            ? `Order number ${orderCode}, attention guest number ${order.buzzerNumber}, ${drinks}, your order is ready for pickup!`
+            : `Order number ${orderCode}, attention guest number ${order.buzzerNumber}, your order is ready for pickup!`;
         } else {
           englishText = drinks
-            ? `Attention guest, ${drinks}, your order is ready for pickup!`
-            : `Attention guest, your order is ready for pickup!`;
+            ? `Order number ${orderCode}, attention guest, ${drinks}, your order is ready for pickup!`
+            : `Order number ${orderCode}, attention guest, your order is ready for pickup!`;
         }
 
         if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
