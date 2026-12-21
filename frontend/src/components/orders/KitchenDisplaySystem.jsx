@@ -88,22 +88,58 @@ export const KitchenDisplaySystem = () => {
     const buzzerText = order.buzzerNumber ? `${order.buzzerNumber}` : `Order #${order.orderNumber || String(order.id ?? '').slice(-4)}`;
     const guest = order.customerName || (isKhmer ? 'ភ្ញៀវ' : 'Guest');
 
+    // Get drink names from order items
+    const getDrinkNames = () => {
+      if (!order.items || order.items.length === 0) return '';
+
+      const drinkNames = order.items.map((item, idx) => {
+        const matchedProd = products.find(p => p.id === item.productId || p.name === (item.productName || item.name));
+        const displayName = isKhmer && (item.productNameKm || matchedProd?.nameKm)
+          ? (item.productNameKm || matchedProd.nameKm)
+          : item.productName || item.name || matchedProd?.name || (isKhmer ? 'ភេសជ្ជៈ' : 'drink');
+
+        // Add quantity if more than 1
+        const qty = item.quantity > 1 ? `${item.quantity} ` : '';
+        return `${qty}${displayName}`;
+      });
+
+      return drinkNames.join(isKhmer ? ' និង ' : ' and ');
+    };
+
     // Delay voice announcement by 500ms to let the chime play first
     setTimeout(() => {
       if (isKhmer) {
-        // Khmer voice announcement: "សូមអញ្ជើញភ្ញៀវ [buzzer number] មកទទួលភេសជ្ជៈ"
-        const khmerText = order.buzzerNumber
-          ? `សូមអញ្ជើញភ្ញៀវលេខ ${order.buzzerNumber} មកទទួលភេសជ្ជៈ`
-          : `សូមអញ្ជើញភ្ញៀវមកទទួលភេសជ្ជៈ`;
+        // Khmer voice announcement with drink names: "សូមអញ្ជើញភ្ញៀវលេខ 42, កាហ្វេឡាតេ និង កាហ្វេអាមេរិកាណូ, មកទទួលភេសជ្ជៈ"
+        const drinks = getDrinkNames();
+        let khmerText = '';
+
+        if (order.buzzerNumber) {
+          khmerText = drinks
+            ? `សូមអញ្ជើញភ្ញៀវលេខ ${order.buzzerNumber}, ${drinks}, មកទទួលភេសជ្ជៈ`
+            : `សូមអញ្ជើញភ្ញៀវលេខ ${order.buzzerNumber} មកទទួលភេសជ្ជៈ`;
+        } else {
+          khmerText = drinks
+            ? `សូមអញ្ជើញភ្ញៀវ, ${drinks}, មកទទួលភេសជ្ជៈ`
+            : `សូមអញ្ជើញភ្ញៀវមកទទួលភេសជ្ជៈ`;
+        }
 
         if (soundService?.speakKhmerPhrase) {
           soundService.speakKhmerPhrase(khmerText);
         }
       } else {
-        // English voice announcement
-        const englishText = order.buzzerNumber
-          ? `Attention guest number ${order.buzzerNumber}, your order is ready for pickup!`
-          : `Attention guest, your order is ready for pickup!`;
+        // English voice announcement with drink names
+        const drinks = getDrinkNames();
+        let englishText = '';
+
+        if (order.buzzerNumber) {
+          englishText = drinks
+            ? `Attention guest number ${order.buzzerNumber}, ${drinks}, your order is ready for pickup!`
+            : `Attention guest number ${order.buzzerNumber}, your order is ready for pickup!`;
+        } else {
+          englishText = drinks
+            ? `Attention guest, ${drinks}, your order is ready for pickup!`
+            : `Attention guest, your order is ready for pickup!`;
+        }
 
         if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
           try {
