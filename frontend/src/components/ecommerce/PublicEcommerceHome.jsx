@@ -1,24 +1,24 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useApp } from '../../context/AppContext';
-import { 
-  Coffee, 
-  ShoppingBag, 
-  Bike, 
-  Store, 
-  Search, 
-  Sparkles, 
-  Clock, 
-  MapPin, 
-  Phone, 
-  CheckCircle2, 
-  ArrowRight, 
-  Star, 
-  Flame, 
-  Snowflake, 
-  Layers, 
-  Lock, 
-  Globe, 
+import {
+  Coffee,
+  ShoppingBag,
+  Bike,
+  Store,
+  Search,
+  Sparkles,
+  Clock,
+  MapPin,
+  Phone,
+  CheckCircle2,
+  ArrowRight,
+  Star,
+  Flame,
+  Snowflake,
+  Layers,
+  Lock,
+  Globe,
   ShieldCheck,
   ChevronRight,
   ChevronLeft,
@@ -53,38 +53,38 @@ import { CustomerInvoiceModal } from './CustomerInvoiceModal';
 import { getLiveDeviceLocation } from '../../services/routingService';
 
 export const TUBE_STORE_BRANCHES = [
-  { 
-    id: 'bkk1', 
-    name: 'Aroma BKK1 Flagship', 
-    nameKm: 'សាខា បឹងកេងកង ១ (ផ្លូវ ៥៧)', 
-    address: 'Street 57, Sangkat Boeng Keng Kang 1, Phnom Penh', 
+  {
+    id: 'bkk1',
+    name: 'Aroma BKK1 Flagship',
+    nameKm: 'សាខា បឹងកេងកង ១ (ផ្លូវ ៥៧)',
+    address: 'Street 57, Sangkat Boeng Keng Kang 1, Phnom Penh',
     hours: '6:30 AM - 9:00 PM',
     distance: '0.8 km',
     readyTime: '~10 mins'
   },
-  { 
-    id: 'tuolkork', 
-    name: 'Aroma Toul Kork TK Avenue', 
-    nameKm: 'សាខា ទួលគោក (TK Avenue)', 
-    address: 'TK Avenue Mall, Street 315, Tuol Kork, Phnom Penh', 
+  {
+    id: 'tuolkork',
+    name: 'Aroma Toul Kork TK Avenue',
+    nameKm: 'សាខា ទួលគោក (TK Avenue)',
+    address: 'TK Avenue Mall, Street 315, Tuol Kork, Phnom Penh',
     hours: '7:00 AM - 8:30 PM',
     distance: '3.2 km',
     readyTime: '~12 mins'
   },
-  { 
-    id: 'riverside', 
-    name: 'Aroma Riverside Heritage', 
-    nameKm: 'សាខា មាត់ទន្លេ (ដូនពេញ)', 
-    address: '#118, Preah Sisowath Quay, Daun Penh, Phnom Penh', 
+  {
+    id: 'riverside',
+    name: 'Aroma Riverside Heritage',
+    nameKm: 'សាខា មាត់ទន្លេ (ដូនពេញ)',
+    address: '#118, Preah Sisowath Quay, Daun Penh, Phnom Penh',
     hours: '7:00 AM - 10:00 PM',
     distance: '2.1 km',
     readyTime: '~10 mins'
   },
-  { 
-    id: 'edengarden', 
-    name: 'Aroma Eden Garden Mall', 
-    nameKm: 'សាខា អ៊ីដិនហ្គាដិន (បឹងកក់)', 
-    address: 'Phnom Penh City Center, Srah Chak, Daun Penh', 
+  {
+    id: 'edengarden',
+    name: 'Aroma Eden Garden Mall',
+    nameKm: 'សាខា អ៊ីដិនហ្គាដិន (បឹងកក់)',
+    address: 'Phnom Penh City Center, Srah Chak, Daun Penh',
     hours: '7:30 AM - 9:30 PM',
     distance: '2.8 km',
     readyTime: '~15 mins'
@@ -104,12 +104,12 @@ export const PHNOM_PENH_QUICK_DISTRICTS = [
 
 export const PublicEcommerceHome = ({ onSwitchToPos }) => {
   const { isKhmer } = useLanguage();
-  const { 
-    products = [], 
-    orders = [], 
-    placeOnlineOrder, 
-    customerUser, 
-    storeInfo, 
+  const {
+    products = [],
+    orders = [],
+    placeOnlineOrder,
+    customerUser,
+    storeInfo,
     categories = [],
     showToast,
     footerSlides: appFooterSlides = [],
@@ -145,7 +145,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
         return;
       }
 
-      let key = nameStr;
+      let key = idStr; // Use ID as key instead of name to avoid duplicates
       let name = nameStr;
       let nameKm = c.nameKm || c.nameKhmer || nameStr;
       let id = c.id || nameStr;
@@ -190,8 +190,9 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       const catLower = cat.toLowerCase().trim();
       if (catLower === 'all' || catLower === 'all items' || catLower === 'all menu') return;
 
-      if (!catMap.has(cat)) {
-        catMap.set(cat, {
+      // Use catId as map key to avoid duplicates
+      if (!catMap.has(catId)) {
+        catMap.set(catId, {
           id: catId,
           name: cat,
           nameKm: catKm
@@ -335,8 +336,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
   const handleProceedToCheckout = (orderData) => {
     if (!customerUser || !customerUser.email || !customerUser.email.includes('@')) {
       setAuthModalPrompt(
-        isKhmer 
-          ? 'សូមចុះឈ្មោះ ឬចូលគណនីជាមួយ Real Email ពិតប្រាកដមុនពេលទូទាត់ប្រាក់' 
+        isKhmer
+          ? 'សូមចុះឈ្មោះ ឬចូលគណនីជាមួយ Real Email ពិតប្រាកដមុនពេលទូទាត់ប្រាក់'
           : 'Please sign in or register with your real email to proceed to checkout'
       );
       setIsAuthModalOpen(true);
@@ -380,7 +381,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
           (p.category === 'Aroma Signatures' || p.category === 'Tube Signatures')) ||
         ((selectedCategory === 'Macchiato' || selectedCategory === 'Machiato') &&
           (p.category === 'Macchiato' || p.category === 'Machiato'));
-      
+
       const q = searchQuery.toLowerCase().trim();
       const matchQuery =
         !q ||
@@ -416,11 +417,11 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
         onAction: s.actionType === 'TRACKER'
           ? () => setIsTrackerOpen(true)
           : (s.actionType === 'AUTH'
-              ? () => {
-                  setAuthModalPrompt(isKhmer ? 'ចូលគណនីជាមួយ Gmail ដើម្បីទទួលបាន ១០០ ពិន្ទុ & ត្រាកាហ្វេ!' : 'Sign in with your Gmail to earn 100 welcome points & rewards!');
-                  setIsAuthModalOpen(true);
-                }
-              : (s.onAction || undefined))
+            ? () => {
+              setAuthModalPrompt(isKhmer ? 'ចូលគណនីជាមួយ Gmail ដើម្បីទទួលបាន ១០០ ពិន្ទុ & ត្រាកាហ្វេ!' : 'Sign in with your Gmail to earn 100 welcome points & rewards!');
+              setIsAuthModalOpen(true);
+            }
+            : (s.onAction || undefined))
       }));
   }, [appFooterSlides, isKhmer]);
 
@@ -449,8 +450,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
     setIsSubscribedNewsletter(true);
     if (showToast) {
       showToast(
-        isKhmer 
-          ? '🎉 អរគុណសម្រាប់ការចុះឈ្មោះ! លោកអ្នកទទួលបាន 50 ពិន្ទុបន្ថែមនៅក្នុង Aroma Club ☕' 
+        isKhmer
+          ? '🎉 អរគុណសម្រាប់ការចុះឈ្មោះ! លោកអ្នកទទួលបាន 50 ពិន្ទុបន្ថែមនៅក្នុង Aroma Club ☕'
           : '🎉 Welcome to Aroma Coffee Club! 50 bonus reward points added to your account ☕',
         'success'
       );
@@ -470,8 +471,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             <span className="truncate">
-              {isKhmer 
-                ? `🛵 ដឹកជញ្ជូនរហ័សទូទាំងភ្នំពេញ (២០-៣០ នាទី) • ដឹកឥតគិតថ្លៃសម្រាប់ការកុម្ម៉ង់ចាប់ពី $១០+` 
+              {isKhmer
+                ? `🛵 ដឹកជញ្ជូនរហ័សទូទាំងភ្នំពេញ (២០-៣០ នាទី) • ដឹកឥតគិតថ្លៃសម្រាប់ការកុម្ម៉ង់ចាប់ពី $១០+`
                 : `🛵 Fast 20-30m City Delivery • Free Delivery on orders $10.00+`}
             </span>
           </div>
@@ -510,14 +511,14 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
           {/* Desktop Center Navigation Capsule (Shown on >= 1280px desktops) */}
           <nav className="hidden xl:flex items-center gap-1 p-1 rounded-2xl bg-slate-100 border border-slate-200 backdrop-blur-md shrink-0">
-            <a 
-              href="#menu" 
+            <a
+              href="#menu"
               className="px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 hover:text-slate-900 hover:bg-white transition-all cursor-pointer shadow-xs"
             >
               {isKhmer ? 'ម៉ឺនុយកាហ្វេ' : 'Menu'}
             </a>
-            <a 
-              href="#promos" 
+            <a
+              href="#promos"
               className="px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 hover:text-slate-900 hover:bg-white transition-all cursor-pointer shadow-xs"
             >
               {isKhmer ? 'ប្រូម៉ូសិន' : 'Offers'}
@@ -530,14 +531,14 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               <Clock className="w-3.5 h-3.5 text-emerald-600" />
               <span>{isKhmer ? 'តាមដានការកុម្ម៉ង់' : 'Track Order'}</span>
             </button>
-            <a 
-              href="#roastery" 
+            <a
+              href="#roastery"
               className="px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 hover:text-slate-900 hover:bg-white transition-all cursor-pointer"
             >
               {isKhmer ? 'រោងកាហ្វេ' : 'Roastery'}
             </a>
-            <a 
-              href="#locations" 
+            <a
+              href="#locations"
               className="px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 hover:text-slate-900 hover:bg-white transition-all cursor-pointer"
             >
               {isKhmer ? 'សាខាហាង' : 'Locations'}
@@ -646,8 +647,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <span className="truncate">
-              {isKhmer 
-                ? `ការកុម្ម៉ង់ #${latestPlacedOrder.orderNumber || latestPlacedOrder.id} ទទួលបានជោគជ័យ! ($${Number(latestPlacedOrder.total || latestPlacedOrder.grandTotal || 0).toFixed(2)})` 
+              {isKhmer
+                ? `ការកុម្ម៉ង់ #${latestPlacedOrder.orderNumber || latestPlacedOrder.id} ទទួលបានជោគជ័យ! ($${Number(latestPlacedOrder.total || latestPlacedOrder.grandTotal || 0).toFixed(2)})`
                 : `Order #${latestPlacedOrder.orderNumber || latestPlacedOrder.id} placed successfully! ($${Number(latestPlacedOrder.total || latestPlacedOrder.grandTotal || 0).toFixed(2)})`}
             </span>
           </div>
@@ -678,33 +679,33 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       {isMobileNavOpen && (
         <div className="xl:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200/80 p-5 space-y-4 font-bold text-xs text-slate-700 shadow-xl animate-fade-in">
           <div className="grid grid-cols-2 gap-2 text-slate-700">
-            <a 
-              href="#menu" 
-              onClick={() => setIsMobileNavOpen(false)} 
+            <a
+              href="#menu"
+              onClick={() => setIsMobileNavOpen(false)}
               className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
             >
               <Coffee className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'ម៉ឺនុយកាហ្វេ' : 'Explore Menu'}</span>
             </a>
-            <a 
-              href="#promos" 
-              onClick={() => setIsMobileNavOpen(false)} 
+            <a
+              href="#promos"
+              onClick={() => setIsMobileNavOpen(false)}
               className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
             >
               <Tag className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'ប្រូម៉ូសិន' : 'Offers'}</span>
             </a>
-            <a 
-              href="#roastery" 
-              onClick={() => setIsMobileNavOpen(false)} 
+            <a
+              href="#roastery"
+              onClick={() => setIsMobileNavOpen(false)}
               className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
             >
               <Sparkles className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'រោងកាហ្វេ' : 'Our Roastery'}</span>
             </a>
-            <a 
-              href="#locations" 
-              onClick={() => setIsMobileNavOpen(false)} 
+            <a
+              href="#locations"
+              onClick={() => setIsMobileNavOpen(false)}
               className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
             >
               <Store className="w-4 h-4 text-amber-600" />
@@ -820,8 +821,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             </h2>
 
             <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal animate-hero-fade-up-3">
-              {isKhmer 
-                ? 'រសជាតិកាហ្វេពិតៗ ចម្រាញ់ចេញពីគ្រាប់កាហ្វេ Ethiopia Guji និង Mondulkiri លីងផ្ទាល់ក្នុងបរិមាណតិចៗ ដើម្បីរក្សាគុណភាពខ្ពស់បំផុត និងដឹកជញ្ជូនរហ័សទូទាំងភ្នំពេញ។' 
+              {isKhmer
+                ? 'រសជាតិកាហ្វេពិតៗ ចម្រាញ់ចេញពីគ្រាប់កាហ្វេ Ethiopia Guji និង Mondulkiri លីងផ្ទាល់ក្នុងបរិមាណតិចៗ ដើម្បីរក្សាគុណភាពខ្ពស់បំផុត និងដឹកជញ្ជូនរហ័សទូទាំងភ្នំពេញ។'
                 : 'Single-origin beans ethically sourced from Ethiopian highlands and Mondulkiri, batch-roasted daily in Phnom Penh and handcrafted by artisan baristas.'}
             </p>
 
@@ -870,7 +871,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 className="w-full h-80 sm:h-96 object-cover group-hover:scale-108 transition duration-700 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/15 to-transparent" />
-              
+
               {/* Floating Badge */}
               <div className="absolute top-4 left-4 p-2 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 text-xs font-bold text-slate-800 flex items-center gap-1.5 shadow-md animate-badge-bounce hover:scale-105 transition-transform select-none">
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500 animate-pulse" />
@@ -996,11 +997,10 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             <button
               type="button"
               onClick={() => setFulfillmentMode('DELIVERY')}
-              className={`py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer active:scale-95 ${
-                fulfillmentMode === 'DELIVERY'
+              className={`py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer active:scale-95 ${fulfillmentMode === 'DELIVERY'
                   ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 scale-[1.02]'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-              }`}
+                }`}
             >
               <Bike className="w-4 h-4" />
               <span>{isKhmer ? 'ដឹកជញ្ជូន (Delivery)' : 'Delivery'}</span>
@@ -1009,11 +1009,10 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             <button
               type="button"
               onClick={() => setFulfillmentMode('PICKUP')}
-              className={`py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer active:scale-95 ${
-                fulfillmentMode === 'PICKUP'
+              className={`py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer active:scale-95 ${fulfillmentMode === 'PICKUP'
                   ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 scale-[1.02]'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-              }`}
+                }`}
             >
               <Store className="w-4 h-4" />
               <span>{isKhmer ? 'ទៅយកនៅហាង (Pick-up)' : 'Pick-up'}</span>
@@ -1021,7 +1020,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
           </div>
 
           {/* Fulfillment Sub-Detail Strip */}
-          <div 
+          <div
             key={fulfillmentMode}
             className="mt-4 pt-3 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs animate-tab-slide"
           >
@@ -1094,28 +1093,26 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             const count = cat.id === 'ALL'
               ? products.length
               : products.filter((p) => {
-                  if (p.category === cat.id || p.categoryId === cat.id || p.category === cat.name) return true;
-                  if (cat.id === 'Aroma Signatures' && (p.category === 'Aroma Signatures' || p.category === 'Tube Signatures')) return true;
-                  if (cat.id === 'Macchiato' && (p.category === 'Macchiato' || p.category === 'Machiato')) return true;
-                  return false;
-                }).length;
+                if (p.category === cat.id || p.categoryId === cat.id || p.category === cat.name) return true;
+                if (cat.id === 'Aroma Signatures' && (p.category === 'Aroma Signatures' || p.category === 'Tube Signatures')) return true;
+                if (cat.id === 'Macchiato' && (p.category === 'Macchiato' || p.category === 'Machiato')) return true;
+                return false;
+              }).length;
 
             return (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`py-2 px-4 rounded-2xl font-bold text-xs whitespace-nowrap flex items-center gap-2 transition-all duration-300 cursor-pointer shrink-0 hover:scale-105 active:scale-95 ${
-                  isSelected
+                className={`py-2 px-4 rounded-2xl font-bold text-xs whitespace-nowrap flex items-center gap-2 transition-all duration-300 cursor-pointer shrink-0 hover:scale-105 active:scale-95 ${isSelected
                     ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 font-black scale-[1.03]'
                     : 'bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-emerald-300 shadow-xs'
-                }`}
+                  }`}
               >
                 <Icon className={`w-3.5 h-3.5 transition-transform duration-300 ${isSelected ? 'scale-110' : ''}`} />
                 <span>{isKhmer ? cat.nameKm : cat.name}</span>
-                <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full transition-colors duration-200 ${
-                  isSelected ? 'bg-emerald-800 text-white font-bold' : 'bg-slate-100 text-slate-600'
-                }`}>
+                <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full transition-colors duration-200 ${isSelected ? 'bg-emerald-800 text-white font-bold' : 'bg-slate-100 text-slate-600'
+                  }`}>
                   {count}
                 </span>
               </button>
@@ -1142,7 +1139,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             </button>
           </div>
         ) : (
-          <div 
+          <div
             key={`${selectedCategory}-${searchQuery}`}
             className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6"
           >
@@ -1156,9 +1153,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 <div
                   key={product.id}
                   style={{ animationDelay: staggerDelay }}
-                  className={`animate-card-in rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between group hover:border-emerald-400 hover:-translate-y-2 hover:shadow-2xl transition-all duration-300 ease-out shadow-xs card-shine-hover ${
-                    isOutOfStock ? 'opacity-70 grayscale-20' : ''
-                  }`}
+                  className={`animate-card-in rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between group hover:border-emerald-400 hover:-translate-y-2 hover:shadow-2xl transition-all duration-300 ease-out shadow-xs card-shine-hover ${isOutOfStock ? 'opacity-70 grayscale-20' : ''
+                    }`}
                 >
                   {/* Image Container */}
                   <div className="relative h-36 sm:h-44 md:h-48 w-full overflow-hidden bg-slate-50 flex items-center justify-center shrink-0">
@@ -1260,8 +1256,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               <span>{isKhmer ? 'រឿងរ៉ាវរោងកាហ្វេ' : 'The Roasting Philosophy'}</span>
             </span>
             <h3 className="text-2xl sm:text-4xl font-black text-stone-900 tracking-tight leading-tight">
-              {isKhmer 
-                ? 'ពីចំការកាហ្វេរហូតដល់កែវរបស់អ្នក' 
+              {isKhmer
+                ? 'ពីចំការកាហ្វេរហូតដល់កែវរបស់អ្នក'
                 : 'From Farm to Your Cup, Handcrafted with Passion.'}
             </h3>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -1348,7 +1344,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       ────────────────────────────────────────────────────────────── */}
       <section className="pt-16 pb-6 px-4 sm:px-8 bg-white border-t border-slate-200">
         <div className="max-w-7xl mx-auto space-y-12">
-          
+
           {/* 8A. DYNAMIC ROASTERY & MOMENTS SLIDESHOW (Only rendered when dynamic slides exist) */}
           {footerSlides && footerSlides.length > 0 && footerSlides[footerSlideIndex] && (
             <div className="space-y-4">
@@ -1390,7 +1386,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               </div>
 
               {/* Main Interactive Slide Display */}
-              <div 
+              <div
                 className="relative w-full h-[360px] sm:h-[420px] md:h-[480px] rounded-3xl overflow-hidden border border-slate-200 shadow-xl group select-none"
                 onMouseEnter={() => setIsFooterSlideHovered(true)}
                 onMouseLeave={() => setIsFooterSlideHovered(false)}
@@ -1399,9 +1395,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 {footerSlides.map((slide, idx) => (
                   <div
                     key={slide.id || idx}
-                    className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                      idx === footerSlideIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                    }`}
+                    className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${idx === footerSlideIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                      }`}
                   >
                     <img
                       src={slide.image}
@@ -1487,11 +1482,10 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                         key={dotIdx}
                         type="button"
                         onClick={() => setFooterSlideIndex(dotIdx)}
-                        className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                          dotIdx === footerSlideIndex 
-                            ? 'w-8 bg-amber-500 shadow-md shadow-amber-500/50' 
+                        className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${dotIdx === footerSlideIndex
+                            ? 'w-8 bg-amber-500 shadow-md shadow-amber-500/50'
                             : 'w-2 bg-slate-400 hover:bg-slate-200'
-                        }`}
+                          }`}
                         title={`Slide ${dotIdx + 1}`}
                       />
                     ))}
@@ -1507,13 +1501,13 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               {(appFooterConfig?.tickerItems && appFooterConfig.tickerItems.length > 0
                 ? appFooterConfig.tickerItems
                 : [
-                    { id: '1', icon: '☕', text: 'Fresh Micro-Batch Roasted Daily in BKK1', textKm: 'កាហ្វេលីងថ្មីៗប្រចាំថ្ងៃនៅបឹងកេងកង ១', color: 'text-amber-700' },
-                    { id: '2', icon: '🛵', text: '20-30m Express Phnom Penh Delivery', textKm: 'ដឹកជញ្ជូនរហ័ស ២០-៣០ នាទីក្នុងភ្នំពេញ', color: 'text-emerald-700' },
-                    { id: '3', icon: '⚡', text: 'Instant NBC Bakong KHQR Checkout', textKm: 'ទូទាត់ប្រាក់ភ្លាមៗតាមបាគង KHQR', color: 'text-sky-700' },
-                    { id: '4', icon: '🥐', text: 'French Normandy Butter Pastries Baked 6:30 AM', textKm: 'នំ Croissant ប័រធម្មជាតិដុតក្តៅៗ ៦:៣០ ព្រឹក', color: 'text-amber-800' },
-                    { id: '5', icon: '⭐', text: 'Earn 1 VIP Point per $1 with Aroma Club', textKm: 'សន្សំ ១ ពិន្ទុរាល់ចំណាយ ១ ដុល្លារ', color: 'text-purple-700' },
-                    { id: '6', icon: '🌾', text: '100% Single Origin Arabica Beans', textKm: 'គ្រាប់កាហ្វេអារ៉ាប៊ីកាគុណភាពខ្ពស់ 100%', color: 'text-emerald-800' }
-                  ]
+                  { id: '1', icon: '☕', text: 'Fresh Micro-Batch Roasted Daily in BKK1', textKm: 'កាហ្វេលីងថ្មីៗប្រចាំថ្ងៃនៅបឹងកេងកង ១', color: 'text-amber-700' },
+                  { id: '2', icon: '🛵', text: '20-30m Express Phnom Penh Delivery', textKm: 'ដឹកជញ្ជូនរហ័ស ២០-៣០ នាទីក្នុងភ្នំពេញ', color: 'text-emerald-700' },
+                  { id: '3', icon: '⚡', text: 'Instant NBC Bakong KHQR Checkout', textKm: 'ទូទាត់ប្រាក់ភ្លាមៗតាមបាគង KHQR', color: 'text-sky-700' },
+                  { id: '4', icon: '🥐', text: 'French Normandy Butter Pastries Baked 6:30 AM', textKm: 'នំ Croissant ប័រធម្មជាតិដុតក្តៅៗ ៦:៣០ ព្រឹក', color: 'text-amber-800' },
+                  { id: '5', icon: '⭐', text: 'Earn 1 VIP Point per $1 with Aroma Club', textKm: 'សន្សំ ១ ពិន្ទុរាល់ចំណាយ ១ ដុល្លារ', color: 'text-purple-700' },
+                  { id: '6', icon: '🌾', text: '100% Single Origin Arabica Beans', textKm: 'គ្រាប់កាហ្វេអារ៉ាប៊ីកាគុណភាពខ្ពស់ 100%', color: 'text-emerald-800' }
+                ]
               ).map((item, idx) => (
                 <React.Fragment key={item.id || idx}>
                   <span className={`flex items-center gap-2 ${item.color || 'text-amber-700'}`}>
@@ -1540,7 +1534,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 </div>
               </div>
               <p className="text-slate-600 leading-relaxed text-[11px]">
-                {isKhmer 
+                {isKhmer
                   ? (appFooterConfig?.aboutKm || 'រោងម៉ាស៊ីនកាហ្វេសិល្បៈ និងហាងកាហ្វេពិសេសនៅរាជធានីភ្នំពេញ ផ្តល់ជូននូវរសជាតិកាហ្វេពិតៗ ឆុងស្រស់ៗ និងនំប៉័ងដុតរាល់ព្រឹក។')
                   : (appFooterConfig?.aboutEn || 'Specialty coffee roastery and artisan bakery in Phnom Penh, crafting direct farm-to-cup coffee and authentic French pastries.')}
               </p>
@@ -1558,8 +1552,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-sky-600 shrink-0" />
                   <span className="text-[11px] font-mono text-emerald-700 font-bold">
-                    {isKhmer 
-                      ? (appFooterConfig?.openingHoursKm || appFooterConfig?.openingHours || 'បើកជារៀងរាល់ថ្ងៃ: ៦:៣០ ព្រឹក - ៩:០០ យប់') 
+                    {isKhmer
+                      ? (appFooterConfig?.openingHoursKm || appFooterConfig?.openingHours || 'បើកជារៀងរាល់ថ្ងៃ: ៦:៣០ ព្រឹក - ៩:០០ យប់')
                       : (appFooterConfig?.openingHours || 'Open Daily: 6:30 AM - 9:00 PM')}
                   </span>
                 </div>
@@ -1626,14 +1620,14 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                   { id: 5, url: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=300&q=80', label: 'Pour Over' },
                   { id: 6, url: 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=300&q=80', label: 'Cafe Ambience' }
                 ].map((photo) => (
-                  <div 
+                  <div
                     key={photo.id}
                     className="relative aspect-square rounded-xl overflow-hidden group/pic border border-slate-200 bg-slate-100 shadow-xs"
                   >
-                    <img 
-                      src={photo.url} 
+                    <img
+                      src={photo.url}
                       alt={photo.label}
-                      className="w-full h-full object-cover group-hover/pic:scale-115 transition-transform duration-500" 
+                      className="w-full h-full object-cover group-hover/pic:scale-115 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-slate-950/30 opacity-0 group-hover/pic:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-bold">
                       <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
@@ -1652,8 +1646,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 {isKhmer ? 'សមាជិក AROMA VIP CLUB' : 'Join Coffee Club'}
               </h4>
               <p className="text-[11px] text-slate-600 leading-relaxed">
-                {isKhmer 
-                  ? 'ចុះឈ្មោះដើម្បីទទួលបាន 50 ពិន្ទុភ្លាមៗ ព្រមទាំងការជូនដំណឹងអំពីប្រូម៉ូសិន និងគ្រាប់កាហ្វេពិសេសថ្មីៗ។' 
+                {isKhmer
+                  ? 'ចុះឈ្មោះដើម្បីទទួលបាន 50 ពិន្ទុភ្លាមៗ ព្រមទាំងការជូនដំណឹងអំពីប្រូម៉ូសិន និងគ្រាប់កាហ្វេពិសេសថ្មីៗ។'
                   : 'Subscribe for 50 bonus reward points, exclusive secret menu tastings, and member flash drops.'}
               </p>
 
@@ -1920,7 +1914,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       ────────────────────────────────────────────────────────────── */}
       {isBranchModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in font-sans">
-          <div 
+          <div
             className="relative w-full max-w-lg bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5 animate-modal-pop"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1958,11 +1952,10 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                       setFulfillmentMode('PICKUP');
                       setIsBranchModalOpen(false);
                     }}
-                    className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                      isSelected
+                    className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${isSelected
                         ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400/20 shadow-sm'
                         : 'bg-slate-50/70 border-slate-200 hover:border-slate-300 hover:bg-white'
-                    }`}
+                      }`}
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
@@ -1992,11 +1985,10 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                       </span>
                       <button
                         type="button"
-                        className={`mt-2 py-1.5 px-3 rounded-xl text-xs font-bold transition ${
-                          isSelected
+                        className={`mt-2 py-1.5 px-3 rounded-xl text-xs font-bold transition ${isSelected
                             ? 'bg-amber-500 text-white shadow-xs'
                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                        }`}
+                          }`}
                       >
                         {isSelected ? '✓ Selected' : 'Choose'}
                       </button>
@@ -2014,7 +2006,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       ────────────────────────────────────────────────────────────── */}
       {isAddressModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in font-sans">
-          <div 
+          <div
             className="relative w-full max-w-lg bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5 animate-modal-pop"
             onClick={(e) => e.stopPropagation()}
           >
@@ -2072,11 +2064,10 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                       setFulfillmentMode('DELIVERY');
                       setIsAddressModalOpen(false);
                     }}
-                    className={`py-1.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer ${
-                      selectedDistrictFilter === d
+                    className={`py-1.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer ${selectedDistrictFilter === d
                         ? 'bg-amber-500 text-white font-black shadow-xs'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
-                    }`}
+                      }`}
                   >
                     {d}
                   </button>
