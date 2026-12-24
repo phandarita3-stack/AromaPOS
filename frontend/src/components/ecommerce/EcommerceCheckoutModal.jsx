@@ -324,27 +324,119 @@ export const EcommerceCheckoutModal = ({
           </div>
         )}
         {flowState === 'UNCONFIRMED' && (
-          <div className="p-6 space-y-4">
-            <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="font-semibold text-rose-900 mb-1">
-                    {isKhmer ? 'មិនអាចបញ្ជាក់ការកម្ម៉ង់បានទេ' : 'Order Confirmation Failed'}
-                  </h4>
-                  <p className="text-sm text-rose-700">
-                    {isKhmer
-                      ? 'មានបញ្ហាក្នុងការភ្ជាប់ទៅកាន់សេវាកម្ម។ សូមពិនិត្យមើលការតភ្ជាប់អ៊ីនធឺណិតរបស់អ្នក ឬទាក់ទងហាង។'
-                      : 'Unable to connect to the server. Please check your internet connection or contact the store.'}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setFlowState('PAYMENT')}
-                    className="mt-3 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-lg transition"
-                  >
-                    {isKhmer ? 'ព្យាយាមម្តងទៀត' : 'Try Again'}
-                  </button>
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+            {/* Order Summary as Invoice Style */}
+            <div className="bg-white border-2 border-rose-200 rounded-xl overflow-hidden">
+              {/* Header */}
+              <div className="bg-rose-50 border-b border-rose-200 p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-lg font-black text-rose-900">
+                      {isKhmer ? 'សេចក្តីសង្ខេបការកម្ម៉ង់' : 'Order Summary'}
+                    </h3>
+                    <p className="text-xs text-rose-600 mt-1">
+                      {isKhmer ? 'ការកម្ម៉ង់មិនទាន់បញ្ជាក់' : 'Order Not Confirmed Yet'}
+                    </p>
+                  </div>
+                  <FileText className="w-8 h-8 text-rose-600" />
                 </div>
+              </div>
+
+              {/* Order Items */}
+              <div className="p-4 space-y-3">
+                <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                  {isKhmer ? 'ទំនិញ' : 'Items'}
+                </div>
+                {orderData.items.map((item, idx) => (
+                  <div key={idx} className="flex justify-between items-start text-sm border-b border-slate-100 pb-2">
+                    <div className="flex-1">
+                      <p className="font-semibold text-slate-900">{item.name}</p>
+                      {item.specialNote && (
+                        <p className="text-xs text-slate-500 mt-0.5">{item.specialNote}</p>
+                      )}
+                    </div>
+                    <div className="text-right ml-3">
+                      <p className="font-semibold text-slate-900">
+                        ${item.total.toFixed(2)}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {item.quantity} × ${item.unitPrice.toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+
+                {/* Totals */}
+                <div className="pt-3 space-y-2 border-t-2 border-slate-200">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-slate-600">{isKhmer ? 'សរុបរង' : 'Subtotal'}</span>
+                    <span className="font-semibold">${orderData.subtotal.toFixed(2)}</span>
+                  </div>
+                  {orderData.deliveryFee > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-slate-600">{isKhmer ? 'ថ្លៃដឹកជញ្ជូន' : 'Delivery Fee'}</span>
+                      <span className="font-semibold">${orderData.deliveryFee.toFixed(2)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-base font-black pt-2 border-t border-slate-200">
+                    <span className="text-slate-900">{isKhmer ? 'សរុបសរុប' : 'Total'}</span>
+                    <span className="text-emerald-700">${orderData.grandTotal.toFixed(2)}</span>
+                  </div>
+                </div>
+
+                {/* Customer Info */}
+                <div className="pt-3 border-t border-slate-200 space-y-2 text-sm">
+                  <div className="flex items-center gap-2 text-slate-600">
+                    <User className="w-4 h-4" />
+                    <span>{orderData.customerName}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-slate-600">
+                    <Phone className="w-4 h-4" />
+                    <span>{orderData.customerPhone}</span>
+                  </div>
+                  {orderData.orderType === 'DELIVERY' && (
+                    <div className="flex items-start gap-2 text-slate-600">
+                      <MapPin className="w-4 h-4 mt-0.5" />
+                      <span className="flex-1">{orderData.deliveryAddress}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Error Message */}
+                <div className="mt-4 p-3 bg-rose-50 border border-rose-200 rounded-lg">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <p className="text-sm font-semibold text-rose-900 mb-1">
+                        {isKhmer ? 'មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេ' : 'Unable to connect to server'}
+                      </p>
+                      <p className="text-xs text-rose-700">
+                        {isKhmer
+                          ? 'សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិតរបស់អ្នក ឬទាក់ទងហាង។'
+                          : 'Please check your internet connection or contact the store.'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="p-4 bg-slate-50 border-t border-slate-200 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFlowState('PAYMENT')}
+                  className="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  {isKhmer ? 'ព្យាយាមម្តងទៀត' : 'Try Again'}
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-xl transition"
+                >
+                  {isKhmer ? 'បិទ' : 'Close'}
+                </button>
               </div>
             </div>
           </div>
