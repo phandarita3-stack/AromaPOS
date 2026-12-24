@@ -15,6 +15,11 @@ public class SpaForwardController {
     private static final String SPA_ROUTES =
             "{page:dashboard|admin|pos|login|staff|customer|shop|privacy|terms|app|driver|track}";
 
+    @GetMapping("/favicon.ico")
+    public String forwardFavicon() {
+        return "forward:/favicon.svg";
+    }
+
     @GetMapping({"/" + SPA_ROUTES, "/" + SPA_ROUTES + "/"})
     public String forwardSpaPage(@PathVariable String page) {
         return "forward:/" + page + "/index.html";

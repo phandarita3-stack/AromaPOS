@@ -144,6 +144,10 @@ class SoundService {
     coinOsc.stop(now + coinDelay + 0.2);
   }
 
+  playKaChing() {
+    this.playCashRegisterSound();
+  }
+
   /**
    * Harmonious Payment Success Chime
    * Ascending high-tone crystal chime chord (C6 -> E6 -> G6 -> C7).

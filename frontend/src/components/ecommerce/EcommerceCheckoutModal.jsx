@@ -45,6 +45,11 @@ export const EcommerceCheckoutModal = ({
   const { isKhmer } = useLanguage();
   const { storeInfo } = useApp();
   const currencyRate = storeInfo?.currencyRate || 4100;
+  const receiptItems = Array.isArray(orderData?.items)
+    ? orderData.items
+    : Array.isArray(orderData?.cartItems)
+      ? orderData.cartItems
+      : [];
 
   // Modal Flow Stages: 'PAYMENT' -> 'PROCESSING' -> 'SUCCESS'
   const [flowState, setFlowState] = useState('PAYMENT');
@@ -347,7 +352,7 @@ export const EcommerceCheckoutModal = ({
                 <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
                   {isKhmer ? 'ទំនិញ' : 'Items'}
                 </div>
-                {orderData.items.map((item, idx) => (
+                {receiptItems.map((item, idx) => (
                   <div key={idx} className="flex justify-between items-start text-sm border-b border-slate-100 pb-2">
                     <div className="flex-1">
                       <p className="font-semibold text-slate-900">{item.name}</p>
@@ -357,10 +362,10 @@ export const EcommerceCheckoutModal = ({
                     </div>
                     <div className="text-right ml-3">
                       <p className="font-semibold text-slate-900">
-                        ${item.total.toFixed(2)}
+                        ${Number(item.total ?? item.totalPrice ?? 0).toFixed(2)}
                       </p>
                       <p className="text-xs text-slate-500">
-                        {item.quantity} × ${item.unitPrice.toFixed(2)}
+                        {item.quantity} × ${Number(item.unitPrice ?? 0).toFixed(2)}
                       </p>
                     </div>
                   </div>
