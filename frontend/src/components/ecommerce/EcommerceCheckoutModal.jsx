@@ -225,10 +225,12 @@ export const EcommerceCheckoutModal = ({
 
       // Auto-open invoice modal if callback provided (parent will close this modal)
       if (onOpenInvoiceModal && confirmedOrderResult) {
+        // Show success message first, then open invoice
+        setFlowState('SUCCESS');
         setTimeout(() => {
           onClose();
           onOpenInvoiceModal(confirmedOrderResult);
-        }, 800);
+        }, 1500); // Increased delay to show success state
         return;
       }
 

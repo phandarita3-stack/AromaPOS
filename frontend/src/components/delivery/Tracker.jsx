@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bike, CheckCircle2, Navigation } from 'lucide-react';
+import { Bike, CheckCircle2, Navigation, MapPin, ExternalLink } from 'lucide-react';
 import { getStoredToken } from '../../services/api';
 import { watchDriver } from './watchDriver.js';
 import { useLanguage } from '../../context/LanguageContext';
@@ -38,36 +38,119 @@ function PositionMap({ latitude, longitude, accuracy }) {
   const container = useRef(null);
   const view = useRef(null);
   const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+
     import('leaflet').then(module => {
       if (cancelled) return;
       const L = module.default || module;
       const point = [latitude, longitude];
+
       if (!view.current) {
-        const map = L.map(container.current, { scrollWheelZoom: false }).setView(point, 16);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
-        }).addTo(map).on('tileerror', () => setFailed(true));
-        const ring = L.circle(point, { color: '#047857', weight: 1, fillOpacity: 0.08 }).addTo(map);
-        const dot = L.circleMarker(point, { radius: 9, color: '#fff', fillColor: '#047857', fillOpacity: 1 }).addTo(map);
-        view.current = { map, ring, dot };
+        try {
+          const map = L.map(container.current, { scrollWheelZoom: false }).setView(point, 16);
+
+          // Try multiple tile providers as fallbacks
+          const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+          }).addTo(map);
+
+          // Handle tile loading errors
+          tileLayer.on('tileerror', () => {
+            console.warn('OpenStreetMap tiles failed, trying fallback...');
+            // Try alternative tile server
+            L.tileLayer('https://tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+          });
+
+          tileLayer.on('loading', () => setLoading(true));
+          tileLayer.on('load', () => setLoading(false));
+
+          const ring = L.circle(point, {
+            color: '#047857',
+            weight: 2,
+            fillOpacity: 0.1,
+            radius: accuracy || 50
+          }).addTo(map);
+
+          const dot = L.circleMarker(point, {
+            radius: 10,
+            color: '#fff',
+            weight: 3,
+            fillColor: '#047857',
+            fillOpacity: 1
+          }).addTo(map);
+
+          view.current = { map, ring, dot };
+        } catch (error) {
+          console.error('Map initialization failed:', error);
+          setFailed(true);
+          setLoading(false);
+        }
+      } else {
+        const { map, ring, dot } = view.current;
+        ring.setLatLng(point).setRadius(accuracy || 50);
+        dot.setLatLng(point);
+        if (!map.getBounds().pad(-0.15).contains(point)) map.panTo(point);
       }
-      const { map, ring, dot } = view.current;
-      ring.setLatLng(point).setRadius(accuracy || 0);
-      dot.setLatLng(point);
-      if (!map.getBounds().pad(-0.15).contains(point)) map.panTo(point);
-    }).catch(() => { if (!cancelled) setFailed(true); });
+      setLoading(false);
+    }).catch((error) => {
+      if (!cancelled) {
+        console.error('Leaflet load failed:', error);
+        setFailed(true);
+        setLoading(false);
+      }
+    });
+
     return () => { cancelled = true; };
   }, [latitude, longitude, accuracy]);
+
   useEffect(() => () => {
     view.current?.map.remove();
     view.current = null;
   }, []);
-  return <>
-    <div ref={container} className="relative z-0 h-64 w-full rounded-xl bg-slate-100" />
-    {failed && <p className="text-sm">{latitude.toFixed(5)}, {longitude.toFixed(5)}</p>}
-  </>;
+
+  return (
+    <div className="relative">
+      <div ref={container} className="relative z-0 h-64 w-full rounded-xl bg-slate-100 overflow-hidden" />
+      {loading && !failed && (
+        <div className="absolute inset-0 flex items-center justify-center bg-slate-100/80 rounded-xl">
+          <div className="flex flex-col items-center gap-2">
+            <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-sm text-slate-600">Loading map...</p>
+          </div>
+        </div>
+      )}
+      {failed && (
+        <div className="mt-3 p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+          <div className="flex items-start gap-3">
+            <MapPin className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-emerald-900 mb-1">Driver Location</p>
+              <p className="text-sm text-emerald-700 font-mono">
+                {latitude.toFixed(6)}, {longitude.toFixed(6)}
+              </p>
+              <a
+                href={`https://www.google.com/maps?q=${latitude},${longitude}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 mt-2 text-sm text-emerald-600 hover:text-emerald-700 font-semibold"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Open in Google Maps
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function Tracker({ orderId, accessKey, admin = false, driver = false, onSnapshot, fallback }) {
@@ -123,7 +206,7 @@ function Session({ orderId, accessKey, admin, driver, onSnapshot, fallback }) {
       if (watcher.current !== null) {
         clear();
         setSharing(false);
-        request('/pause').catch(() => {});
+        request('/pause').catch(() => { });
       }
     };
     window.addEventListener('pagehide', leave);
@@ -180,7 +263,7 @@ function Session({ orderId, accessKey, admin, driver, onSnapshot, fallback }) {
       clear();
       setSharing(false);
       setError(reason);
-      if (reason !== 'invalid') request('/pause').catch(() => {});
+      if (reason !== 'invalid') request('/pause').catch(() => { });
     };
     const send = async position => {
       if (generation.current !== current || pending.current || Date.now() - sentAt < 3000) return;
