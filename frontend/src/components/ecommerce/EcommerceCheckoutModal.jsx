@@ -239,6 +239,15 @@ export const EcommerceCheckoutModal = ({
     } catch (error) {
       console.error('❌ Order placement failed:', error);
       setFlowState('UNCONFIRMED');
+      setProcessingStep(0); // Reset processing animation
+
+      // Show more helpful error message in console
+      if (error.message) {
+        console.error('Error details:', error.message);
+      }
+      if (error.response) {
+        console.error('Server response:', error.response);
+      }
       return;
     }
 
@@ -308,11 +317,38 @@ export const EcommerceCheckoutModal = ({
         {/* =========================================================================
             STAGE 1: PAYMENT METHOD SELECTION & BAKONG KHQR SCANNING
            ========================================================================= */}
-        {flowState === 'PROCESSING' && <p role="status" className="p-6">{isKhmer ? 'កំពុងបញ្ជាក់ការកម្ម៉ង់…' : 'Confirming order…'}</p>}
-        {flowState === 'UNCONFIRMED' && <p role="alert" className="p-6 text-rose-800">
-          {isKhmer ? 'មិនអាចបញ្ជាក់ការកម្ម៉ង់បានទេ។ សូមទាក់ទងហាងមុននឹងបង់ប្រាក់ម្ដងទៀត។' :
-            'Order confirmation unavailable. Check with the store before placing the order or paying again.'}
-        </p>}
+        {flowState === 'PROCESSING' && (
+          <div className="p-6 flex flex-col items-center gap-3">
+            <div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+            <p role="status" className="text-sm text-slate-600">{isKhmer ? 'កំពុងបញ្ជាក់ការកម្ម៉ង់…' : 'Confirming your order...'}</p>
+          </div>
+        )}
+        {flowState === 'UNCONFIRMED' && (
+          <div className="p-6 space-y-4">
+            <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                <div>
+                  <h4 className="font-semibold text-rose-900 mb-1">
+                    {isKhmer ? 'មិនអាចបញ្ជាក់ការកម្ម៉ង់បានទេ' : 'Order Confirmation Failed'}
+                  </h4>
+                  <p className="text-sm text-rose-700">
+                    {isKhmer
+                      ? 'មានបញ្ហាក្នុងការភ្ជាប់ទៅកាន់សេវាកម្ម។ សូមពិនិត្យមើលការតភ្ជាប់អ៊ីនធឺណិតរបស់អ្នក ឬទាក់ទងហាង។'
+                      : 'Unable to connect to the server. Please check your internet connection or contact the store.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setFlowState('PAYMENT')}
+                    className="mt-3 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-lg transition"
+                  >
+                    {isKhmer ? 'ព្យាយាមម្តងទៀត' : 'Try Again'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
         {flowState === 'PAYMENT' && (
           <>
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-slate-800 bg-white">
