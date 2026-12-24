@@ -1,5 +1,5 @@
 [phases.setup]
-nixPkgs = ['maven', 'nodejs_20']
+nixPkgs = ['jdk21', 'nodejs_20']
 
 [phases.install]
 cmds = [
@@ -10,7 +10,7 @@ cmds = [
 cmds = [
   'cd frontend && npm run build:static',
   'ls -la demo/src/main/resources/static/ || echo "Static folder not found"',
-  'cd demo && chmod +x mvnw && ./mvnw clean package -DskipTests',
+  'cd demo && chmod +x mvnw && ./mvnw clean package -DskipTests -Dmaven.test.skip=true',
   'ls -la demo/target/*.jar'
 ]
 
