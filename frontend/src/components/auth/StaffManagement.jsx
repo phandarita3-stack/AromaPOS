@@ -254,12 +254,12 @@ export const StaffManagement = () => {
       if (roleFilter !== 'ALL' && (staff.role || '').toUpperCase() !== roleFilter.toUpperCase()) return false;
       if (statusFilter !== 'ALL' && (staff.status || 'ACTIVE').toUpperCase() !== statusFilter.toUpperCase()) return false;
       if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
+        const q = searchQuery.trim().toLowerCase();
         const matchName = staff.name?.toLowerCase().includes(q);
         const matchEmail = staff.email?.toLowerCase().includes(q);
-        const matchPhone = staff.phone?.toLowerCase().includes(q);
+        const matchPhone = String(staff.phone ?? '').toLowerCase().includes(q);
         const matchRole = staff.role?.toLowerCase().includes(q);
-        const matchId = staff.id?.toLowerCase().includes(q);
+        const matchId = String(staff.id ?? '').toLowerCase().includes(q);
         return matchName || matchEmail || matchPhone || matchRole || matchId;
       }
       return true;
@@ -510,7 +510,7 @@ export const StaffManagement = () => {
   ];
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 bg-slate-50 select-none">
+    <div className="flex-1 min-w-0 overflow-y-auto p-3 sm:p-6 lg:p-8 space-y-6 bg-slate-50 select-none">
       {/* ─────────────────────────────────────────────────────────────
           1. CLEAN PAGE HEADER & PRIMARY ACTION
       ────────────────────────────────────────────────────────────── */}
@@ -521,15 +521,13 @@ export const StaffManagement = () => {
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-              <span>{isKhmer ? 'ការគ្រប់គ្រងបុគ្គលិក និងសិទ្ធិប្រើប្រាស់' : 'Staff & Access Control'}</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-mono">
-                RBAC
-              </span>
+              <span>{isKhmer ? 'ការគ្រប់គ្រងបុគ្គលិក និងសិទ្ធិប្រើប្រាស់' : 'Staff & roles'}</span>
+
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
               {isKhmer 
                 ? 'គ្រប់គ្រងគណនីបុគ្គលិក កម្រិតសិទ្ធិតាមតួនាទី លេខកូដ PIN និងសវនកម្មសុវត្ថិភាព' 
-                : 'Configure roles, granular security permissions, PIN credentials, and audit logs'}
+                : 'Manage staff accounts, roles and permissions.'}
             </p>
           </div>
         </div>
@@ -541,7 +539,7 @@ export const StaffManagement = () => {
             className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-xs flex items-center gap-2 transition-all duration-200 cursor-pointer active:scale-98"
           >
             <UserPlus className="w-4 h-4" />
-            <span>{isKhmer ? '+ បន្ថែមបុគ្គលិកថ្មី' : '+ Add Team Member'}</span>
+            <span>{isKhmer ? '+ បន្ថែមបុគ្គលិកថ្មី' : 'Add staff'}</span>
           </button>
         </div>
       </div>
@@ -550,10 +548,10 @@ export const StaffManagement = () => {
           2. SEGMENTED SUB-NAVIGATION TABS
       ────────────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="flex items-center p-1 bg-white rounded-2xl border border-slate-200 shadow-inner overflow-x-auto max-w-full scrollbar-none gap-1">
+        <div className="flex items-center p-1 bg-white rounded-2xl border border-slate-200 shadow-inner flex-wrap max-w-full gap-1">
           <button
             onClick={() => setActiveSubTab('roster')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-3 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
               activeSubTab === 'roster'
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shadow-xs'
                 : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 border border-transparent'
@@ -570,7 +568,7 @@ export const StaffManagement = () => {
 
           <button
             onClick={() => setActiveSubTab('matrix')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-3 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
               activeSubTab === 'matrix'
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shadow-xs'
                 : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 border border-transparent'
@@ -582,7 +580,7 @@ export const StaffManagement = () => {
 
           <button
             onClick={() => setActiveSubTab('roles')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-3 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
               activeSubTab === 'roles'
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shadow-xs'
                 : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 border border-transparent'
@@ -601,7 +599,7 @@ export const StaffManagement = () => {
 
           <button
             onClick={() => setActiveSubTab('audit')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-3 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
               activeSubTab === 'audit'
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shadow-xs'
                 : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 border border-transparent'
@@ -618,7 +616,7 @@ export const StaffManagement = () => {
 
           <button
             onClick={() => setActiveSubTab('shifts')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-3 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
               activeSubTab === 'shifts'
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shadow-xs'
                 : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 border border-transparent'
@@ -630,7 +628,7 @@ export const StaffManagement = () => {
 
           <button
             onClick={() => setActiveSubTab('logins')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-3 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
               activeSubTab === 'logins'
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shadow-xs'
                 : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 border border-transparent'
@@ -658,7 +656,7 @@ export const StaffManagement = () => {
           (Replaces the massive static cards with sleek clickable filters)
       ────────────────────────────────────────────────────────────── */}
       {activeSubTab === 'roster' && (
-        <div className="space-y-2.5">
+        <div className="hidden md:block space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-500 font-semibold uppercase tracking-wider text-[11px] flex items-center gap-1.5">
               <Filter className="w-3 h-3 text-amber-500" />

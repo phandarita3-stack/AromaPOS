@@ -11,12 +11,12 @@ const AppContent = dynamic(
         <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center animate-pulse">
           <span className="text-xl">☕</span>
         </div>
-        <p className="mt-4 text-xs font-mono text-slate-500">Loading Executive Dashboard Suite...</p>
+        <p className="mt-4 text-xs font-mono text-slate-500">Loading dashboard...</p>
       </div>
     ),
   }
 );
 
 export default function DashboardPage() {
-  return <AppContent forcePos={true} initialTab="dashboard" />;
+  return <AppContent forcePos={true} />;
 }

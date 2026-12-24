@@ -15,27 +15,24 @@ import { api } from '../services/api';
 import { createTrackingSocket } from '../services/socket';
 import { animateMarkerTo, createDriverIcon, createStoreIcon } from '../utils/geo';
 import { LanguageToggle, useLanguage } from '../i18n/translations';
-
-const ADMIN_TOKEN_KEY = 'tracking_admin_token';
-const ADMIN_USER_KEY = 'tracking_admin_user';
+import { useAuthSession } from '../hooks/useAuthSession';
+import AuthLoginCard from '../components/AuthLoginCard';
+import StatusBadge from '../components/StatusBadge';
 
 export default function AdminDashboardPage() {
   const { t } = useLanguage();
-
-  const [token, setToken] = useState(() => localStorage.getItem(ADMIN_TOKEN_KEY) || '');
-  const [adminUser, setAdminUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem(ADMIN_USER_KEY);
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
+  const {
+    token,
+    user: adminUser,
+    error: authError,
+    loggingIn,
+    login,
+    logout
+  } = useAuthSession({
+    tokenKey: 'tracking_admin_token',
+    userKey: 'tracking_admin_user',
+    requiredRole: 'ADMIN'
   });
-
-  const [email, setEmail] = useState('admin@aroma.com');
-  const [password, setPassword] = useState('password123');
-  const [authError, setAuthError] = useState('');
-  const [loggingIn, setLoggingIn] = useState(false);
 
   const [stores, setStores] = useState([]);
   const [drivers, setDrivers] = useState([]);
@@ -59,23 +56,17 @@ export default function AdminDashboardPage() {
       setOrders(data.orders || []);
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        localStorage.removeItem(ADMIN_TOKEN_KEY);
-        localStorage.removeItem(ADMIN_USER_KEY);
-        setToken('');
-        setAdminUser(null);
+        logout();
       }
     } finally {
       setLoadingData(false);
     }
-  }, [token]);
+  }, [token, logout]);
 
   useEffect(() => {
-    if (token) {
-      loadOverview();
-    }
+    if (token) loadOverview();
   }, [token, loadOverview]);
 
-  // Initialize Admin Fleet Map
   useEffect(() => {
     if (!token || !mapContainerRef.current || mapRef.current) return;
 
@@ -99,7 +90,6 @@ export default function AdminDashboardPage() {
     };
   }, [token]);
 
-  // Sync store & all active driver markers onto the map
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -133,15 +123,11 @@ export default function AdminDashboardPage() {
     });
   }, [stores, drivers]);
 
-  // Real-time Socket.IO subscription for admin fleet updates
   useEffect(() => {
     if (!token) return;
     const socket = createTrackingSocket();
 
-    socket.on('connect', () => {
-      socket.emit('admin:join', { token });
-    });
-
+    socket.on('connect', () => socket.emit('admin:join', { token }));
     socket.on('admin:driver_location', (payload) => {
       setDrivers((prev) =>
         prev.map((d) =>
@@ -157,43 +143,10 @@ export default function AdminDashboardPage() {
         )
       );
     });
+    socket.on('admin:order_updated', loadOverview);
 
-    socket.on('admin:order_updated', () => {
-      loadOverview();
-    });
-
-    return () => {
-      socket.disconnect();
-    };
+    return () => socket.disconnect();
   }, [token, loadOverview]);
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setAuthError('');
-    setLoggingIn(true);
-    try {
-      const res = await api.login(email, password);
-      if (res.user?.role !== 'ADMIN') {
-        setAuthError('Please sign in with an ADMIN account.');
-        return;
-      }
-      localStorage.setItem(ADMIN_TOKEN_KEY, res.token);
-      localStorage.setItem(ADMIN_USER_KEY, JSON.stringify(res.user));
-      setToken(res.token);
-      setAdminUser(res.user);
-    } catch (err) {
-      setAuthError(err.message || 'Login failed.');
-    } finally {
-      setLoggingIn(false);
-    }
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem(ADMIN_TOKEN_KEY);
-    localStorage.removeItem(ADMIN_USER_KEY);
-    setToken('');
-    setAdminUser(null);
-  };
 
   const handleAssign = async (orderId) => {
     const driverId = selectedDrivers[orderId];
@@ -232,71 +185,17 @@ export default function AdminDashboardPage() {
 
   if (!token || !adminUser) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col justify-center px-4 py-10">
-        <div className="mx-auto w-full max-w-md">
-          <div className="mb-4 flex items-center justify-between">
-            <Link to="/" className="text-sm font-medium text-slate-600 hover:text-slate-900">
-              ← {t('backHome')}
-            </Link>
-            <LanguageToggle />
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
-                <ShieldCheck className="h-6 w-6" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold text-slate-900">{t('adminTitle')}</h1>
-                <p className="text-xs text-slate-500">{t('adminLoginHint')}</p>
-              </div>
-            </div>
-
-            {authError && (
-              <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-                {authError}
-              </div>
-            )}
-
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">{t('email')}</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  {t('password')}
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loggingIn}
-                className="w-full rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white hover:bg-slate-800"
-              >
-                {loggingIn ? t('signingIn') : t('login')}
-              </button>
-            </form>
-
-            <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
-              <div className="font-semibold text-slate-700 mb-1">{t('demoAccounts')}:</div>
-              <div>admin@aroma.com / password123</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AuthLoginCard
+        title={t('adminTitle')}
+        subtitle={t('adminLoginHint')}
+        icon={<ShieldCheck className="h-6 w-6" />}
+        iconClassName="bg-slate-900 text-amber-400"
+        defaultEmail="admin@aroma.com"
+        demoCredentials={['admin@aroma.com / password123']}
+        error={authError}
+        loading={loggingIn}
+        onSubmit={login}
+      />
     );
   }
 
@@ -330,7 +229,7 @@ export default function AdminDashboardPage() {
             <LanguageToggle />
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={logout}
               className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50"
               title={t('logout')}
             >
@@ -341,7 +240,6 @@ export default function AdminDashboardPage() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 pt-4 space-y-4">
-        {/* Live Fleet Map + Active Drivers Sidebar */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
@@ -351,7 +249,10 @@ export default function AdminDashboardPage() {
                 {drivers.length} {t('activeDriversCount')}
               </span>
             </div>
-            <div ref={mapContainerRef} className="h-[360px] w-full rounded-xl overflow-hidden border border-slate-200" />
+            <div
+              ref={mapContainerRef}
+              className="h-[360px] w-full rounded-xl overflow-hidden border border-slate-200"
+            />
           </div>
 
           <div className="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
@@ -388,7 +289,6 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Orders Dispatch Table */}
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm overflow-x-auto">
           <h2 className="text-sm font-bold text-slate-900 mb-3">{t('ordersList')}</h2>
           <table className="w-full min-w-[780px] text-left text-xs">
@@ -420,17 +320,7 @@ export default function AdminDashboardPage() {
                       <div className="text-slate-500 truncate">{order.customerAddress}</div>
                     </td>
                     <td className="py-3 pr-3">
-                      <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 font-semibold ${
-                          isDelivered
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : order.status === 'ON_THE_WAY'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-slate-100 text-slate-700'
-                        }`}
-                      >
-                        {t(`status_${order.status}`)}
-                      </span>
+                      <StatusBadge status={order.status} />
                     </td>
                     <td className="py-3 pr-3">
                       {isDelivered ? (

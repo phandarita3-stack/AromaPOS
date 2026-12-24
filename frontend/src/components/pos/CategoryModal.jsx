@@ -121,7 +121,7 @@ export const CategoryModal = ({ isOpen, onClose, categoryToEdit = null, onCatego
   const selectedColorConfig = AVAILABLE_COLORS.find((c) => c.id === color) || AVAILABLE_COLORS[0];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
+    <div role="dialog" aria-modal="true" aria-label={t('new_category')} className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
       <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">

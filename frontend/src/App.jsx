@@ -1,6 +1,5 @@
 'use client';
 
-import React, { useState } from 'react';
 import { useApp } from './context/AppContext';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
@@ -14,7 +13,6 @@ import { KitchenDisplaySystem } from './components/orders/KitchenDisplaySystem';
 import { StaffManagement } from './components/auth/StaffManagement';
 import { ManagerOverrideModal } from './components/auth/ManagerOverrideModal';
 import { Toast } from './components/Toast';
-import { ProductFormModal } from './components/inventory/ProductFormModal';
 import { QuickLockModal } from './components/auth/QuickLockModal';
 import { ZReportModal } from './components/dashboard/ZReportModal';
 import { StaffShiftModal } from './components/auth/StaffShiftModal';
@@ -26,11 +24,10 @@ import { EmergencyAlarmModal } from './components/common/EmergencyAlarmModal';
 import { PublicEcommerceHome } from './components/ecommerce/PublicEcommerceHome';
 import { SlideshowFooterManagement } from './components/ecommerce/SlideshowFooterManagement';
 
-export const AppContent = ({ forcePos = false, initialTab = null }) => {
+export const AppContent = ({ forcePos = false }) => {
   const { 
     isAuthenticated, 
     activeTab, 
-    setActiveTab,
     isScreenLocked, 
     isZReportOpen, 
     setIsZReportOpen,
@@ -46,24 +43,11 @@ export const AppContent = ({ forcePos = false, initialTab = null }) => {
     setIsProfileModalOpen,
     isStoreSettingsOpen,
     setIsStoreSettingsOpen,
-    user,
-    appMode,
     changeAppMode,
     theme
   } = useApp();
 
   const isWhite = theme === 'white';
-
-  const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
-
-  // Sync initial tab if explicitly provided or navigated to /dashboard
-  React.useEffect(() => {
-    if (initialTab && setActiveTab) {
-      setActiveTab(initialTab);
-    } else if (typeof window !== 'undefined' && window.location.pathname.startsWith('/dashboard') && setActiveTab) {
-      setActiveTab('dashboard');
-    }
-  }, [initialTab, setActiveTab]);
 
   // Check if current window was opened as a dedicated Customer Facing Display (Dual Screen)
   const isCustomerRoute = typeof window !== 'undefined' && 
@@ -125,7 +109,7 @@ export const AppContent = ({ forcePos = false, initialTab = null }) => {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Persistent Top Header (Hidden when in Focus POS Mode) */}
         {!isFocusingPos && (
-          <Header onOpenAddProduct={() => setIsAddProductModalOpen(true)} />
+          <Header />
         )}
 
         {/* Dynamic View Router with Role Protection */}
@@ -133,9 +117,7 @@ export const AppContent = ({ forcePos = false, initialTab = null }) => {
           {activeTab === 'pos' && <PosTerminal />}
           {activeTab === 'dashboard' && <Dashboard />}
           {activeTab === 'slideshow' && <SlideshowFooterManagement />}
-          {activeTab === 'inventory' && (
-            <InventoryManagement onOpenAddModal={() => setIsAddProductModalOpen(true)} />
-          )}
+          {activeTab === 'inventory' && <InventoryManagement />}
           {activeTab === 'orders' && <OrderHistory />}
           {activeTab === 'kds' && <KitchenDisplaySystem />}
           {activeTab === 'reports' && <ManagementReports />}
@@ -156,11 +138,6 @@ export const AppContent = ({ forcePos = false, initialTab = null }) => {
       )}
 
       {/* Global Modals */}
-      <ProductFormModal
-        isOpen={isAddProductModalOpen}
-        onClose={() => setIsAddProductModalOpen(false)}
-      />
-
       <QuickLockModal
         isOpen={isScreenLocked}
         onClose={() => {}}

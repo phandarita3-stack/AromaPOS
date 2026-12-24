@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -14,34 +13,31 @@ import {
 import { api } from '../services/api';
 import { createTrackingSocket } from '../services/socket';
 import { LanguageToggle, useLanguage } from '../i18n/translations';
+import { useAuthSession } from '../hooks/useAuthSession';
+import AuthLoginCard from '../components/AuthLoginCard';
+import StatusBadge from '../components/StatusBadge';
 
-const DRIVER_TOKEN_KEY = 'tracking_driver_token';
-const DRIVER_USER_KEY = 'tracking_driver_user';
 const GPS_SEND_INTERVAL_MS = 5000;
 
 export default function DriverPage() {
   const { t } = useLanguage();
-
-  const [token, setToken] = useState(() => localStorage.getItem(DRIVER_TOKEN_KEY) || '');
-  const [driver, setDriver] = useState(() => {
-    try {
-      const saved = localStorage.getItem(DRIVER_USER_KEY);
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
+  const {
+    token,
+    user: driver,
+    error: authError,
+    loggingIn,
+    login,
+    logout
+  } = useAuthSession({
+    tokenKey: 'tracking_driver_token',
+    userKey: 'tracking_driver_user',
+    requiredRole: 'DRIVER'
   });
-
-  const [email, setEmail] = useState('sokha@aroma.com');
-  const [password, setPassword] = useState('password123');
-  const [authError, setAuthError] = useState('');
-  const [loggingIn, setLoggingIn] = useState(false);
 
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [actionBusyId, setActionBusyId] = useState(null);
 
-  // GPS tracking state
   const [gpsStatus, setGpsStatus] = useState('IDLE'); // IDLE | ACTIVE | DENIED | ERROR | UNSUPPORTED
   const [gpsErrorMsg, setGpsErrorMsg] = useState('');
   const [lastSentAt, setLastSentAt] = useState(null);
@@ -65,38 +61,23 @@ export default function DriverPage() {
       setOrders(res.orders || []);
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        localStorage.removeItem(DRIVER_TOKEN_KEY);
-        localStorage.removeItem(DRIVER_USER_KEY);
-        setToken('');
-        setDriver(null);
+        logout();
       }
     } finally {
       setLoadingOrders(false);
     }
-  }, [token]);
+  }, [token, logout]);
 
   useEffect(() => {
-    if (token) {
-      loadOrders();
-    }
+    if (token) loadOrders();
   }, [token, loadOrders]);
 
-  // Socket.IO connection for receiving newly assigned orders in real time
   useEffect(() => {
     if (!token) return;
     const socket = createTrackingSocket();
-
-    socket.on('connect', () => {
-      socket.emit('driver:join', { token });
-    });
-
-    socket.on('driver:order_assigned', () => {
-      loadOrders();
-    });
-
-    return () => {
-      socket.disconnect();
-    };
+    socket.on('connect', () => socket.emit('driver:join', { token }));
+    socket.on('driver:order_assigned', loadOrders);
+    return () => socket.disconnect();
   }, [token, loadOrders]);
 
   const sendCoordinates = useCallback(
@@ -167,90 +148,46 @@ export default function DriverPage() {
           setGpsErrorMsg(err.message || 'Unable to read GPS signal.');
         }
       },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 3000,
-        timeout: 10000
-      }
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
     );
 
-    // Heartbeat every 5 seconds while page stays open
     intervalRef.current = setInterval(() => {
       if (latestPositionRef.current) {
         sendCoordinates(latestPositionRef.current);
-      } else {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            latestPositionRef.current = pos;
-            sendCoordinates(pos);
-          },
-          () => {},
-          { enableHighAccuracy: true, timeout: 8000 }
-        );
+        return;
       }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          latestPositionRef.current = pos;
+          sendCoordinates(pos);
+        },
+        () => {},
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
     }, GPS_SEND_INTERVAL_MS);
   }, [sendCoordinates, stopGpsWatch, t]);
 
-  // Automatically watch GPS whenever driver has an in-transit order and stop when none remain
   useEffect(() => {
     if (token && hasActiveTransitOrder) {
       startGpsWatch();
     } else {
       stopGpsWatch();
     }
-    return () => {
-      stopGpsWatch();
-    };
+    return () => stopGpsWatch();
   }, [token, hasActiveTransitOrder, startGpsWatch, stopGpsWatch]);
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setAuthError('');
-    setLoggingIn(true);
-    try {
-      const res = await api.login(email, password);
-      if (res.user?.role !== 'DRIVER') {
-        setAuthError('Please sign in with a DRIVER account.');
-        return;
-      }
-      localStorage.setItem(DRIVER_TOKEN_KEY, res.token);
-      localStorage.setItem(DRIVER_USER_KEY, JSON.stringify(res.user));
-      setToken(res.token);
-      setDriver(res.user);
-    } catch (err) {
-      setAuthError(err.message || 'Login failed.');
-    } finally {
-      setLoggingIn(false);
-    }
-  };
 
   const handleLogout = () => {
     stopGpsWatch();
-    localStorage.removeItem(DRIVER_TOKEN_KEY);
-    localStorage.removeItem(DRIVER_USER_KEY);
-    setToken('');
-    setDriver(null);
+    logout();
     setOrders([]);
   };
 
-  const handleStartDelivery = async (orderId) => {
+  const handleStatusChange = async (orderId, nextStatus) => {
     setActionBusyId(orderId);
     try {
-      await api.updateDriverOrderStatus(token, orderId, 'ON_THE_WAY');
+      await api.updateDriverOrderStatus(token, orderId, nextStatus);
       await loadOrders();
-      startGpsWatch();
-    } catch (err) {
-      alert(err.message);
-    } finally {
-      setActionBusyId(null);
-    }
-  };
-
-  const handleMarkDelivered = async (orderId) => {
-    setActionBusyId(orderId);
-    try {
-      await api.updateDriverOrderStatus(token, orderId, 'DELIVERED');
-      await loadOrders();
+      if (nextStatus === 'ON_THE_WAY') startGpsWatch();
     } catch (err) {
       alert(err.message);
     } finally {
@@ -260,78 +197,36 @@ export default function DriverPage() {
 
   if (!token || !driver) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col justify-center px-4 py-10">
-        <div className="mx-auto w-full max-w-md">
-          <div className="mb-4 flex items-center justify-between">
-            <Link to="/" className="text-sm font-medium text-slate-600 hover:text-slate-900">
-              ← {t('backHome')}
-            </Link>
-            <LanguageToggle />
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500 text-white">
-                <Truck className="h-6 w-6" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold text-slate-900">{t('driverPortalTitle')}</h1>
-                <p className="text-xs text-slate-500">{t('driverLoginHint')}</p>
-              </div>
-            </div>
-
-            {authError && (
-              <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-                {authError}
-              </div>
-            )}
-
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">{t('email')}</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  {t('password')}
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loggingIn}
-                className="w-full rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60 transition"
-              >
-                {loggingIn ? t('signingIn') : t('login')}
-              </button>
-            </form>
-
-            <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
-              <div className="font-semibold text-slate-700 mb-1">{t('demoAccounts')}:</div>
-              <div>sokha@aroma.com / password123</div>
-              <div>visal@aroma.com / password123</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AuthLoginCard
+        title={t('driverPortalTitle')}
+        subtitle={t('driverLoginHint')}
+        icon={<Truck className="h-6 w-6" />}
+        iconClassName="bg-amber-500 text-white"
+        defaultEmail="sokha@aroma.com"
+        demoCredentials={['sokha@aroma.com / password123', 'visal@aroma.com / password123']}
+        error={authError}
+        loading={loggingIn}
+        onSubmit={login}
+      />
     );
   }
 
+  const gpsBannerStyle =
+    gpsStatus === 'ACTIVE'
+      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+      : gpsStatus === 'IDLE'
+        ? 'bg-slate-50 border-slate-200 text-slate-600'
+        : 'bg-red-50 border-red-200 text-red-800';
+
+  const gpsDotStyle =
+    gpsStatus === 'ACTIVE'
+      ? 'bg-emerald-500 animate-pulse'
+      : gpsStatus === 'IDLE'
+        ? 'bg-slate-400'
+        : 'bg-red-500';
+
   return (
     <div className="min-h-screen bg-slate-100 pb-10">
-      {/* Top sticky mobile header */}
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
@@ -360,26 +255,9 @@ export default function DriverPage() {
           </div>
         </div>
 
-        {/* GPS Broadcast Status Bar */}
-        <div
-          className={`border-t px-4 py-2 text-xs font-medium flex items-center justify-between ${
-            gpsStatus === 'ACTIVE'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : gpsStatus === 'DENIED' || gpsStatus === 'ERROR' || gpsStatus === 'UNSUPPORTED'
-                ? 'bg-red-50 border-red-200 text-red-800'
-                : 'bg-slate-50 border-slate-200 text-slate-600'
-          }`}
-        >
+        <div className={`border-t px-4 py-2 text-xs font-medium flex items-center justify-between ${gpsBannerStyle}`}>
           <div className="flex items-center gap-2">
-            <span
-              className={`h-2.5 w-2.5 rounded-full ${
-                gpsStatus === 'ACTIVE'
-                  ? 'bg-emerald-500 animate-pulse'
-                  : gpsStatus === 'DENIED' || gpsStatus === 'ERROR'
-                    ? 'bg-red-500'
-                    : 'bg-slate-400'
-              }`}
-            />
+            <span className={`h-2.5 w-2.5 rounded-full ${gpsDotStyle}`} />
             <span>
               {gpsStatus === 'ACTIVE'
                 ? t('gpsActive')
@@ -397,7 +275,6 @@ export default function DriverPage() {
       </header>
 
       <main className="mx-auto max-w-2xl px-4 pt-4 space-y-4">
-        {/* GPS Permission Denied / Error Alert */}
         {(gpsStatus === 'DENIED' || gpsStatus === 'ERROR' || gpsStatus === 'UNSUPPORTED') && (
           <div className="rounded-2xl border border-red-200 bg-white p-4 shadow-sm">
             <div className="flex items-start gap-3">
@@ -470,17 +347,7 @@ export default function DriverPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-base font-bold text-slate-900">{order.orderNumber}</span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                          isDelivered
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : isInTransit
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-slate-100 text-slate-700'
-                        }`}
-                      >
-                        {t(`status_${order.status}`)}
-                      </span>
+                      <StatusBadge status={order.status} />
                     </div>
                     <p className="mt-1 text-xs text-slate-500">{order.itemsSummary}</p>
                   </div>
@@ -521,7 +388,7 @@ export default function DriverPage() {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => handleStartDelivery(order.id)}
+                        onClick={() => handleStatusChange(order.id, 'ON_THE_WAY')}
                         className="flex items-center justify-center gap-2 rounded-xl bg-amber-600 py-3 px-4 text-sm font-bold text-white shadow-sm hover:bg-amber-700 disabled:opacity-60"
                       >
                         <Play className="h-4 w-4" />
@@ -541,7 +408,7 @@ export default function DriverPage() {
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => handleMarkDelivered(order.id)}
+                      onClick={() => handleStatusChange(order.id, 'DELIVERED')}
                       className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 px-4 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
                     >
                       <CheckCircle2 className="h-4 w-4" />

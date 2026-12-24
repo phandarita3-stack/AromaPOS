@@ -3,6 +3,8 @@ package com.example.demo.controller;
 import com.example.demo.model.CheckoutRequest;
 import com.example.demo.model.Order;
 import com.example.demo.service.OrderService;
+import com.example.demo.service.DeliveryTracking;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,8 +17,11 @@ import java.util.Map;
 public class OrderController {
     private final OrderService orderService;
 
-    public OrderController(OrderService orderService) {
+    private final DeliveryTracking tracking;
+
+    public OrderController(OrderService orderService, DeliveryTracking tracking) {
         this.orderService = orderService;
+        this.tracking = tracking;
     }
 
     @GetMapping
@@ -52,7 +57,12 @@ public class OrderController {
                     ? request.getCashierName()
                     : cashierName;
             Order order = orderService.processCheckout(request, resolvedCashier);
-            return ResponseEntity.status(HttpStatus.CREATED).body(order);
+            var response = ResponseEntity.status(HttpStatus.CREATED);
+            if ("DELIVERY".equals(order.getOrderType())) {
+                response.header("Cache-Control", "no-store");
+                response.header("X-Delivery-Key", tracking.checkout(order));
+            }
+            return response.body(order);
         } catch (IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         } catch (Exception e) {
@@ -94,7 +104,8 @@ public class OrderController {
     }
 
     @PutMapping("/{id}/delivery-status")
-    public ResponseEntity<?> updateDeliveryStatus(@PathVariable String id, @RequestBody DeliveryStatusUpdateRequest request) {
+    public ResponseEntity<?> updateDeliveryStatus(@PathVariable String id, @RequestBody DeliveryStatusUpdateRequest request, HttpServletRequest http) {
+        if (!DeliveryController.manager(http)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         try {
             Order order = orderService.updateDeliveryStatus(
                     id,

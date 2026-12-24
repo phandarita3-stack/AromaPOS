@@ -145,7 +145,6 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
         return;
       }
 
-      let key = idStr; // Use ID as unique key instead of name
       let name = nameStr;
       let nameKm = c.nameKm || c.nameKhmer || nameStr;
       let id = c.id || nameStr;
@@ -153,7 +152,6 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       // Migrate Tube Signatures -> Aroma Signatures
       if (id === 'Tube Signatures' || name === 'Tube Signatures') {
         id = 'Aroma Signatures';
-        key = 'Aroma Signatures';
         name = 'Aroma Signatures';
         nameKm = 'កាហ្វេពិសេស Aroma';
       }
@@ -161,14 +159,15 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       // Standardize Macchiato
       if (id === 'Machiato' || name === 'Machiato') {
         id = 'Macchiato';
-        key = 'Macchiato';
         name = 'Macchiato';
         nameKm = c.nameKm || 'ម៉ាគីយ៉ាតូ';
       }
 
-      catMap.set(key, { id, name, nameKm });
+      catMap.set(String(id), { id, name, nameKm });
     });
 
+    // Products may reference either the configured ID ("Beans") or label ("Coffee Beans").
+    const categoryNames = new Set(Array.from(catMap.values(), c => c.name));
     (products || []).forEach((p) => {
       if (!p.category) return;
       let cat = p.category;
@@ -190,9 +189,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       const catLower = cat.toLowerCase().trim();
       if (catLower === 'all' || catLower === 'all items' || catLower === 'all menu') return;
 
-      // Use catId as unique key instead of cat name
-      if (!catMap.has(catId)) {
-        catMap.set(catId, {
+      if (!catMap.has(cat) && !categoryNames.has(cat)) {
+        catMap.set(cat, {
           id: catId,
           name: cat,
           nameKm: catKm
@@ -354,28 +352,26 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
     setIsCheckoutModalOpen(true);
   };
 
-  const handleOrderPlacedSuccess = (newOrder) => {
-    try {
-      if (placeOnlineOrder) {
-        placeOnlineOrder(newOrder);
-      }
-    } catch (e) {
-      console.error('Error placing online order:', e);
-    }
+  const handleOrderPlacedSuccess = async (order) => {
+    const newOrder = await placeOnlineOrder(order);
+    setIsCheckoutModalOpen(false);
     setLatestPlacedOrder(newOrder);
     setIsInvoiceModalOpen(true);
     setCartItems([]);
     setPendingCheckoutOrderData(null);
     setIsCartOpen(false);
+    return newOrder;
   };
 
   // Filter Products
   const filteredProducts = useMemo(() => {
+    const selectedName = dynamicCategories.find(c => c.id === selectedCategory)?.name;
     return products.filter((p) => {
       const matchCat =
         selectedCategory === 'ALL' ||
         selectedCategory === 'all' ||
         p.category === selectedCategory ||
+        (selectedName && p.category === selectedName) ||
         p.categoryId === selectedCategory ||
         ((selectedCategory === 'Aroma Signatures' || selectedCategory === 'Tube Signatures') &&
           (p.category === 'Aroma Signatures' || p.category === 'Tube Signatures')) ||
@@ -391,7 +387,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
       return matchCat && matchQuery;
     });
-  }, [products, selectedCategory, searchQuery]);
+  }, [products, dynamicCategories, selectedCategory, searchQuery]);
 
   const totalCartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cartItems.reduce((sum, item) => sum + (item.totalPrice || item.unitPrice * item.quantity), 0);
@@ -459,87 +455,52 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-emerald-500 selection:text-white transition-colors duration-300">
-      {/* ─────────────────────────────────────────────────────────────
-          1. TOP ANNOUNCEMENT & DELIVERY BANNER (CLEAN & MODERN)
-      ────────────────────────────────────────────────────────────── */}
-      <div className="bg-emerald-50 border-b border-emerald-100 py-2 px-3 sm:px-8 text-xs font-medium text-emerald-950 select-none">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-emerald-900 font-medium text-[11px] sm:text-xs shrink-0">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span className="truncate">
-              {isKhmer
-                ? `🛵 ដឹកជញ្ជូនរហ័សទូទាំងភ្នំពេញ (២០-៣០ នាទី) • ដឹកឥតគិតថ្លៃសម្រាប់ការកុម្ម៉ង់ចាប់ពី $១០+`
-                : `🛵 Fast 20-30m City Delivery • Free Delivery on orders $10.00+`}
-            </span>
-          </div>
-
-          <div className="hidden md:flex items-center gap-4 text-emerald-800 font-mono text-[11px] shrink-0">
-            <span>Rate: <strong className="text-emerald-950 font-semibold">$1 = {currencyRate} ៛</strong></span>
-            <span>•</span>
-            <span>Hotline: <a href="tel:+85523999881" className="text-emerald-700 hover:underline font-bold">023 999 881</a></span>
-            <span>•</span>
-            <span className="text-emerald-800 font-sans">📍 BKK1 Roastery HQ</span>
-          </div>
-        </div>
-      </div>
-
-      {/* ─────────────────────────────────────────────────────────────
-          2. STICKY PUBLIC NAVBAR (CLEAN, MODERN, STANDARD)
-      ────────────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs transition-all">
+    <div className="min-h-screen bg-[#fffdf8] text-[#193f33] font-sans selection:bg-[#214d3d] selection:text-white [--color-emerald-600:#214d3d] [--color-emerald-500:#38674e] [--color-emerald-700:#234937]">
+      <header className="sticky top-0 z-40 bg-[#fffdf8] border-b border-[#eae5db]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Logo & Title (Adaptive: compact on phone, full on desktop) */}
           <a href="#" className="flex items-center gap-2.5 sm:gap-3 group cursor-pointer text-left shrink-0 select-none">
-            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition shrink-0">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-emerald-600 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition shrink-0">
               <Coffee className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
             </div>
             <div className="shrink-0">
-              <h1 className="font-black text-base sm:text-xl tracking-tight leading-none text-slate-900 flex items-center gap-1.5 whitespace-nowrap">
+              <h1 className="font-serif font-bold text-xl sm:text-2xl tracking-tight leading-none text-[#193f33] flex items-center gap-1.5 whitespace-nowrap">
                 <span className="sm:hidden">Aroma</span>
                 <span className="hidden sm:inline">{storeName}</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
               </h1>
-              <p className="hidden sm:block text-[10px] text-emerald-700 font-bold tracking-widest uppercase mt-1 whitespace-nowrap">
-                {isKhmer ? 'រោងកាហ្វេ & ហាងកាហ្វេពិសេស' : 'Artisan Roastery & Café'}
-              </p>
             </div>
           </a>
 
-          {/* Desktop Center Navigation Capsule (Shown on >= 1280px desktops) */}
-          <nav className="hidden xl:flex items-center gap-1 p-1 rounded-2xl bg-slate-100 border border-slate-200 backdrop-blur-md shrink-0">
+          <nav className="hidden xl:flex items-center gap-1 shrink-0">
             <a
               href="#menu"
-              className="px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 hover:text-slate-900 hover:bg-white transition-all cursor-pointer shadow-xs"
+              className="px-3 py-1.5 rounded-xl font-semibold text-sm text-[#284337] hover:bg-[#f3eee4] transition-all cursor-pointer"
             >
               {isKhmer ? 'ម៉ឺនុយកាហ្វេ' : 'Menu'}
             </a>
             <a
               href="#promos"
-              className="px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 hover:text-slate-900 hover:bg-white transition-all cursor-pointer shadow-xs"
+              className="px-3 py-1.5 rounded-xl font-semibold text-sm text-[#284337] hover:bg-[#f3eee4] transition-all cursor-pointer"
             >
               {isKhmer ? 'ប្រូម៉ូសិន' : 'Offers'}
             </a>
             <button
               type="button"
               onClick={() => setIsTrackerOpen(true)}
-              className="px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 hover:text-slate-900 hover:bg-white transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-xl font-semibold text-sm text-[#284337] hover:bg-[#f3eee4] transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Clock className="w-3.5 h-3.5 text-emerald-600" />
               <span>{isKhmer ? 'តាមដានការកុម្ម៉ង់' : 'Track Order'}</span>
             </button>
             <a
               href="#roastery"
-              className="px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 hover:text-slate-900 hover:bg-white transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-xl font-semibold text-sm text-[#284337] hover:bg-[#f3eee4] transition-all cursor-pointer"
             >
               {isKhmer ? 'រោងកាហ្វេ' : 'Roastery'}
             </a>
             <a
               href="#locations"
-              className="px-3 py-1.5 rounded-xl font-bold text-xs text-slate-700 hover:text-slate-900 hover:bg-white transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-xl font-semibold text-sm text-[#284337] hover:bg-[#f3eee4] transition-all cursor-pointer"
             >
               {isKhmer ? 'សាខាហាង' : 'Locations'}
             </a>
@@ -560,7 +521,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               <button
                 type="button"
                 onClick={() => setIsAccountModalOpen(true)}
-                className="hidden sm:flex py-1.5 px-2.5 sm:px-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs items-center gap-1.5 sm:gap-2 transition cursor-pointer shadow-xs hover:border-emerald-500 shrink-0"
+                className="hidden sm:flex py-1.5 px-2.5 sm:px-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs items-center gap-1.5 sm:gap-2 transition cursor-pointer hover:border-emerald-500 shrink-0"
                 title="My Account & Purchase History"
               >
                 <div className="relative shrink-0">
@@ -591,18 +552,14 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                   setAuthModalPrompt(isKhmer ? 'ចូលគណនីជាមួយ Google / Gmail ដើម្បីទទួលបាន ១០០ ពិន្ទុ & ត្រាកាហ្វេ!' : 'Sign in with Google / Gmail to earn 100 points & rewards!');
                   setIsAuthModalOpen(true);
                 }}
-                className="hidden sm:flex group relative overflow-hidden py-1.5 px-2.5 sm:px-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-emerald-500 font-bold text-xs items-center gap-1.5 sm:gap-2 transition-all cursor-pointer shadow-xs hover:shadow-md hover:scale-[1.02] active:scale-95 shrink-0"
+                className="hidden sm:flex group relative overflow-hidden py-1.5 px-2.5 sm:px-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-emerald-500 font-bold text-xs items-center gap-1.5 sm:gap-2 transition-all cursor-pointer hover:shadow-md hover:scale-[1.02] active:scale-95 shrink-0"
                 title="Google & Gmail Fast Sign-In / Register"
               >
                 <div className="flex items-center -space-x-1 shrink-0">
                   <GoogleLogoSvg className="w-4 h-4 shrink-0 group-hover:scale-110 transition-transform" />
-                  <GmailLogoSvg className="w-3.5 h-3.5 shrink-0 group-hover:scale-110 transition-transform" />
                 </div>
                 <span className="hidden 2xl:inline font-sans font-bold whitespace-nowrap">
                   {isKhmer ? 'Google / ចូល' : 'Google Sign In'}
-                </span>
-                <span className="text-[10px] font-mono font-black text-emerald-800 bg-emerald-50 px-1.5 py-0.2 rounded-full border border-emerald-200 shrink-0">
-                  +100
                 </span>
               </button>
             )}
@@ -611,7 +568,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="relative py-2 px-3 sm:px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1.5 sm:gap-2 transition cursor-pointer shadow-md shadow-emerald-600/20 active:scale-95 shrink-0 whitespace-nowrap btn-shimmer"
+              className="relative py-2 px-3 sm:px-4 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center gap-1.5 sm:gap-2 transition cursor-pointer  active:scale-95 shrink-0 whitespace-nowrap btn-shimmer"
               title="Open Shopping Bag"
             >
               <ShoppingBag className="w-4 h-4 shrink-0" />
@@ -786,195 +743,42 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
         </div>
       )}
 
-      {/* ─────────────────────────────────────────────────────────────
-          3. HERO SECTION: ARTISAN COFFEE ROASTERS
-      ────────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden py-12 sm:py-20 px-4 sm:px-8 bg-gradient-to-b from-emerald-50/50 via-white to-slate-50 border-b border-slate-200">
-        {/* Soft Ambient Glow Atmosphere Behind Hero */}
-        <div className="absolute top-1/4 -left-20 w-96 h-96 rounded-full bg-emerald-300/20 blur-3xl pointer-events-none animate-ambient-glow" />
-        <div className="absolute top-1/3 -right-20 w-96 h-96 rounded-full bg-amber-300/20 blur-3xl pointer-events-none animate-ambient-glow [animation-delay:4s]" />
 
-        <div className="relative max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Text & Call to Actions */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold animate-hero-fade-up-1 shadow-xs hover:scale-105 transition-transform duration-300 select-none">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-              <span>{isKhmer ? 'កាហ្វេរសជាតិពិសេសកម្រិតខ្ពស់នៅភ្នំពេញ' : 'Specialty Coffee Roastery in Phnom Penh'}</span>
-            </div>
-
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-tight animate-hero-fade-up-2">
-              {isKhmer ? (
-                <>
-                  កាហ្វេលីងថ្មីៗ <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700">
-                    ដឹកជញ្ជូនដល់ផ្ទះអ្នក
-                  </span>
-                </>
-              ) : (
-                <>
-                  Freshly Roasted Coffee, <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700">
-                    Delivered to Your Door.
-                  </span>
-                </>
-              )}
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal animate-hero-fade-up-3">
-              {isKhmer
-                ? 'រសជាតិកាហ្វេពិតៗ ចម្រាញ់ចេញពីគ្រាប់កាហ្វេ Ethiopia Guji និង Mondulkiri លីងផ្ទាល់ក្នុងបរិមាណតិចៗ ដើម្បីរក្សាគុណភាពខ្ពស់បំផុត និងដឹកជញ្ជូនរហ័សទូទាំងភ្នំពេញ។'
-                : 'Single-origin beans ethically sourced from Ethiopian highlands and Mondulkiri, batch-roasted daily in Phnom Penh and handcrafted by artisan baristas.'}
-            </p>
-
-            {/* Quick Action CTAs */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2 animate-hero-fade-up-3">
-              <a
-                href="#menu"
-                className="py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm flex items-center gap-2 transition-all shadow-md shadow-emerald-600/25 hover:shadow-xl hover:shadow-emerald-600/35 hover:-translate-y-0.5 active:scale-95 cursor-pointer group btn-shimmer"
-              >
-                <Bike className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                <span>{isKhmer ? 'កុម្ម៉ង់ដឹកជញ្ជូនឥឡូវនេះ' : 'Order Delivery'}</span>
-              </a>
-
-              <a
-                href="#menu"
-                className="py-3.5 px-6 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-400 text-slate-800 font-bold text-sm flex items-center gap-2 transition-all shadow-xs hover:shadow-md hover:-translate-y-0.5 active:scale-95 cursor-pointer group btn-shimmer"
-              >
-                <Store className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
-                <span>{isKhmer ? 'មកយកនៅហាង' : 'Store Pickup'}</span>
-              </a>
-            </div>
-
-            {/* Feature Pills */}
-            <div className="pt-6 grid grid-cols-3 gap-3 border-t border-slate-200 text-left animate-hero-fade-up-4">
-              <div className="p-2.5 rounded-2xl hover:bg-emerald-50/60 transition-all duration-300">
-                <p className="font-mono font-black text-lg sm:text-xl text-emerald-700">30 Min</p>
-                <p className="text-[11px] text-slate-500 font-medium">Fast City Delivery</p>
-              </div>
-              <div className="p-2.5 rounded-2xl hover:bg-emerald-50/60 transition-all duration-300">
-                <p className="font-mono font-black text-lg sm:text-xl text-emerald-700">KHQR</p>
-                <p className="text-[11px] text-slate-500 font-medium">Bakong / ABA Pay</p>
-              </div>
-              <div className="p-2.5 rounded-2xl hover:bg-emerald-50/60 transition-all duration-300">
-                <p className="font-mono font-black text-lg sm:text-xl text-emerald-700">100%</p>
-                <p className="text-[11px] text-slate-500 font-medium">Arabica Specialty</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Visual Card Showcase: 100% Dynamic Real Bestseller */}
-          <div className="lg:col-span-5 relative animate-hero-card">
-            <div className="relative mx-auto max-w-md rounded-3xl overflow-hidden border border-slate-200 shadow-xl bg-white group animate-float-subtle card-shine-hover hover:shadow-2xl transition-all duration-500">
-              <img
-                src={bestSellerProduct?.imageUrl || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80'}
-                alt={bestSellerProduct?.name || 'Artisan Specialty Coffee'}
-                className="w-full h-80 sm:h-96 object-cover group-hover:scale-108 transition duration-700 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/15 to-transparent" />
-
-              {/* Floating Badge */}
-              <div className="absolute top-4 left-4 p-2 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 text-xs font-bold text-slate-800 flex items-center gap-1.5 shadow-md animate-badge-bounce hover:scale-105 transition-transform select-none">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500 animate-pulse" />
-                <span>4.9 / 5.0 ({orders.length > 0 ? `${orders.length * 3}+ orders` : '520+ Reviews'})</span>
-              </div>
-
-              {/* Bottom Card Content */}
-              <div className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-white/95 backdrop-blur-xl border border-white/60 flex items-center justify-between shadow-xl group-hover:border-emerald-300/80 transition-all">
-                <div className="overflow-hidden pr-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
-                    {isKhmer ? 'មុខទំនិញលក់ដាច់បំផុតប្រចាំខែ' : 'Bestseller of the Month'}
-                  </span>
-                  <h4 className="font-black text-sm text-slate-900 truncate">
-                    {isKhmer ? (bestSellerProduct?.nameKm || bestSellerProduct?.name) : (bestSellerProduct?.name || 'Artisan Pour Over')}
-                  </h4>
-                  <p className="text-[11px] text-slate-500 font-mono truncate">
-                    {bestSellerProduct?.category || 'Specialty Coffee'}
-                  </p>
-                </div>
-                <div className="text-right shrink-0">
-                  <span className="font-mono font-black text-base text-emerald-700">
-                    ${(bestSellerProduct?.price || 4.75).toFixed(2)}
-                  </span>
-                  <span className="text-[10px] text-slate-500 block font-normal">
-                    ≈ {Math.round((bestSellerProduct?.price || 4.75) * currencyRate).toLocaleString()} ៛
-                  </span>
-                  {bestSellerProduct && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProductForModal(bestSellerProduct)}
-                      className="mt-1 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition-all cursor-pointer shadow-sm hover:shadow-md hover:scale-105 active:scale-95 btn-shimmer"
-                    >
-                      {isKhmer ? 'កុម្ម៉ង់ឥឡូវ' : 'Order Now'}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─────────────────────────────────────────────────────────────
-          4. PROMOTIONS CAROUSEL
-      ────────────────────────────────────────────────────────────── */}
-      <section id="promos" className="py-8 px-4 sm:px-8 border-y border-stone-200/80 bg-stone-50/80">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Promo 1 */}
-            <div className="p-4 rounded-2xl bg-white border border-amber-200/80 shadow-xs hover:shadow-lg hover:border-amber-400/80 hover:-translate-y-1.5 transition-all duration-300 flex items-center gap-3 card-shine-hover group cursor-pointer">
-              <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
-                <Tag className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold uppercase text-amber-700 font-mono">Promo Code: AROMA20</span>
-                <h4 className="font-black text-sm text-stone-900 group-hover:text-amber-800 transition-colors">{isKhmer ? 'បញ្ចុះតម្លៃ ២០% លើកដំបូង' : '20% Off First Online Order'}</h4>
-                <p className="text-[11px] text-stone-500">Use code at checkout for any specialty coffee</p>
-              </div>
-            </div>
-
-            {/* Promo 2 */}
-            <div className="p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-xs hover:shadow-lg hover:border-emerald-400/80 hover:-translate-y-1.5 transition-all duration-300 flex items-center gap-3 card-shine-hover group cursor-pointer">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
-                <Bike className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold uppercase text-emerald-700 font-mono">Orders $10+</span>
-                <h4 className="font-black text-sm text-stone-900 group-hover:text-emerald-800 transition-colors">{isKhmer ? 'ដឹកជញ្ជូនឥតគិតថ្លៃនៅភ្នំពេញ' : 'Free Delivery in Phnom Penh'}</h4>
-                <p className="text-[11px] text-stone-500">Automatically applied on orders over $10.00</p>
-              </div>
-            </div>
-
-            {/* Promo 3 */}
-            <div className="p-4 rounded-2xl bg-white border border-rose-200/80 shadow-xs hover:shadow-lg hover:border-rose-400/80 hover:-translate-y-1.5 transition-all duration-300 flex items-center gap-3 card-shine-hover group cursor-pointer">
-              <div className="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
-                <Sparkles className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold uppercase text-rose-700 font-mono">Every Tuesday</span>
-                <h4 className="font-black text-sm text-stone-900 group-hover:text-rose-800 transition-colors">{isKhmer ? 'ដូរកាហ្វេទឹកដោះគោ Oat ឥតគិតថ្លៃ' : 'Free Oatly Oat Milk Upgrade'}</h4>
-                <p className="text-[11px] text-stone-500">Enjoy creamy plant-based goodness on us</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─────────────────────────────────────────────────────────────
-          5. PRODUCT MENU CATALOG & CATEGORY FILTER
-      ────────────────────────────────────────────────────────────── */}
-      <section id="menu" className="py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <section className="bg-[#f6f0e4]">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-2 items-center gap-8 lg:gap-14 px-5 sm:px-8 py-9 lg:py-14">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-600 flex items-center gap-1.5">
-              <Coffee className="w-4 h-4" />
-              <span>{isKhmer ? 'ម៉ឺនុយកាហ្វេ & នំប៉័ង' : 'Artisan Handcrafted Menu'}</span>
-            </span>
-            <h3 className="text-2xl sm:text-4xl font-black text-stone-900 tracking-tight mt-1">
-              {isKhmer ? 'ជ្រើសរើសភេសជ្ជៈដែលអ្នកចូលចិត្ត' : 'Choose Your Daily Brew'}
-            </h3>
+            <p className="flex items-center gap-3 text-[#885022] text-xs font-bold uppercase tracking-[0.16em]">
+              <span className="w-9 h-px bg-current" />
+              {isKhmer ? 'រោងកាហ្វេ • ភ្នំពេញ' : 'Phnom Penh Roastery'}
+            </p>
+            <h2 className={isKhmer ? 'mt-5 text-4xl lg:text-5xl leading-relaxed font-bold' : 'mt-5 font-serif text-[clamp(3.1rem,6.1vw,5.6rem)] tracking-[-0.055em] leading-[1.01]'}>
+              {isKhmer ? <>កាហ្វេលីងថ្មីៗ<br />ដឹកដល់ផ្ទះអ្នក</> : <>Freshly roasted.<br /><em className="text-[#965629]">Slowly savored.</em></>}
+            </h2>
+            <p className="mt-5 max-w-md text-base lg:text-lg leading-relaxed text-[#56594e]">
+              {isKhmer ? 'កាហ្វេលីងថ្មីៗនៅភ្នំពេញ រៀបចំតាមការកុម្ម៉ង់របស់អ្នក។ អាចមកយកនៅហាង ឬដឹកជញ្ជូនដល់ផ្ទះ។' : 'Small-batch coffee roasted here in Phnom Penh. Order your favorite for pickup or delivery.'}
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-6">
+              <a href="#menu" className="inline-flex items-center gap-4 rounded-full bg-emerald-600 hover:bg-emerald-500 transition-colors text-white text-sm font-bold px-6 py-4">
+                {isKhmer ? 'មើលម៉ឺនុយ' : 'Explore menu'} <ArrowRight size={18} />
+              </a>
+              <a href="#locations" className="inline-flex items-center gap-2 text-sm font-semibold hover:underline underline-offset-4">
+                <MapPin size={17} /> {isKhmer ? 'ទីតាំងហាង' : 'Find a store'}
+              </a>
+            </div>
           </div>
+          <img src="/roastery.webp" fetchPriority="high" width="1300" height="975" alt={isKhmer ? 'កាហ្វេឡាតេ' : 'Fresh latte with tulip foam art'} className="w-full object-cover rounded-[1.6rem] md:h-full md:min-h-96" />
+        </div>
+      </section>
 
+      <section id="menu" className="scroll-mt-20 py-10 lg:py-12 px-5 sm:px-8 max-w-7xl mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <h3 className="text-4xl sm:text-5xl font-serif tracking-tight">{isKhmer ? 'ម៉ឺនុយ' : 'Our menu'}</h3>
+          {bestSellerProduct && (
+            <button type="button" onClick={() => setSelectedProductForModal(bestSellerProduct)} className="inline-flex items-center gap-2 text-sm text-[#885022] hover:underline cursor-pointer">
+              <Star size={16} /> {isKhmer ? 'លក់ដាច់ជាងគេ' : 'Bestseller'} · {isKhmer ? bestSellerProduct.nameKm || bestSellerProduct.name : bestSellerProduct.name}
+              <ArrowRight size={16} />
+            </button>
+          )}
           {/* Search Box */}
           <div className="relative w-full md:w-72">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 transition-colors" />
@@ -991,14 +795,14 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
         {/* ─────────────────────────────────────────────────────────────
             TUBE COFFEE ORDER FULFILLMENT SWITCHER (DELIVERY VS PICK-UP)
         ────────────────────────────────────────────────────────────── */}
-        <div className="mb-8 p-4 sm:p-5 rounded-3xl bg-white border border-slate-200 shadow-sm">
+        <div className="mb-6 flex flex-col lg:flex-row lg:items-center gap-5 border-y border-[#e6dfd1] py-4">
           {/* Segmented 2-Way Tab Switcher */}
-          <div className="grid grid-cols-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 max-w-md mx-auto">
+          <div className="grid grid-cols-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 lg:w-80 shrink-0">
             <button
               type="button"
               onClick={() => setFulfillmentMode('DELIVERY')}
               className={`py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer active:scale-95 ${fulfillmentMode === 'DELIVERY'
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 scale-[1.02]'
+                ? 'bg-emerald-600 text-white '
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                 }`}
             >
@@ -1010,7 +814,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               type="button"
               onClick={() => setFulfillmentMode('PICKUP')}
               className={`py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer active:scale-95 ${fulfillmentMode === 'PICKUP'
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 scale-[1.02]'
+                ? 'bg-emerald-600 text-white '
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                 }`}
             >
@@ -1022,7 +826,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
           {/* Fulfillment Sub-Detail Strip */}
           <div
             key={fulfillmentMode}
-            className="mt-4 pt-3 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs animate-tab-slide"
+            className="flex-1 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs animate-tab-slide"
           >
             {fulfillmentMode === 'DELIVERY' ? (
               <>
@@ -1105,7 +909,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`py-2 px-4 rounded-2xl font-bold text-xs whitespace-nowrap flex items-center gap-2 transition-all duration-300 cursor-pointer shrink-0 hover:scale-105 active:scale-95 ${isSelected
-                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 font-black scale-[1.03]'
+                  ? 'bg-emerald-600 text-white font-bold'
                   : 'bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-emerald-300 shadow-xs'
                   }`}
               >
@@ -1159,7 +963,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                   {/* Image Container */}
                   <div className="relative h-36 sm:h-44 md:h-48 w-full overflow-hidden bg-slate-50 flex items-center justify-center shrink-0">
                     <img
-                      src={product.imageUrl || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=80'}
+                      src={product.imageUrl || '/roastery.webp'}
                       alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-110 transition duration-700 ease-out"
                     />
@@ -1243,6 +1047,51 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             })}
           </div>
         )}
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+          4. PROMOTIONS CAROUSEL
+      ────────────────────────────────────────────────────────────── */}
+      <section id="promos" className="scroll-mt-20 py-8 px-4 sm:px-8 border-y border-stone-200/80 bg-stone-50/80">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Promo 1 */}
+            <div className="p-4 rounded-2xl bg-white border border-amber-200/80 shadow-xs hover:shadow-lg hover:border-amber-400/80 hover:-translate-y-1.5 transition-all duration-300 flex items-center gap-3 card-shine-hover group cursor-pointer">
+              <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+                <Tag className="w-6 h-6" />
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase text-amber-700 font-mono">Promo Code: AROMA20</span>
+                <h4 className="font-black text-sm text-stone-900 group-hover:text-amber-800 transition-colors">{isKhmer ? 'បញ្ចុះតម្លៃ ២០% លើកដំបូង' : '20% Off First Online Order'}</h4>
+                <p className="text-[11px] text-stone-500">Use code at checkout for any specialty coffee</p>
+              </div>
+            </div>
+
+            {/* Promo 2 */}
+            <div className="p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-xs hover:shadow-lg hover:border-emerald-400/80 hover:-translate-y-1.5 transition-all duration-300 flex items-center gap-3 card-shine-hover group cursor-pointer">
+              <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+                <Bike className="w-6 h-6" />
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase text-emerald-700 font-mono">Orders $10+</span>
+                <h4 className="font-black text-sm text-stone-900 group-hover:text-emerald-800 transition-colors">{isKhmer ? 'ដឹកជញ្ជូនឥតគិតថ្លៃនៅភ្នំពេញ' : 'Free Delivery in Phnom Penh'}</h4>
+                <p className="text-[11px] text-stone-500">Automatically applied on orders over $10.00</p>
+              </div>
+            </div>
+
+            {/* Promo 3 */}
+            <div className="p-4 rounded-2xl bg-white border border-rose-200/80 shadow-xs hover:shadow-lg hover:border-rose-400/80 hover:-translate-y-1.5 transition-all duration-300 flex items-center gap-3 card-shine-hover group cursor-pointer">
+              <div className="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+                <Sparkles className="w-6 h-6" />
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase text-rose-700 font-mono">Every Tuesday</span>
+                <h4 className="font-black text-sm text-stone-900 group-hover:text-rose-800 transition-colors">{isKhmer ? 'ដូរកាហ្វេទឹកដោះគោ Oat ឥតគិតថ្លៃ' : 'Free Oatly Oat Milk Upgrade'}</h4>
+                <p className="text-[11px] text-stone-500">Enjoy creamy plant-based goodness on us</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* ─────────────────────────────────────────────────────────────

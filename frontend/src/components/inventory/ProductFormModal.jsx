@@ -26,7 +26,11 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
 
   const [name, setName] = useState('');
   const [nameKm, setNameKm] = useState('');
-  const [category, setCategory] = useState('Hot Coffee');
+  const [categoryChoice, setCategory] = useState('');
+  const availableCategories = categories.filter(c => c.id !== 'all');
+  const selected = availableCategories.find(c => c.id === categoryChoice || c.name === categoryChoice)
+    ?? (!categoryChoice ? availableCategories[0] : undefined);
+  const category = selected?.id || categoryChoice;
   const [price, setPrice] = useState('4.50');
   const [cost, setCost] = useState('1.25');
   const [stock, setStock] = useState('15');
@@ -48,7 +52,7 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
     if (productToEdit) {
       setName(productToEdit.name || '');
       setNameKm(productToEdit.nameKm || productToEdit.name || '');
-      setCategory(productToEdit.category || 'Hot Coffee');
+      setCategory(productToEdit.category || '');
       setPrice(productToEdit.price ? productToEdit.price.toString() : '4.50');
       setCost(productToEdit.cost !== undefined ? productToEdit.cost.toString() : '1.25');
       setStock(productToEdit.stock !== undefined ? productToEdit.stock.toString() : '15');
@@ -61,18 +65,19 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
       // Defaults for new product
       setName('');
       setNameKm('');
-      setCategory(categories.find((c) => c.id !== 'all')?.id || 'Hot Coffee');
+      setCategory('');
       setPrice('4.50');
       setCost('1.25');
       setStock('15');
       setMinStock('5');
       setUom('Cup');
       setImageUrl(PHOTO_PRESETS[0]?.url || '');
-      setDescription('Freshly handcrafted roast with smooth crema and balanced sweetness.');
+      setDescription('');
       setSku(`SKU-${Math.floor(Math.random() * 9000 + 1000)}`);
     }
     setErrors({});
-  }, [productToEdit, isOpen, categories]);
+    setIsCategoryModalOpen(false);
+  }, [productToEdit, isOpen]);
 
   if (!isOpen) return null;
 
@@ -136,7 +141,7 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (isSubmitting || isUploading || !validate()) return;
 
     setIsSubmitting(true);
     try {
@@ -144,7 +149,7 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
         name: name.trim(),
         nameKm: nameKm.trim() || name.trim(),
         category,
-        categoryKm: categories.find((c) => c.id === category)?.nameKm || category,
+        categoryKm: selected?.nameKm || category,
         price: parseFloat(price),
         cost: parseFloat(cost) || 0,
         stock: parseInt(stock, 10),
@@ -162,7 +167,7 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
       }
       onClose();
     } catch (err) {
-      console.error(err);
+      setErrors({ submit: err.message || (isKhmer ? 'រក្សាទុកមិនបាន' : 'Could not save product') });
     } finally {
       setIsSubmitting(false);
     }
@@ -252,10 +257,13 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
                 </div>
                 <select
                   value={category}
+                  required
+                  aria-label={isKhmer ? 'ប្រភេទ' : 'Category'}
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full bg-slate-50/80 border border-slate-200 focus:border-amber-500 rounded-xl py-2.5 px-3 text-sm text-slate-900 focus:outline-none transition"
                 >
-                  {categories.filter((c) => c.id !== 'all').map((cat) => (
+                  {!selected && <option value={category}>{category || (isKhmer ? 'បន្ថែមប្រភេទ' : 'Create a category first')}</option>}
+                  {availableCategories.map((cat) => (
                     <option key={cat.id} value={cat.id} className="bg-slate-50 text-slate-900">
                       {isKhmer && cat.nameKm ? `${cat.nameKm} (${cat.name})` : cat.name}
                     </option>
@@ -320,8 +328,8 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
                   <input
                     type="number"
-                    step="0.05"
-                    min="0.10"
+                    step="0.01"
+                    min="0.01"
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     placeholder="4.50"
@@ -355,7 +363,7 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
                   <input
                     type="number"
-                    step="0.05"
+                    step="0.01"
                     min="0"
                     value={cost}
                     onChange={(e) => setCost(e.target.value)}
@@ -618,7 +626,7 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
                       {isKhmer ? (nameKm || name || 'ឈ្មោះភេសជ្ជៈ') : (name || 'Coffee Item Name')}
                     </h5>
                     <span className="text-[10px] text-amber-500 font-medium">
-                      {isKhmer ? (categories.find((c) => c.id === category)?.nameKm || category) : category}
+                      {(isKhmer && selected?.nameKm) || selected?.name || category}
                     </span>
                     <div className="flex items-center justify-between gap-2 mt-1.5">
                       <div>
@@ -645,6 +653,7 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
             </div>
 
             {/* Modal Actions */}
+            {errors.submit && <p role="alert" className="text-sm text-rose-700">{errors.submit}</p>}
             <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
               <button
                 type="button"
@@ -655,7 +664,7 @@ export const ProductFormModal = ({ isOpen, onClose, productToEdit = null }) => {
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isUploading}
                 className="py-2.5 px-5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-bold text-xs shadow-md shadow-amber-950/50 transition duration-200 active:scale-95 disabled:opacity-50"
               >
                 {isSubmitting

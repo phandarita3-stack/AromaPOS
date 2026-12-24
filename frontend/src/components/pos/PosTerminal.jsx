@@ -90,6 +90,8 @@ export const PosTerminal = () => {
 
   const { isKhmer, formatKHR, formatUSD } = useLanguage();
 
+  const [showTicket, setShowTicket] = useState(false);
+  const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [customerPhoneQuery, setCustomerPhoneQuery] = useState('');
@@ -281,7 +283,7 @@ export const PosTerminal = () => {
       {/* ─────────────────────────────────────────────────────────────
           1. TOP CATEGORY & SEARCH BAR (Clean, Modern, Standard Layout)
       ────────────────────────────────────────────────────────────── */}
-      <div className="bg-white border-b border-slate-200 px-4 py-2.5 flex items-center justify-between shrink-0 shadow-xs gap-3">
+      <div className="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap md:flex-nowrap items-center justify-between shrink-0 shadow-xs gap-2">
         
         {/* Scroll Left Button (if overflow) */}
         {canScrollLeft && (
@@ -337,8 +339,8 @@ export const PosTerminal = () => {
         )}
 
         {/* Right Actions: Quick Product Search + Manage Category */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="relative w-40 sm:w-56">
+        <div className="flex items-center gap-2 shrink-0 w-full md:w-auto">
+          <div className="relative flex-1 md:flex-none md:w-56">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -372,10 +374,17 @@ export const PosTerminal = () => {
       {/* ─────────────────────────────────────────────────────────────
           2. MAIN WORKSPACE: PRODUCT GRID (Left) + ACTIVE TICKET (Right)
       ────────────────────────────────────────────────────────────── */}
+      <button type="button" aria-expanded={showTicket} aria-controls="register-ticket"
+        onClick={() => setShowTicket(!showTicket)}
+        className="md:hidden flex items-center justify-between gap-2 bg-emerald-700 text-white px-4 py-3 font-semibold text-sm">
+        {showTicket ? <ChevronLeft size={18} /> : <ShoppingBag size={18} />}
+        <span className="flex-1 text-left">{showTicket ? (isKhmer ? 'មើលមុខទំនិញ' : 'Back to products') : (isKhmer ? 'មើលការកម្ម៉ង់' : 'View ticket')} ({itemCount})</span>
+        <span>${cartTotals.total.toFixed(2)}</span>
+      </button>
       <div className="flex-1 flex overflow-hidden">
         
         {/* Left Side: Clean Standard Product Grid */}
-        <div className="flex-1 flex flex-col bg-slate-50/70 overflow-hidden min-w-0">
+        <div className={`flex-1 flex-col bg-slate-50/70 overflow-hidden min-w-0 ${showTicket ? 'hidden md:flex' : 'flex'}`}>
           <div className="flex-1 overflow-y-auto p-3 sm:p-4">
             {filteredProducts.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-8 text-slate-400 bg-white rounded-2xl border border-slate-200 shadow-xs">
@@ -474,7 +483,7 @@ export const PosTerminal = () => {
         {/* ─────────────────────────────────────────────────────────────
             3. RIGHT SIDE: MODERN ORDER TICKET / CART PANEL
         ────────────────────────────────────────────────────────────── */}
-        <div className="w-84 sm:w-92 lg:w-96 bg-white border-l border-slate-200 flex flex-col shadow-xs shrink-0">
+        <div id="register-ticket" className={`w-full md:w-84 xl:w-96 bg-white border-l border-slate-200 flex-col shadow-xs shrink-0 max-md:overflow-y-auto ${showTicket ? 'flex' : 'hidden md:flex'}`}>
           
           {/* Order Ticket Header */}
           <div className="p-3.5 border-b border-slate-200 bg-slate-50/70 space-y-2.5 shrink-0">
@@ -486,7 +495,7 @@ export const PosTerminal = () => {
                   {isKhmer ? 'បញ្ជីកម្ម៉ង់បច្ចុប្បន្ន' : 'Active Ticket'}
                 </h3>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">
-                  {cart.length} {cart.length === 1 ? 'item' : 'items'}
+                  {itemCount} {itemCount === 1 ? 'item' : 'items'}
                 </span>
               </div>
 
@@ -576,7 +585,7 @@ export const PosTerminal = () => {
           </div>
 
           {/* Cart Items List */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-2 text-slate-800">
+          <div className="flex-1 min-h-32 overflow-y-auto p-3 space-y-2 text-slate-800">
             {cart.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400 select-none">
                 <div className="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center mb-3 text-slate-400 shadow-xs">
@@ -769,10 +778,10 @@ export const PosTerminal = () => {
       {/* ─────────────────────────────────────────────────────────────
           4. BOTTOM QUICK-ACTIONS TOOLBAR (Clean, Unified SaaS Layout)
       ────────────────────────────────────────────────────────────── */}
-      <div className="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between gap-3 shadow-xs select-none shrink-0">
+      <div className="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between gap-3 shadow-xs select-none shrink-0 overflow-x-auto">
         
         {/* Left: Quick Register Operations */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
           {/* Table / Location Selector */}
           <button
             type="button"
@@ -855,7 +864,7 @@ export const PosTerminal = () => {
 
         {/* Right Info: Terminal & Cashier Badge */}
         <div className="flex items-center gap-3 text-xs">
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-medium">
+          <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 whitespace-nowrap rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-medium">
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>Terminal #01</span>
             {user?.name && <span className="font-bold text-slate-900">• {user.name}</span>}

@@ -20,11 +20,13 @@ import {
   Menu,
   SlidersHorizontal
 } from 'lucide-react';
-import { soundService } from '../services/soundService';
 
-export const Header = ({ onOpenAddProduct }) => {
+
+export const Header = () => {
   const { 
-    activeTab, 
+    permissions,
+    activeTab,
+    setActiveTab,
     isMobileMenuOpen,
     setIsMobileMenuOpen,
     openCustomerDisplayWindow,
@@ -39,7 +41,7 @@ export const Header = ({ onOpenAddProduct }) => {
   const isWhite = theme === 'white';
 
   const { isKhmer } = useLanguage();
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState(() => new Date());
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -53,69 +55,60 @@ export const Header = ({ onOpenAddProduct }) => {
         return {
           icon: ShoppingCart,
           title: isKhmer ? 'ស្ថានីយគិតប្រាក់ (POS)' : 'POS Register',
-          subtitle: isKhmer ? 'ការទទួលកម្ម៉ង់រហ័ស & កាត់ស្តុក' : 'Order taking & instant checkout'
         };
       case 'dashboard':
         return {
           icon: LayoutDashboard,
-          title: isKhmer ? 'ផ្ទាំងគ្រប់គ្រងអាជីវកម្ម' : 'Store Dashboard',
-          subtitle: isKhmer ? 'ចំណូលសរុប & ស្ថិតិលក់ជាក់ស្តែង' : 'Real-time sales & performance metrics'
+          title: isKhmer ? 'ផ្ទាំងគ្រប់គ្រងអាជីវកម្ម' : 'Dashboard',
         };
       case 'inventory':
         return {
           icon: Boxes,
-          title: isKhmer ? 'ស្តុកទំនិញ & រូបមន្តផ្សំ' : 'Inventory & Recipes',
-          subtitle: isKhmer ? 'គ្រប់គ្រងគ្រាប់កាហ្វេ & គ្រឿងផ្សំ' : 'Raw ingredients & recipe catalog'
+          title: isKhmer ? 'ស្តុកទំនិញ & រូបមន្តផ្សំ' : 'Inventory',
         };
       case 'orders':
         return {
           icon: Receipt,
-          title: isKhmer ? 'ប្រវត្តិការកម្ម៉ង់' : 'Order History',
-          subtitle: isKhmer ? 'បញ្ជីវិក្កយបត្រ & ការបោះពុម្ព' : 'Receipt lookup & transaction ledger'
+          title: isKhmer ? 'ប្រវត្តិការកម្ម៉ង់' : 'Orders',
         };
       case 'kds':
         return {
           icon: ChefHat,
-          title: isKhmer ? 'អេក្រង់ផ្ទះបាយ (KDS)' : 'Kitchen Display (KDS)',
-          subtitle: isKhmer ? 'ជួររៀបចំភេសជ្ជៈសម្រាប់ Barista' : 'Drink preparation queue'
+          title: isKhmer ? 'អេក្រង់ផ្ទះបាយ (KDS)' : 'Kitchen',
         };
       case 'reports':
         return {
           icon: BarChart3,
-          title: isKhmer ? 'របាយការណ៍គ្រប់គ្រង' : 'Analytics & Reports',
-          subtitle: isKhmer ? 'របាយការណ៍លក់ ថ្លៃដើម & Z-Report' : 'Profitability, sales & shift audit'
+          title: isKhmer ? 'របាយការណ៍គ្រប់គ្រង' : 'Reports',
         };
       case 'staff':
         return {
           icon: Users,
-          title: isKhmer ? 'បុគ្គលិក & សិទ្ធិប្រើប្រាស់' : 'Staff & Permissions',
-          subtitle: isKhmer ? 'គណនីបុគ្គលិក & កូដ PIN' : 'Shift roster & PIN codes'
+          title: isKhmer ? 'បុគ្គលិក & សិទ្ធិប្រើប្រាស់' : 'Staff & Roles',
         };
       case 'slideshow':
         return {
           icon: SlidersHorizontal,
-          title: isKhmer ? 'គ្រប់គ្រង Slideshow & Footer' : 'Slideshow & Footer Manager',
-          subtitle: isKhmer ? 'កែប្រែផ្ទាំងរូបភាពស្លាយ អក្សររត់ & ព័ត៌មានខាងក្រោម' : 'Homepage showcase banners, marquee ticker & footer details'
+          title: isKhmer ? 'គ្រប់គ្រង Slideshow & Footer' : 'Slideshow & Footer',
         };
       default:
         return { 
           icon: Coffee,
           title: isKhmer ? 'ប្រព័ន្ធគ្រប់គ្រង' : 'Aroma Suite', 
-          subtitle: 'Artisan Cafe Management' 
         };
     }
   };
 
-  const { icon: TabIcon, title, subtitle } = getTabInfo();
+  const { icon: TabIcon, title } = getTabInfo();
 
   return (
-    <header className={`h-16 border-b px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 select-none shadow-xs ${
+    <header className={`h-16 shrink-0 border-b px-2 sm:px-6 flex items-center justify-between sticky top-0 z-20 select-none shadow-xs ${
       isWhite 
         ? 'bg-white/95 backdrop-blur-xl border-slate-200/80 text-slate-900' 
         : 'bg-[#09101d]/90 backdrop-blur-2xl border-slate-800/80 text-white'
     }`}>
-      {/* Left: Mobile Drawer Toggle + Clear Tab Title & Subtitle */}
-      <div className="flex items-center gap-3 min-w-0 pr-4">
+      {/* Left: Mobile Drawer Toggle + Clear Tab Title */}
+      <div className="flex items-center gap-3 min-w-0 pr-2">
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -125,12 +118,21 @@ export const Header = ({ onOpenAddProduct }) => {
               : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700'
           }`}
           title="Open Navigation Menu"
-          aria-label="Toggle navigation drawer"
+          aria-expanded={isMobileMenuOpen} aria-controls="staff-menu" aria-label={isKhmer ? 'ម៉ឺនុយ' : 'Open menu'}
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shadow-xs shrink-0 ${
+        {activeTab !== 'dashboard' && permissions.allowedTabs.includes('dashboard') && (
+          <button type="button" onClick={() => setActiveTab('dashboard')}
+            className="hidden md:flex items-center gap-2 text-sm font-medium hover:underline shrink-0"
+            aria-label={isKhmer ? 'ផ្ទាំងគ្រប់គ្រង' : 'Back to dashboard'}>
+            <LayoutDashboard size={16} />
+            <span className="hidden xl:inline">{isKhmer ? 'ផ្ទាំងគ្រប់គ្រង' : 'Dashboard'}</span>
+            <span aria-hidden="true" className="opacity-50">/</span>
+          </button>
+        )}
+        <div className={`w-9 h-9 rounded-xl border hidden lg:flex items-center justify-center shadow-xs shrink-0 ${
           isWhite 
             ? 'bg-emerald-50 border-emerald-200 text-emerald-600' 
             : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 shadow-md shadow-emerald-500/10'
@@ -138,22 +140,17 @@ export const Header = ({ onOpenAddProduct }) => {
           <TabIcon className="w-4 h-4 stroke-[2.2]" />
         </div>
 
-        <div className="min-w-0">
-          <h1 className={`text-sm sm:text-base font-black tracking-tight truncate leading-tight ${
+        <div className="hidden md:block min-w-0">
+          <h1 className={`text-sm sm:text-base font-semibold tracking-tight truncate leading-tight ${
             isWhite ? 'text-slate-900' : 'text-white'
           }`}>
             {title}
           </h1>
-          <p className={`text-xs font-medium truncate hidden sm:block ${
-            isWhite ? 'text-slate-500' : 'text-slate-400'
-          }`}>
-            {subtitle}
-          </p>
         </div>
       </div>
 
       {/* Right: Clean, Uncluttered, Standard POS Toolbar */}
-      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         {/* Full POS Focus Mode Toggle (Only on POS tab) */}
         {activeTab === 'pos' && (
           <button
@@ -171,7 +168,7 @@ export const Header = ({ onOpenAddProduct }) => {
           </button>
         )}
 
-        {/* Register Shift Status Pill */}
+        {permissions.allowedTabs.includes('pos') && (
         <button
           type="button"
           onClick={() => openShiftModal(activeShift ? 'ACTIVE' : 'OPEN')}
@@ -189,10 +186,12 @@ export const Header = ({ onOpenAddProduct }) => {
           {activeShift ? (
             <>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span className="hidden md:inline font-sans">{activeShift.staffName || 'Active'}</span>
-              <span className="hidden md:inline text-slate-400">•</span>
-              <span className="font-mono text-emerald-400 font-black">
-                ${(activeShift.expectedCash || (activeShift.startingFloat + (activeShift.cashSales || 0))).toFixed(2)}
+              <span className="hidden xl:inline font-sans">{activeShift.staffName || 'Active'}</span>
+              <span className="hidden xl:inline text-slate-400">•</span>
+              <span>
+                {permissions.canSeeExpectedCash
+                  ? '$' + Number(activeShift.expectedCash ?? (Number(activeShift.startingFloat || 0) + Number(activeShift.cashSales || 0))).toFixed(2)
+                  : (isKhmer ? 'វេន' : 'My shift')}
               </span>
             </>
           ) : (
@@ -203,8 +202,9 @@ export const Header = ({ onOpenAddProduct }) => {
           )}
         </button>
 
-        {/* Customer Screen Trigger */}
-        <div className="flex items-center">
+         )}
+        {permissions.allowedTabs.includes('pos') && (
+        <div className="hidden lg:flex items-center">
           <button
             type="button"
             onClick={openCustomerDisplayWindow}
@@ -216,7 +216,7 @@ export const Header = ({ onOpenAddProduct }) => {
             title="Open Customer Facing Display window"
           >
             <Tv className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden md:inline">{isKhmer ? 'អេក្រង់អតិថិជន' : 'Customer Display'}</span>
+            <span className="hidden xl:inline">{isKhmer ? 'អេក្រង់អតិថិជន' : 'Customer Display'}</span>
           </button>
           <button
             type="button"
@@ -232,8 +232,8 @@ export const Header = ({ onOpenAddProduct }) => {
           </button>
         </div>
 
-        {/* Digital Monospace Clock */}
-        <div className={`hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-mono ${
+        )}
+        <div className={`hidden 2xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-mono ${
           isWhite 
             ? 'bg-slate-100 border-slate-200 text-slate-700' 
             : 'bg-slate-800/80 border-slate-700 text-emerald-400 font-bold'
@@ -243,10 +243,10 @@ export const Header = ({ onOpenAddProduct }) => {
         </div>
 
         {/* Theme Switcher */}
-        <ThemeSwitcher size="sm" variant="pill" />
+        <ThemeSwitcher size="sm" variant="button" />
 
         {/* Language Switcher */}
-        <LanguageSwitcher size="sm" />
+        <LanguageSwitcher size="sm" showLabels={false} />
       </div>
     </header>
   );

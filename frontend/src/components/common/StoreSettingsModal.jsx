@@ -169,21 +169,20 @@ export const StoreSettingsModal = ({ isOpen, onClose }) => {
             </div>
             <div>
               <h2 className="text-base font-extrabold text-stone-100 flex items-center gap-2">
-                <span>{isKhmer ? 'ការកំណត់រូបសញ្ញា & ព័ត៌មានហាងកាហ្វេ' : 'Coffee Shop Branding & Dynamic Logo'}</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-950 text-amber-400 border border-amber-800 uppercase">
-                  Live Sync
-                </span>
+                <span>{isKhmer ? 'ការកំណត់រូបសញ្ញា & ព័ត៌មានហាងកាហ្វេ' : 'Store settings'}</span>
+
               </h2>
               <p className="text-xs text-stone-400">
                 {isKhmer 
                   ? 'ប្ដូររូបសញ្ញាហាង (Logo), ឈ្មោះហាង, និងបឋមកថាវិក្កយបត្រដោយស្វ័យប្រវត្តិ' 
-                  : 'Customize logo, store name, address and receipt print headers in real time'}
+                  : 'Edit your logo, store details and receipt header.'}
               </p>
             </div>
           </div>
 
           <button
             type="button"
+            aria-label={isKhmer ? 'បិទ' : 'Close settings'}
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 flex items-center justify-center transition cursor-pointer"
           >
@@ -192,7 +191,8 @@ export const StoreSettingsModal = ({ isOpen, onClose }) => {
         </div>
 
         {/* Modal Scrollable Body */}
-        <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 space-y-6">
+        <form onSubmit={handleSave} className="flex flex-col min-h-0">
+          <div className="overflow-y-auto p-3 sm:p-6 space-y-6">
           {/* ========================================================================= */}
           {/* SECTION 1: DYNAMIC LOGO UPLOAD & ARTISAN PRESETS */}
           {/* ========================================================================= */}
@@ -523,8 +523,9 @@ export const StoreSettingsModal = ({ isOpen, onClose }) => {
             </div>
           </div>
 
+          </div>
           {/* Bottom Action Buttons */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-stone-800">
+          <div className="shrink-0 p-3 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-stone-800">
             <button
               type="button"
               onClick={handleResetDefaults}
@@ -547,7 +548,7 @@ export const StoreSettingsModal = ({ isOpen, onClose }) => {
                 className="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-extrabold text-xs shadow-lg shadow-amber-950/50 flex items-center justify-center gap-2 transition cursor-pointer active:scale-95"
               >
                 <Check className="w-4 h-4 stroke-[2.5]" />
-                <span>{isKhmer ? 'រក្សាទុក & អនុវត្ត Logo' : 'Save & Apply Store Logo'}</span>
+                <span>{isKhmer ? 'រក្សាទុកការផ្លាស់ប្ដូរ' : 'Save changes'}</span>
               </button>
             </div>
           </div>

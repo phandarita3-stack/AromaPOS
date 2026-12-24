@@ -195,6 +195,7 @@ public class OrderService {
         order.setLoyaltyPointsUsed(request.getLoyaltyPointsUsed());
         order.setLoyaltyPointsEarned(request.getLoyaltyPointsEarned());
 
+        if ("DELIVERY".equals(order.getOrderType())) order.setDeliveryStatus("PREPARING");
         orders.add(0, order);
 
         // Send instant real-time Telegram sales notification

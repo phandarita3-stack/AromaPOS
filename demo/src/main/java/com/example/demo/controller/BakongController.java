@@ -37,40 +37,32 @@ public class BakongController {
 
     @PostMapping("/generate-qr")
     public ResponseEntity<?> generateQr(@RequestBody Map<String, Object> body) {
+        String billNumber = String.valueOf(body.getOrDefault("billNumber", "ORD-" + System.currentTimeMillis() % 10000));
+        double amount = parseAmount(body.get("amount"));
+        String currency = String.valueOf(body.getOrDefault("currency", "USD"));
         try {
-            String billNumber = (String) body.getOrDefault("billNumber", "ORD-" + System.currentTimeMillis() % 10000);
-            double amount = 0.0;
-            if (body.get("amount") instanceof Number) {
-                amount = ((Number) body.get("amount")).doubleValue();
-            } else if (body.get("amount") instanceof String) {
-                try {
-                    amount = Double.parseDouble((String) body.get("amount"));
-                } catch (Exception ignored) {}
-            }
-
-            String currency = (String) body.getOrDefault("currency", "USD");
-
-            // Service will handle errors gracefully and always return success: true
-            Map<String, Object> qrData = bakongService.generateKhqr(billNumber, amount, currency);
-            return ResponseEntity.ok(qrData);
-
+            return ResponseEntity.ok(bakongService.generateKhqr(billNumber, amount, currency));
         } catch (Exception e) {
             System.err.println("[BakongController] QR generation error: " + e.getMessage());
             e.printStackTrace();
-
-            // Even in worst case, return a valid structure
-            return ResponseEntity.ok(Map.of(
-                "success", true,  // Don't block frontend
-                "error", "Controller error: " + e.getMessage(),
-                "message", "Could not generate QR code. Please use cash payment.",
-                "qrImageUrl", "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=Error",
-                "amount", body.getOrDefault("amount", 0.0),
-                "currency", body.getOrDefault("currency", "USD"),
-                "billNumber", body.getOrDefault("billNumber", "ERROR"),
-                "md5", "error",
-                "khqr", "ERROR"
-            ));
+            return ResponseEntity.ok(
+                    bakongService.buildErrorQrResponse(billNumber, amount, currency, "Controller error: " + e.getMessage())
+            );
         }
+    }
+
+    private double parseAmount(Object rawAmount) {
+        if (rawAmount instanceof Number num) {
+            return num.doubleValue();
+        }
+        if (rawAmount instanceof String str) {
+            try {
+                return Double.parseDouble(str);
+            } catch (NumberFormatException ignored) {
+                return 0.0;
+            }
+        }
+        return 0.0;
     }
 
     @PostMapping("/check-payment")
@@ -99,18 +91,13 @@ public class BakongController {
     @PostMapping("/renew-token")
     public ResponseEntity<?> renewToken() {
         boolean success = tokenRefreshService.renewNow();
-        if (success) {
-            return ResponseEntity.ok(Map.of(
-                    "success", true,
-                    "message", "Bakong token renewed successfully. New token is live.",
-                    "tokenStatus", tokenRefreshService.getTokenStatus()
-            ));
-        } else {
-            return ResponseEntity.ok(Map.of(
-                    "success", false,
-                    "message", "Token renewal attempted. If NBC emailed you, update bakong.token in application.properties.",
-                    "tokenStatus", tokenRefreshService.getTokenStatus()
-            ));
-        }
+        String message = success
+                ? "Bakong token renewed successfully. New token is live."
+                : "Token renewal attempted. If NBC emailed you, update bakong.token in application.properties.";
+        return ResponseEntity.ok(Map.of(
+                "success", success,
+                "message", message,
+                "tokenStatus", tokenRefreshService.getTokenStatus()
+        ));
     }
 }

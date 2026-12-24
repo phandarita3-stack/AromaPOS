@@ -92,6 +92,7 @@ export const SlideshowFooterManagement = () => {
   const [activeTab, setActiveTab] = useState('slideshow'); // 'slideshow' | 'footer'
 
   // Slide Form State (Add / Edit)
+  const slideFormRef = React.useRef(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingSlideId, setEditingSlideId] = useState(null);
 
@@ -153,7 +154,7 @@ export const SlideshowFooterManagement = () => {
       image: slide.image || PRESET_SLIDE_IMAGES[0].url
     });
     setIsFormOpen(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    requestAnimationFrame(() => slideFormRef.current?.scrollIntoView({ block: 'start' }));
   };
 
   // Handle Reset Slide Form
@@ -262,18 +263,18 @@ export const SlideshowFooterManagement = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-stone-950 text-stone-100 p-4 sm:p-6 lg:p-8 font-sans">
+    <div className="flex-1 min-w-0 overflow-y-auto bg-stone-950 text-stone-100 p-4 sm:p-6 lg:p-8 font-sans">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Top Header Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-stone-900 border border-stone-850 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-stone-900 border border-stone-850 shadow-sm">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0 shadow-lg">
               <SlidersHorizontal className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                  {isKhmer ? 'គ្រប់គ្រង Slideshow & Footer' : 'Slideshow & Footer Manager'}
+                <h1 className="text-xl sm:text-2xl font-bold text-stone-100 tracking-tight">
+                  {isKhmer ? 'គ្រប់គ្រង Slideshow & Footer' : 'Slideshow & footer'}
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">
                   {footerSlides.length} {isKhmer ? 'ស្លាយ' : 'Slides'}
@@ -282,7 +283,7 @@ export const SlideshowFooterManagement = () => {
               <p className="text-xs text-stone-400 mt-0.5">
                 {isKhmer 
                   ? 'កែប្រែផ្ទាំងរូបភាពស្លាយ អក្សររត់ផ្សព្វផ្សាយ និងព័ត៌មានខាងក្រោមគេហទំព័រផ្ទាល់' 
-                  : 'Customize homepage hero showcase slides, running ticker ribbon, and 4-column footer.'}
+                  : 'Edit homepage slides, announcements and contact details.'}
               </p>
             </div>
           </div>
@@ -291,8 +292,8 @@ export const SlideshowFooterManagement = () => {
             {changeAppMode && (
               <button
                 type="button"
-                onClick={() => changeAppMode('ecommerce')}
-                className="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-750 border border-stone-700 text-stone-200 hover:text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+                onClick={() => window.open('/', '_blank', 'noopener,noreferrer')}
+                className="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-750 border border-stone-700 text-stone-200 hover:text-stone-100 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm"
                 title="View Live Storefront"
               >
                 <Globe className="w-4 h-4 text-amber-400" />
@@ -304,18 +305,18 @@ export const SlideshowFooterManagement = () => {
         </div>
 
         {/* Segmented Tab Navigation */}
-        <div className="grid grid-cols-2 p-1.5 rounded-2xl bg-stone-900/90 border border-stone-800 max-w-md">
+        <div className="grid grid-cols-2 p-1.5 rounded-2xl bg-stone-900 border border-stone-800 max-w-md">
           <button
             type="button"
             onClick={() => setActiveTab('slideshow')}
             className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer ${
               activeTab === 'slideshow'
                 ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 font-black shadow-md shadow-amber-950/40'
-                : 'text-stone-400 hover:text-white'
+                : 'text-stone-300 hover:text-stone-100'
             }`}
           >
             <Sparkles className="w-4 h-4" />
-            <span>{isKhmer ? '🎠 ផ្ទាំងស្លាយ (Slideshow)' : '🎠 Slideshow Manager'}</span>
+            <span>{isKhmer ? 'ផ្ទាំងស្លាយ' : 'Slides'}</span>
           </button>
 
           <button
@@ -324,11 +325,11 @@ export const SlideshowFooterManagement = () => {
             className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer ${
               activeTab === 'footer'
                 ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 font-black shadow-md shadow-amber-950/40'
-                : 'text-stone-400 hover:text-white'
+                : 'text-stone-300 hover:text-stone-100'
             }`}
           >
             <Tag className="w-4 h-4" />
-            <span>{isKhmer ? '📜 Footer & អក្សររត់' : '📜 Footer & Ticker'}</span>
+            <span>{isKhmer ? 'Footer & អក្សររត់' : 'Footer & Ticker'}</span>
           </button>
         </div>
 
@@ -338,10 +339,10 @@ export const SlideshowFooterManagement = () => {
         {activeTab === 'slideshow' && (
           <div className="space-y-6">
             {/* Action Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-stone-900/60 p-4 rounded-2xl border border-stone-850">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-stone-900 p-4 rounded-2xl border border-stone-850">
               <div className="flex items-center gap-2 text-xs text-stone-300">
-                <span className="font-bold text-amber-400">⚡ Auto-Plays:</span>
-                <span>Advances every 4.5 seconds with pause on mouse hover</span>
+                <span className="font-bold text-amber-400">{isKhmer ? 'ស្វ័យប្រវត្តិ' : 'Autoplay'}</span>
+                <span>{isKhmer ? 'រៀងរាល់ ៤.៥ វិនាទី' : 'Every 4.5 seconds'}</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -383,7 +384,7 @@ export const SlideshowFooterManagement = () => {
                   ) : (
                     <>
                       <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                      <span>{isKhmer ? '+ បន្ថែមស្លាយថ្មី' : '+ Add New Slide'}</span>
+                      <span>{isKhmer ? 'បន្ថែមស្លាយថ្មី' : 'Add slide'}</span>
                     </>
                   )}
                 </button>
@@ -399,7 +400,7 @@ export const SlideshowFooterManagement = () => {
                       {editingSlideId ? '✏️' : '✨'}
                     </span>
                     <div>
-                      <h3 className="font-black text-base text-white">
+                      <h3 className="font-black text-base text-stone-100">
                         {editingSlideId 
                           ? (isKhmer ? 'កែប្រែស្លាយ (Edit Slide)' : 'Edit Slide') 
                           : (isKhmer ? 'បង្កើតស្លាយផ្សព្វផ្សាយថ្មី' : 'Create New Showcase Slide')}
@@ -413,13 +414,13 @@ export const SlideshowFooterManagement = () => {
                   <button
                     type="button"
                     onClick={handleCancelSlideForm}
-                    className="w-7 h-7 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+                    className="w-7 h-7 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-stone-100 flex items-center justify-center transition cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                <form onSubmit={handleSaveSlide} className="space-y-5">
+                <form ref={slideFormRef} onSubmit={handleSaveSlide} className="scroll-mt-24 space-y-5">
                   {/* Grid 1: Titles (EN & KM) */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
@@ -433,7 +434,7 @@ export const SlideshowFooterManagement = () => {
                         onChange={(e) => setSlideFormData({ ...slideFormData, title: e.target.value })}
                         placeholder="e.g. Farm-to-Cup Micro Batch Roasting"
                         required
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500 transition"
+                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition"
                       />
                     </div>
 
@@ -448,7 +449,7 @@ export const SlideshowFooterManagement = () => {
                         onChange={(e) => setSlideFormData({ ...slideFormData, titleKm: e.target.value })}
                         placeholder="ឧ. កាហ្វេសុទ្ធ 100% ពីចម្ការលំដាប់ខ្ពស់"
                         required
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500 transition"
+                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition"
                       />
                     </div>
                   </div>
@@ -462,7 +463,7 @@ export const SlideshowFooterManagement = () => {
                         value={slideFormData.tag}
                         onChange={(e) => setSlideFormData({ ...slideFormData, tag: e.target.value })}
                         placeholder="CRAFT ROASTERY • BKK1"
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500 transition font-mono"
+                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition font-mono"
                       />
                     </div>
 
@@ -473,7 +474,7 @@ export const SlideshowFooterManagement = () => {
                         value={slideFormData.tagKm}
                         onChange={(e) => setSlideFormData({ ...slideFormData, tagKm: e.target.value })}
                         placeholder="រោងម៉ាស៊ីនលីងកាហ្វេ BKK1"
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500 transition"
+                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition"
                       />
                     </div>
 
@@ -484,7 +485,7 @@ export const SlideshowFooterManagement = () => {
                         value={slideFormData.badge}
                         onChange={(e) => setSlideFormData({ ...slideFormData, badge: e.target.value })}
                         placeholder="Fresh Daily Roast"
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500 transition"
+                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition"
                       />
                     </div>
 
@@ -495,7 +496,7 @@ export const SlideshowFooterManagement = () => {
                         value={slideFormData.badgeKm}
                         onChange={(e) => setSlideFormData({ ...slideFormData, badgeKm: e.target.value })}
                         placeholder="លីងស្រស់ៗរាល់ថ្ងៃ"
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500 transition"
+                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition"
                       />
                     </div>
                   </div>
@@ -509,7 +510,7 @@ export const SlideshowFooterManagement = () => {
                         value={slideFormData.description}
                         onChange={(e) => setSlideFormData({ ...slideFormData, description: e.target.value })}
                         placeholder="Slow-roasted daily in 5kg artisan batches to unlock exquisite chocolate, floral, and nutty notes..."
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl p-3 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500 transition resize-none"
+                        className="w-full bg-stone-950 border border-stone-800 rounded-xl p-3 text-xs text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition resize-none"
                       />
                     </div>
 
@@ -520,7 +521,7 @@ export const SlideshowFooterManagement = () => {
                         value={slideFormData.descriptionKm}
                         onChange={(e) => setSlideFormData({ ...slideFormData, descriptionKm: e.target.value })}
                         placeholder="លីងថ្មីៗជារៀងរាល់ថ្ងៃក្នុងបរិមាណតិច ដើម្បីធានាក្លិនឈ្ងុយ និងរសជាតិកាហ្វេពិតៗ..."
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl p-3 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500 transition resize-none"
+                        className="w-full bg-stone-950 border border-stone-800 rounded-xl p-3 text-xs text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition resize-none"
                       />
                     </div>
                   </div>
@@ -534,7 +535,7 @@ export const SlideshowFooterManagement = () => {
                         value={slideFormData.actionText}
                         onChange={(e) => setSlideFormData({ ...slideFormData, actionText: e.target.value })}
                         placeholder="Explore Menu"
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500 transition"
+                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500 transition"
                       />
                     </div>
 
@@ -545,7 +546,7 @@ export const SlideshowFooterManagement = () => {
                         value={slideFormData.actionTextKm}
                         onChange={(e) => setSlideFormData({ ...slideFormData, actionTextKm: e.target.value })}
                         placeholder="ស្វែងរកមុខទំនិញ"
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500 transition"
+                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500 transition"
                       />
                     </div>
 
@@ -573,7 +574,7 @@ export const SlideshowFooterManagement = () => {
                         value={slideFormData.customHref}
                         onChange={(e) => setSlideFormData({ ...slideFormData, customHref: e.target.value })}
                         placeholder="https://example.com/promo or #locations"
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500 transition font-mono"
+                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500 transition font-mono"
                       />
                     </div>
                   )}
@@ -599,7 +600,7 @@ export const SlideshowFooterManagement = () => {
                             className={`p-2 rounded-2xl border transition-all cursor-pointer flex items-center gap-2.5 ${
                               isSelected
                                 ? 'bg-amber-950/50 border-amber-500 ring-2 ring-amber-500/20'
-                                : 'bg-stone-950/80 border-stone-800 hover:border-stone-700'
+                                : 'bg-stone-950 border-stone-800 hover:border-stone-700'
                             }`}
                           >
                             <img
@@ -608,7 +609,7 @@ export const SlideshowFooterManagement = () => {
                               className="w-10 h-10 rounded-xl object-cover shrink-0"
                             />
                             <div className="overflow-hidden">
-                              <span className="text-[11px] font-bold text-white block truncate leading-tight">
+                              <span className="text-[11px] font-bold text-stone-100 block truncate leading-tight">
                                 {preset.title}
                               </span>
                               <span className="text-[9px] text-amber-400 font-mono">
@@ -627,7 +628,7 @@ export const SlideshowFooterManagement = () => {
                         value={slideFormData.image}
                         onChange={(e) => setSlideFormData({ ...slideFormData, image: e.target.value })}
                         placeholder="https://images.unsplash.com/photo-..."
-                        className="flex-1 bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500 transition font-mono"
+                        className="flex-1 bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition font-mono"
                       />
                     </div>
                   </div>
@@ -719,13 +720,13 @@ export const SlideshowFooterManagement = () => {
                     <Sparkles className="w-6 h-6" />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="font-bold text-sm text-white">
+                    <h4 className="font-bold text-sm text-stone-100">
                       {isKhmer ? 'មិនមានស្លាយកំពុងដំណើរការទេ (No Active Slides)' : 'No Active Showcase Slides'}
                     </h4>
                     <p className="text-xs text-stone-400 max-w-md mx-auto">
                       {isKhmer 
-                        ? 'ស្លាយ Static ត្រូវបានលុបចេញហើយ។ ចុចប៊ូតុង "+ បន្ថែមស្លាយថ្មី" ខាងលើដើម្បីបង្កើតស្លាយ Dynamic ផ្ទាល់ខ្លួនរបស់អ្នក។' 
-                        : 'Static slides have been completely removed. Click "+ Add New Slide" above whenever you want to showcase dynamic promotions.'}
+                        ? 'បន្ថែមស្លាយសម្រាប់ទំព័រដើម។'
+                        : 'Add a slide to feature a promotion on the homepage.'}
                     </p>
                   </div>
                 </div>
@@ -744,7 +745,7 @@ export const SlideshowFooterManagement = () => {
                           alt={slide.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
-                        <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-stone-950/80 text-[9px] font-mono font-black text-amber-400">
+                        <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-stone-950 text-[9px] font-mono font-black text-amber-400">
                           #{index + 1}
                         </div>
                       </div>
@@ -754,7 +755,7 @@ export const SlideshowFooterManagement = () => {
                         <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-wider block truncate">
                           {isKhmer ? (slide.tagKm || slide.tag) : (slide.tag || 'Specialty')}
                         </span>
-                        <h4 className="font-bold text-sm text-white truncate">
+                        <h4 className="font-bold text-sm text-stone-100 truncate">
                           {isKhmer ? (slide.titleKm || slide.title) : (slide.title || 'Showcase Slide')}
                         </h4>
                         <p className="text-[11px] text-stone-400 truncate">
@@ -770,7 +771,7 @@ export const SlideshowFooterManagement = () => {
                         type="button"
                         onClick={() => handleMoveSlide(index, 'up')}
                         disabled={index === 0}
-                        className="w-8 h-8 rounded-xl bg-stone-800 hover:bg-stone-750 disabled:opacity-30 disabled:cursor-not-allowed text-stone-300 hover:text-white flex items-center justify-center transition cursor-pointer"
+                        className="w-8 h-8 rounded-xl bg-stone-800 hover:bg-stone-750 disabled:opacity-30 disabled:cursor-not-allowed text-stone-300 hover:text-stone-100 flex items-center justify-center transition cursor-pointer"
                         title="Move Up"
                       >
                         <ArrowUp className="w-4 h-4" />
@@ -781,7 +782,7 @@ export const SlideshowFooterManagement = () => {
                         type="button"
                         onClick={() => handleMoveSlide(index, 'down')}
                         disabled={index === footerSlides.length - 1}
-                        className="w-8 h-8 rounded-xl bg-stone-800 hover:bg-stone-750 disabled:opacity-30 disabled:cursor-not-allowed text-stone-300 hover:text-white flex items-center justify-center transition cursor-pointer"
+                        className="w-8 h-8 rounded-xl bg-stone-800 hover:bg-stone-750 disabled:opacity-30 disabled:cursor-not-allowed text-stone-300 hover:text-stone-100 flex items-center justify-center transition cursor-pointer"
                         title="Move Down"
                       >
                         <ArrowDown className="w-4 h-4" />
@@ -822,14 +823,14 @@ export const SlideshowFooterManagement = () => {
         {activeTab === 'footer' && (
           <div className="space-y-6">
             {/* 1. RUNNING MARQUEE TICKER TAPE EDITOR */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-stone-900 border border-stone-850 shadow-xl space-y-5">
+            <div className="p-5 sm:p-6 rounded-3xl bg-stone-900 border border-stone-850 shadow-sm space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-800 pb-3">
                 <div className="flex items-center gap-2">
                   <span className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm">
-                    ⚡
+                    <Tag className="w-4 h-4" />
                   </span>
                   <div>
-                    <h3 className="font-black text-base text-white">
+                    <h3 className="font-black text-base text-stone-100">
                       {isKhmer ? 'ពាក្យអក្សររត់ Marquee Ticker' : 'Live Running Marquee Ticker Tape'}
                     </h3>
                     <p className="text-[11px] text-stone-400">
@@ -878,7 +879,7 @@ export const SlideshowFooterManagement = () => {
                       onChange={(e) => setNewTickerIcon(e.target.value)}
                       placeholder="☕"
                       maxLength={4}
-                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-center text-white focus:outline-none focus:border-amber-500"
+                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-center text-stone-100 focus:outline-none focus:border-amber-500"
                     />
                   </div>
 
@@ -889,7 +890,7 @@ export const SlideshowFooterManagement = () => {
                       value={newTickerText}
                       onChange={(e) => setNewTickerText(e.target.value)}
                       placeholder="e.g. Free Delivery for orders $10+"
-                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
                     />
                   </div>
 
@@ -900,7 +901,7 @@ export const SlideshowFooterManagement = () => {
                       value={newTickerTextKm}
                       onChange={(e) => setNewTickerTextKm(e.target.value)}
                       placeholder="ឧ. ដឹកជញ្ជូនឥតគិតថ្លៃសម្រាប់ការកុម្ម៉ង់ $10+"
-                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                      className="w-full bg-stone-900 border border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500"
                     />
                   </div>
 
@@ -929,7 +930,7 @@ export const SlideshowFooterManagement = () => {
                       <div className="flex items-center gap-2 overflow-hidden">
                         <span className="text-base">{item.icon}</span>
                         <div className="overflow-hidden">
-                          <p className="text-xs font-bold text-white truncate">
+                          <p className="text-xs font-bold text-stone-100 truncate">
                             {item.text}
                           </p>
                           {item.textKm && (
@@ -954,14 +955,14 @@ export const SlideshowFooterManagement = () => {
             </div>
 
             {/* 2. ROASTERY STORY & STORE CONTACT DETAILS */}
-            <form onSubmit={handleSaveFooterConfig} className="p-5 sm:p-6 rounded-3xl bg-stone-900 border border-stone-850 shadow-xl space-y-6">
+            <form onSubmit={handleSaveFooterConfig} className="p-5 sm:p-6 rounded-3xl bg-stone-900 border border-stone-850 shadow-sm space-y-6">
               <div className="flex items-center justify-between border-b border-stone-800 pb-3">
                 <div className="flex items-center gap-2">
                   <span className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-sm">
                     📍
                   </span>
                   <div>
-                    <h3 className="font-black text-base text-white">
+                    <h3 className="font-black text-base text-stone-100">
                       {isKhmer ? 'ព័ត៌មានរោងម៉ាស៊ីន & ទំនាក់ទំនង' : 'Roastery Story & Store Info'}
                     </h3>
                     <p className="text-[11px] text-stone-400">
@@ -987,7 +988,7 @@ export const SlideshowFooterManagement = () => {
                     rows={3}
                     value={localFooterConfig.aboutEn}
                     onChange={(e) => setLocalFooterConfig({ ...localFooterConfig, aboutEn: e.target.value })}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl p-3 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500 transition resize-none"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl p-3 text-xs text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition resize-none"
                     placeholder="Specialty coffee roastery and artisan bakery in Phnom Penh..."
                   />
                 </div>
@@ -998,7 +999,7 @@ export const SlideshowFooterManagement = () => {
                     rows={3}
                     value={localFooterConfig.aboutKm}
                     onChange={(e) => setLocalFooterConfig({ ...localFooterConfig, aboutKm: e.target.value })}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl p-3 text-xs text-white placeholder-stone-600 focus:outline-none focus:border-amber-500 transition resize-none"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl p-3 text-xs text-stone-100 placeholder-stone-400 focus:outline-none focus:border-amber-500 transition resize-none"
                     placeholder="រោងម៉ាស៊ីនកាហ្វេសិល្បៈ និងហាងកាហ្វេពិសេសនៅរាជធានីភ្នំពេញ..."
                   />
                 </div>
@@ -1015,7 +1016,7 @@ export const SlideshowFooterManagement = () => {
                     type="text"
                     value={localFooterConfig.openingHours}
                     onChange={(e) => setLocalFooterConfig({ ...localFooterConfig, openingHours: e.target.value })}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500 transition font-mono"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500 transition font-mono"
                   />
                 </div>
 
@@ -1028,7 +1029,7 @@ export const SlideshowFooterManagement = () => {
                     type="text"
                     value={localFooterConfig.openingHoursKm}
                     onChange={(e) => setLocalFooterConfig({ ...localFooterConfig, openingHoursKm: e.target.value })}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500 transition"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500 transition"
                   />
                 </div>
 
@@ -1041,7 +1042,7 @@ export const SlideshowFooterManagement = () => {
                     value={localFooterConfig.socialHandle}
                     onChange={(e) => setLocalFooterConfig({ ...localFooterConfig, socialHandle: e.target.value })}
                     placeholder="@aromacoffeepnh"
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500 transition font-mono"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500 transition font-mono"
                   />
                 </div>
               </div>
@@ -1057,7 +1058,7 @@ export const SlideshowFooterManagement = () => {
                     type="text"
                     value={localFooterConfig.contactPhone}
                     onChange={(e) => setLocalFooterConfig({ ...localFooterConfig, contactPhone: e.target.value })}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500 transition font-mono"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500 transition font-mono"
                   />
                 </div>
 
@@ -1070,7 +1071,7 @@ export const SlideshowFooterManagement = () => {
                     type="text"
                     value={localFooterConfig.contactAddress}
                     onChange={(e) => setLocalFooterConfig({ ...localFooterConfig, contactAddress: e.target.value })}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500 transition"
+                    className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3.5 py-2 text-xs text-stone-100 focus:outline-none focus:border-amber-500 transition"
                   />
                 </div>
               </div>

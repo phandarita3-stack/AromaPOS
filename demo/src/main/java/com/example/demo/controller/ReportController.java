@@ -66,6 +66,21 @@ public class ReportController {
         return "CASHIER".equals(r) || "BARISTA".equals(r);
     }
 
+    private ResponseEntity<?> forbiddenIfUnauthorized(String roleHeader, String roleParam, String message) {
+        return forbiddenIfUnauthorized(roleHeader, roleParam, null, message);
+    }
+
+    private ResponseEntity<?> forbiddenIfUnauthorized(String roleHeader, String roleParam, String permissionsHeader, String message) {
+        if (!isRoleForbidden(roleHeader, roleParam, permissionsHeader)) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+            "status", 403,
+            "error", "Forbidden",
+            "message", message
+        ));
+    }
+
     @GetMapping({"", "/full"})
     public ResponseEntity<?> getFullReport(
             @RequestHeader(value = "X-User-Role", required = false) String roleHeader,
@@ -79,14 +94,12 @@ public class ReportController {
             @RequestParam(required = false) Integer startHour,
             @RequestParam(required = false) Integer endHour
     ) {
-        if (isRoleForbidden(roleHeader, role, permissionsHeader)) {
-            String activeRole = roleHeader != null ? roleHeader : role;
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
-                "status", 403,
-                "error", "Forbidden",
-                "message", "Access Denied: Role '" + activeRole + "' does not have permission to view management reports. Required: ADMIN or MANAGER."
-            ));
-        }
+        String activeRole = roleHeader != null ? roleHeader : role;
+        ResponseEntity<?> forbidden = forbiddenIfUnauthorized(
+                roleHeader, role, permissionsHeader,
+                "Access Denied: Role '" + activeRole + "' does not have permission to view management reports. Required: ADMIN or MANAGER."
+        );
+        if (forbidden != null) return forbidden;
         return ResponseEntity.ok(reportService.getFilteredManagementReport(startDate, endDate, cashier, paymentMethods, category, startHour, endHour));
     }
 
@@ -103,14 +116,12 @@ public class ReportController {
             @RequestParam(required = false) Integer startHour,
             @RequestParam(required = false) Integer endHour
     ) {
-        if (isRoleForbidden(roleHeader, role, permissionsHeader)) {
-            String activeRole = roleHeader != null ? roleHeader : role;
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
-                "status", 403,
-                "error", "Forbidden",
-                "message", "Access Denied: Role '" + activeRole + "' does not have permission to view sales reports. Required: ADMIN or MANAGER."
-            ));
-        }
+        String activeRole = roleHeader != null ? roleHeader : role;
+        ResponseEntity<?> forbidden = forbiddenIfUnauthorized(
+                roleHeader, role, permissionsHeader,
+                "Access Denied: Role '" + activeRole + "' does not have permission to view sales reports. Required: ADMIN or MANAGER."
+        );
+        if (forbidden != null) return forbidden;
 
         ReportSummary summary = reportService.getFilteredManagementReport(startDate, endDate, cashier, paymentMethods, category, startHour, endHour);
         Map<String, Object> resp = new java.util.HashMap<>();
@@ -137,14 +148,12 @@ public class ReportController {
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String category
     ) {
-        if (isRoleForbidden(roleHeader, role)) {
-            String activeRole = roleHeader != null ? roleHeader : role;
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
-                "status", 403,
-                "error", "Forbidden",
-                "message", "Access Denied: Role '" + activeRole + "' is unauthorized to inspect COGS."
-            ));
-        }
+        String activeRole = roleHeader != null ? roleHeader : role;
+        ResponseEntity<?> forbidden = forbiddenIfUnauthorized(
+                roleHeader, role,
+                "Access Denied: Role '" + activeRole + "' is unauthorized to inspect COGS."
+        );
+        if (forbidden != null) return forbidden;
 
         ReportSummary summary = reportService.getFilteredManagementReport(startDate, endDate, null, null, category);
         return ResponseEntity.ok(Map.of(
@@ -163,13 +172,11 @@ public class ReportController {
             @RequestParam(required = false) String role,
             @RequestBody(required = false) Map<String, Double> actualPhysicalCounts
     ) {
-        if (isRoleForbidden(roleHeader, role)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
-                "status", 403,
-                "error", "Forbidden",
-                "message", "Access Denied: Only Manager or Admin can perform physical inventory audits."
-            ));
-        }
+        ResponseEntity<?> forbidden = forbiddenIfUnauthorized(
+                roleHeader, role,
+                "Access Denied: Only Manager or Admin can perform physical inventory audits."
+        );
+        if (forbidden != null) return forbidden;
         List<Map<String, Object>> varianceReport = reportService.calculateVarianceAndSpoilage(actualPhysicalCounts);
         return ResponseEntity.ok(varianceReport);
     }
@@ -182,13 +189,11 @@ public class ReportController {
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String cashier
     ) {
-        if (isRoleForbidden(roleHeader, role)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
-                "status", 403,
-                "error", "Forbidden",
-                "message", "Access Denied: Only Store Manager and Admin can audit staff performance."
-            ));
-        }
+        ResponseEntity<?> forbidden = forbiddenIfUnauthorized(
+                roleHeader, role,
+                "Access Denied: Only Store Manager and Admin can audit staff performance."
+        );
+        if (forbidden != null) return forbidden;
 
         ReportSummary summary = reportService.getFilteredManagementReport(startDate, endDate, cashier, null, null);
         return ResponseEntity.ok(Map.of(
@@ -207,14 +212,12 @@ public class ReportController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) Integer limit
     ) {
-        if (isRoleForbidden(roleHeader, role)) {
-            String activeRole = roleHeader != null ? roleHeader : role;
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
-                "status", 403,
-                "error", "Forbidden",
-                "message", "Access Denied: Role '" + activeRole + "' is unauthorized to inspect top products report."
-            ));
-        }
+        String activeRole = roleHeader != null ? roleHeader : role;
+        ResponseEntity<?> forbidden = forbiddenIfUnauthorized(
+                roleHeader, role,
+                "Access Denied: Role '" + activeRole + "' is unauthorized to inspect top products report."
+        );
+        if (forbidden != null) return forbidden;
         return ResponseEntity.ok(reportService.getTopProductsReport(startDate, endDate, category, limit));
     }
 
@@ -225,14 +228,12 @@ public class ReportController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate
     ) {
-        if (isRoleForbidden(roleHeader, role)) {
-            String activeRole = roleHeader != null ? roleHeader : role;
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
-                "status", 403,
-                "error", "Forbidden",
-                "message", "Access Denied: Role '" + activeRole + "' is unauthorized to inspect top staff performance report."
-            ));
-        }
+        String activeRole = roleHeader != null ? roleHeader : role;
+        ResponseEntity<?> forbidden = forbiddenIfUnauthorized(
+                roleHeader, role,
+                "Access Denied: Role '" + activeRole + "' is unauthorized to inspect top staff performance report."
+        );
+        if (forbidden != null) return forbidden;
         return ResponseEntity.ok(reportService.getTopStaffReport(startDate, endDate));
     }
 
@@ -249,13 +250,11 @@ public class ReportController {
             @RequestParam(required = false) Integer startHour,
             @RequestParam(required = false) Integer endHour
     ) {
-        if (isRoleForbidden(roleHeader, role)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
-                "status", 403,
-                "error", "Forbidden",
-                "message", "Access Denied: Role is unauthorized to download financial CSV reports."
-            ));
-        }
+        ResponseEntity<?> forbidden = forbiddenIfUnauthorized(
+                roleHeader, role,
+                "Access Denied: Role is unauthorized to download financial CSV reports."
+        );
+        if (forbidden != null) return forbidden;
 
         String csv = reportService.generateFilteredCsv(type, startDate, endDate, cashier, paymentMethods, category, startHour, endHour);
         String filename = "AromaPOS_" + type.toUpperCase() + "_Filtered_" + System.currentTimeMillis() + ".csv";

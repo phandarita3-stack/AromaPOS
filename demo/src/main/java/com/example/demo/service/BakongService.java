@@ -62,7 +62,7 @@ public class BakongService {
             String deepLink = null;
             String deeplinkError = null;
             try {
-                deepLink = fetchDeepLink(khqrString, false);
+                deepLink = fetchDeepLink(khqrString);
             } catch (Exception e) {
                 deeplinkError = "Deeplink unavailable: " + e.getMessage();
                 System.err.println("[BakongService] " + deeplinkError);
@@ -90,54 +90,60 @@ public class BakongService {
             // Fallback: Return minimal valid response so frontend doesn't crash
             System.err.println("[BakongService] KHQR generation failed: " + e.getMessage());
             e.printStackTrace();
-
-            // Generate a simple static QR for the amount at least
-            Map<String, Object> errorResult = new HashMap<>();
-            errorResult.put("success", true);  // Don't block frontend!
-            errorResult.put("error", "KHQR generation issue: " + e.getMessage());
-            errorResult.put("amount", amount);
-            errorResult.put("currency", currency);
-            errorResult.put("billNumber", billNumber);
-            errorResult.put("merchantName", bakongConfig.getMerchantName());
-            errorResult.put("merchantId", bakongConfig.getMerchantId());
-            // Provide a placeholder QR that shows the amount
-            errorResult.put("qrImageUrl", "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
-                java.net.URLEncoder.encode("Error: Amount $" + amount + " - Contact cashier", java.nio.charset.StandardCharsets.UTF_8));
-            errorResult.put("md5", "error");
-            errorResult.put("khqr", "ERROR");
-            return errorResult;
+            return buildErrorQrResponse(billNumber, amount, currency, "KHQR generation issue: " + e.getMessage());
         }
+    }
+
+    /**
+     * Builds a safe fallback QR response so transient gateway errors do not block checkout.
+     */
+    public Map<String, Object> buildErrorQrResponse(String billNumber, double amount, String currency, String errorMessage) {
+        Map<String, Object> errorResult = new HashMap<>();
+        errorResult.put("success", true);
+        errorResult.put("error", errorMessage);
+        errorResult.put("amount", amount);
+        errorResult.put("currency", currency);
+        errorResult.put("billNumber", billNumber);
+        errorResult.put("merchantName", bakongConfig.getMerchantName());
+        errorResult.put("merchantId", bakongConfig.getMerchantId());
+        errorResult.put("qrImageUrl", "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
+                java.net.URLEncoder.encode("Error: Amount $" + amount + " - Contact cashier", java.nio.charset.StandardCharsets.UTF_8));
+        errorResult.put("md5", "error");
+        errorResult.put("khqr", "ERROR");
+        return errorResult;
+    }
+
+    /**
+     * Sends an authenticated JSON POST to Bakong NBC API and retries once after auto-renewing an expired token.
+     */
+    private HttpResponse<String> postWithAutoRenew(String endpointPath, Map<String, String> payloadBody, boolean isRetry) throws Exception {
+        String url = bakongConfig.getApiUrl() + endpointPath;
+        String payload = objectMapper.writeValueAsString(payloadBody);
+
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + bakongConfig.getToken())
+                .POST(HttpRequest.BodyPublishers.ofString(payload))
+                .build();
+
+        HttpResponse<String> res = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+
+        if ((res.statusCode() == 401 || isTokenExpiredResponse(res)) && !isRetry) {
+            System.out.println("[BakongService] 🔄 Token expired/unauthorized on " + endpointPath + " — auto-renewing...");
+            if (tokenRefreshService.renewNow()) {
+                return postWithAutoRenew(endpointPath, payloadBody, true);
+            }
+        }
+        return res;
     }
 
     /**
      * Fetches the NBC Bakong deep link. On 401/token-expired, auto-renews the token and retries once.
      */
-    private String fetchDeepLink(String khqrString, boolean isRetry) {
+    private String fetchDeepLink(String khqrString) {
         try {
-            String deepLinkUrl = bakongConfig.getApiUrl() + "/v1/generate_deeplink_by_qr";
-            Map<String, String> dlBody = new HashMap<>();
-            dlBody.put("qr", khqrString);
-            String dlPayload = objectMapper.writeValueAsString(dlBody);
-
-            HttpRequest dlReq = HttpRequest.newBuilder()
-                    .uri(URI.create(deepLinkUrl))
-                    .header("Content-Type", "application/json")
-                    .header("Authorization", "Bearer " + bakongConfig.getToken())
-                    .POST(HttpRequest.BodyPublishers.ofString(dlPayload))
-                    .build();
-
-            HttpResponse<String> dlRes = httpClient.send(dlReq, HttpResponse.BodyHandlers.ofString());
-
-            // ── Auto-renew on 401 Unauthorized or token-expired response ──────
-            if ((dlRes.statusCode() == 401 || isTokenExpiredResponse(dlRes)) && !isRetry) {
-                System.out.println("[BakongService] 🔄 Token expired/unauthorized on deeplink — auto-renewing...");
-                boolean renewed = tokenRefreshService.renewNow();
-                if (renewed) {
-                    return fetchDeepLink(khqrString, true); // retry once with new token
-                }
-                return null;
-            }
-
+            HttpResponse<String> dlRes = postWithAutoRenew("/v1/generate_deeplink_by_qr", Map.of("qr", khqrString), false);
             if (dlRes.statusCode() == 200) {
                 JsonNode root = objectMapper.readTree(dlRes.body());
                 if (root.path("responseCode").asInt(-1) == 0) {
@@ -160,10 +166,6 @@ public class BakongService {
      * On token expiry, auto-renews and retries once.
      */
     public Map<String, Object> checkTransactionByMd5(String md5) {
-        return checkTransactionByMd5Internal(md5, false);
-    }
-
-    private Map<String, Object> checkTransactionByMd5Internal(String md5, boolean isRetry) {
         Map<String, Object> responseMap = new HashMap<>();
         if (md5 == null || md5.isBlank()) {
             responseMap.put("paid", false);
@@ -172,29 +174,13 @@ public class BakongService {
         }
 
         try {
-            String url = bakongConfig.getApiUrl() + "/v1/check_transaction_by_md5";
+            HttpResponse<String> response = postWithAutoRenew(
+                    "/v1/check_transaction_by_md5",
+                    Map.of("md5", md5.trim().toLowerCase()),
+                    false
+            );
 
-            Map<String, String> requestBody = new HashMap<>();
-            requestBody.put("md5", md5.trim().toLowerCase());
-
-            String jsonPayload = objectMapper.writeValueAsString(requestBody);
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .header("Content-Type", "application/json")
-                    .header("Authorization", "Bearer " + bakongConfig.getToken())
-                    .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
-                    .build();
-
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
-            // ── Auto-renew on 401 Unauthorized or token-expired response ──────
-            if ((response.statusCode() == 401 || isTokenExpiredResponse(response)) && !isRetry) {
-                System.out.println("[BakongService] 🔄 Token expired/unauthorized on check — auto-renewing...");
-                boolean renewed = tokenRefreshService.renewNow();
-                if (renewed) {
-                    return checkTransactionByMd5Internal(md5, true); // retry once
-                }
+            if (response.statusCode() == 401 || isTokenExpiredResponse(response)) {
                 responseMap.put("paid", false);
                 responseMap.put("status", "TOKEN_EXPIRED");
                 responseMap.put("message", "Bakong token expired and auto-renewal failed — please update bakong.email in config");

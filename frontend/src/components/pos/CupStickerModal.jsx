@@ -55,7 +55,7 @@ export const CupStickerModal = ({ isOpen, onClose, order, item }) => {
             <div className="border-b border-slate-900 pb-1.5 flex items-center justify-between">
               <span className="font-black text-xs uppercase tracking-tight">☕ Aroma Coffee</span>
               <span className="font-mono font-black text-sm bg-slate-50 text-white px-1.5 py-0.5 rounded">
-                {order.orderNumber || `#ORD-${order.id?.slice(-4) || '101'}`}
+                {order.orderNumber || `#ORD-${String(order.id ?? '').slice(-4) || '101'}`}
               </span>
             </div>
 

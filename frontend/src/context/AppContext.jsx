@@ -1,6 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { needsRestock } from '../utils/dashboardFilters';
+import { saveDeliveryKey, clearDeliveryKeys } from '../utils/deliveryAccess';
 import confetti from 'canvas-confetti';
 import { api, getStoredUser, saveStoredUser, getStoredStaff, getStoredCategories, saveStoredIngredients, getStoredLoginSessions, recordLoginSession } from '../services/api';
 import { DEMO_USERS, DEMO_CUSTOMERS, ROLE_PERMISSIONS } from '../services/coffeeData';
@@ -39,6 +41,14 @@ export const DEFAULT_FOOTER_CONFIG = {
 
 const AppContext = createContext();
 
+function readStaffTab() {
+  if (typeof window === 'undefined') return 'pos';
+  const { pathname, search } = window.location;
+  const query = new URLSearchParams(search);
+  const overview = /^\/(admin|dashboard|login)\/?$/.test(pathname) || query.get('view') === 'dashboard';
+  return query.get('tab') || (overview ? 'dashboard' : 'pos');
+}
+
 export const AppProvider = ({ children }) => {
   // Navigation & Auth
   const [user, setUser] = useState(() => {
@@ -54,20 +64,9 @@ export const AppProvider = ({ children }) => {
     return stored;
   });
   const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(getStoredUser()));
-  const [activeTab, setActiveTab] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const path = window.location.pathname;
-      if (
-        path.startsWith('/dashboard') || 
-        path.startsWith('/admin') ||
-        new URLSearchParams(window.location.search).get('tab') === 'dashboard' ||
-        new URLSearchParams(window.location.search).get('view') === 'dashboard'
-      ) {
-        return 'dashboard';
-      }
-    }
-    return 'pos';
-  });
+  const [dashboardRange, setDashboardRange] = useState('today');
+  const [dashboardFeed, setDashboardFeed] = useState('all');
+  const [requestedTab, requestTab] = useState(readStaffTab);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Omnichannel App Mode: Determined strictly by URL path ('/pos', '/staff', '/login', '/admin', '/dashboard')
@@ -89,16 +88,6 @@ export const AppProvider = ({ children }) => {
       try {
         localStorage.removeItem('aromapos_app_mode');
         if (mode === 'pos' || mode === 'dashboard') {
-          // If customer user is logged in with email, auto-bridge into staff session for dashboard access
-          if (!user && customerUser?.email) {
-            api.login(customerUser.email, 'admin').then((res) => {
-              if (res && res.user) {
-                setUser(res.user);
-                setIsAuthenticated(true);
-                setActiveTab('dashboard');
-              }
-            }).catch(() => {});
-          }
           if (mode === 'dashboard') {
             if (!window.location.pathname.startsWith('/dashboard')) {
               window.location.href = '/dashboard';
@@ -107,11 +96,11 @@ export const AppProvider = ({ children }) => {
             window.location.href = '/pos';
           }
         } else if (mode === 'ecommerce') {
-          if (window.location.pathname !== '/') {
+          if (window.location.pathname !== '/' || window.location.search) {
             window.location.href = '/';
           }
         }
-      } catch (e) {}
+      } catch (e) { }
     }
   };
 
@@ -123,8 +112,8 @@ export const AppProvider = ({ children }) => {
 
     // User custom assigned permissions list
     const hasCustomPermissions = Array.isArray(user?.permissions);
-    const userPermList = hasCustomPermissions 
-      ? user.permissions 
+    const userPermList = hasCustomPermissions
+      ? user.permissions
       : (base.permissions || []);
 
     // Dynamically derive allowedTabs from both base role and explicit permissions
@@ -163,6 +152,54 @@ export const AppProvider = ({ children }) => {
       permissions: userPermList
     };
   }, [user, userRole]);
+
+  // Resolve permissions before rendering, including after sign-in or staff handover.
+  const { allowedTabs } = permissions;
+  const activeTab = allowedTabs.includes(requestedTab)
+    ? requestedTab
+    : allowedTabs.includes('dashboard') ? 'dashboard' : allowedTabs[0];
+
+  const setActiveTab = useCallback((tab, options = {}) => {
+    if (!allowedTabs.includes(tab)) return;
+    if (tab !== activeTab) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', tab);
+      url.searchParams.delete('period');
+      url.searchParams.delete('stock');
+      url.searchParams.delete('feed');
+      if (options.period && (tab === 'orders' || tab === 'reports')) {
+        url.searchParams.set('period', options.period);
+      }
+      if (tab === 'orders' && ['pos', 'online', 'delivery'].includes(options.feed)) {
+        url.searchParams.set('feed', options.feed);
+      }
+      if (tab === 'inventory' && options.stock) url.searchParams.set('stock', options.stock);
+      window.history.pushState(null, '', url);
+      requestTab(tab);
+    }
+    setIsMobileMenuOpen(false);
+  }, [activeTab, allowedTabs]);
+
+  useEffect(() => {
+    const restoreTab = () => {
+      requestTab(readStaffTab());
+      setIsMobileMenuOpen(false);
+    };
+    window.addEventListener('popstate', restoreTab);
+    return () => window.removeEventListener('popstate', restoreTab);
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated || requestedTab === activeTab || appMode !== 'pos') return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('view') === 'customer') return;
+    url.searchParams.set('tab', activeTab);
+    url.searchParams.delete('period');
+    url.searchParams.delete('stock');
+    url.searchParams.delete('feed');
+    window.history.replaceState(null, '', url);
+    requestTab(activeTab);
+  }, [activeTab, requestedTab, isAuthenticated, appMode]);
 
   const isManagerOrAdmin = userRole === 'MANAGER' || userRole === 'ADMIN' || userRole === 'SECURITY' || Boolean(permissions.canPerformOverrides);
   const isAdmin = userRole === 'ADMIN';
@@ -248,7 +285,7 @@ export const AppProvider = ({ children }) => {
       const next = { ...prev, ...updates };
       try {
         storage.setItem('aromapos_store_info', JSON.stringify(next));
-      } catch (e) {}
+      } catch (e) { }
       return next;
     });
   }, []);
@@ -267,7 +304,7 @@ export const AppProvider = ({ children }) => {
           return filtered;
         }
       }
-    } catch (e) {}
+    } catch (e) { }
     return [];
   });
 
@@ -289,7 +326,7 @@ export const AppProvider = ({ children }) => {
       const updated = [slide, ...prev];
       try {
         storage.setItem('aromapos_footer_slides', JSON.stringify(updated));
-      } catch (e) {}
+      } catch (e) { }
       return updated;
     });
   }, []);
@@ -299,7 +336,7 @@ export const AppProvider = ({ children }) => {
       const updated = prev.map((s) => (s.id === slideId ? { ...s, ...updates } : s));
       try {
         storage.setItem('aromapos_footer_slides', JSON.stringify(updated));
-      } catch (e) {}
+      } catch (e) { }
       return updated;
     });
   }, []);
@@ -309,7 +346,7 @@ export const AppProvider = ({ children }) => {
       const updated = prev.filter((s) => s.id !== slideId);
       try {
         storage.setItem('aromapos_footer_slides', JSON.stringify(updated));
-      } catch (e) {}
+      } catch (e) { }
       return updated;
     });
   }, []);
@@ -318,14 +355,14 @@ export const AppProvider = ({ children }) => {
     setFooterSlides(newSlides);
     try {
       storage.setItem('aromapos_footer_slides', JSON.stringify(newSlides));
-    } catch (e) {}
+    } catch (e) { }
   }, []);
 
   const resetFooterSlides = useCallback(() => {
     setFooterSlides([]);
     try {
       storage.setItem('aromapos_footer_slides', JSON.stringify([]));
-    } catch (e) {}
+    } catch (e) { }
   }, []);
 
   const updateFooterConfig = useCallback((updates) => {
@@ -333,7 +370,7 @@ export const AppProvider = ({ children }) => {
       const updated = { ...prev, ...updates };
       try {
         storage.setItem('aromapos_footer_config', JSON.stringify(updated));
-      } catch (e) {}
+      } catch (e) { }
       return updated;
     });
   }, []);
@@ -342,7 +379,7 @@ export const AppProvider = ({ children }) => {
     setFooterConfig(DEFAULT_FOOTER_CONFIG);
     try {
       storage.setItem('aromapos_footer_config', JSON.stringify(DEFAULT_FOOTER_CONFIG));
-    } catch (e) {}
+    } catch (e) { }
   }, []);
 
   // Show Only POS Mode (Full POS Screen)
@@ -382,7 +419,7 @@ export const AppProvider = ({ children }) => {
         }
         return parsed;
       }
-    } catch (e) {}
+    } catch (e) { }
     return null;
   });
 
@@ -393,13 +430,13 @@ export const AppProvider = ({ children }) => {
       } else {
         storage.removeItem('aromapos_customer_user');
       }
-    } catch (e) {}
+    } catch (e) { }
   }, [customerUser]);
 
   useEffect(() => {
     try {
       storage.setItem('aromapos_customers', JSON.stringify(customers));
-    } catch (e) {}
+    } catch (e) { }
   }, [customers]);
 
   // Cart & POS
@@ -419,17 +456,23 @@ export const AppProvider = ({ children }) => {
     try {
       const saved = storage.getItem('aromapos_orders');
       if (saved) return JSON.parse(saved);
-    } catch (e) {}
+    } catch (e) { }
     return [];
   });
   const [receiptModalOrder, setReceiptModalOrder] = useState(null);
   const [receiptModalView, setReceiptModalView] = useState('customer');
 
+  // A receipt belongs to the screen where it was opened.
+  useEffect(() => {
+    setReceiptModalOrder(null);
+    setReceiptModalView('customer');
+  }, [activeTab, user?.id]);
+
   // Standard Stock Movements & Audit Ledger
   const [stockMovements, setStockMovements] = useState(() => {
     const saved = storage.getItem('aroma_stock_movements');
     if (saved) {
-      try { return JSON.parse(saved); } catch (e) {}
+      try { return JSON.parse(saved); } catch (e) { }
     }
     return [
       {
@@ -486,7 +529,7 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     try {
       storage.setItem('aroma_stock_movements', JSON.stringify(stockMovements));
-    } catch (e) {}
+    } catch (e) { }
   }, [stockMovements]);
 
   // Live Mode & Real-time Auto-Sync State
@@ -506,7 +549,7 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     try {
       storage.setItem('aroma_live_mode', String(isLiveMode));
-    } catch {}
+    } catch { }
     if (!isLiveMode) {
       setLiveSyncStatus('paused');
     } else {
@@ -537,7 +580,7 @@ export const AppProvider = ({ children }) => {
         storage.setItem('aromapos_theme_v6', next);
         storage.setItem('aromapos_theme_v5', next);
         storage.setItem('aromapos_theme', next);
-      } catch {}
+      } catch { }
       return next;
     });
   }, []);
@@ -572,7 +615,7 @@ export const AppProvider = ({ children }) => {
       storage.setItem('aromapos_theme_v3', theme);
       storage.setItem('aromapos_theme', theme);
       storage.setItem('aromapos_theme_v2', theme);
-    } catch {}
+    } catch { }
 
     // Cross-tab broadcast to Customer Display & other windows
     try {
@@ -581,7 +624,7 @@ export const AppProvider = ({ children }) => {
         bc.postMessage({ type: 'THEME_SYNC', theme });
         bc.close();
       }
-    } catch {}
+    } catch { }
   }, [theme]);
 
   // Listen for theme sync events across tabs
@@ -596,7 +639,7 @@ export const AppProvider = ({ children }) => {
           }
         };
       }
-    } catch {}
+    } catch { }
 
     const handleStorageChange = (e) => {
       if ((e.key === 'aromapos_theme_v3' || e.key === 'aromapos_theme' || e.key === 'aromapos_theme_v2') && (e.newValue === 'white' || e.newValue === 'black')) {
@@ -615,7 +658,7 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     try {
       storage.removeItem('aroma_black_white_mode');
-    } catch {}
+    } catch { }
     if (typeof document !== 'undefined') {
       document.documentElement.classList.remove('mode-black-white');
     }
@@ -668,14 +711,14 @@ export const AppProvider = ({ children }) => {
           }
         };
       }
-    } catch (e) {}
+    } catch (e) { }
 
     const handleStorageChange = (e) => {
       if (e.key === 'aromapos_incoming_alarm' && e.newValue) {
         try {
           const alarm = JSON.parse(e.newValue);
           handleIncomingAlarm(alarm);
-        } catch (err) {}
+        } catch (err) { }
       }
     };
     window.addEventListener('storage', handleStorageChange);
@@ -691,7 +734,7 @@ export const AppProvider = ({ children }) => {
             handleIncomingAlarm(latest);
           }
         }
-      } catch (e) {}
+      } catch (e) { }
     }, 12000);
 
     return () => {
@@ -827,7 +870,7 @@ export const AppProvider = ({ children }) => {
           saveStoredUser(matching);
         }
       }
-    } catch (e) {}
+    } catch (e) { }
   }, []);
 
   // Staff Shift Lifecycle Loader
@@ -840,7 +883,7 @@ export const AppProvider = ({ children }) => {
       if (act && act.startingFloat) {
         setStartingFloat(act.startingFloat);
       }
-    } catch (e) {}
+    } catch (e) { }
   }, []);
 
   const handleOpenShift = async (shiftData) => {
@@ -889,17 +932,6 @@ export const AppProvider = ({ children }) => {
     loadShifts();
   }, [loadInitialData, loadStaffAndAudits, loadShifts]);
 
-  // Dynamic Route Guard: Prevents unauthorized roles from accessing restricted views
-  useEffect(() => {
-    if (permissions && permissions.allowedTabs) {
-      if (!permissions.allowedTabs.includes(activeTab)) {
-        const fallback = permissions.allowedTabs[0] || 'pos';
-        setActiveTab(fallback);
-        showToast(`Route Guard: Access restricted for ${permissions.title}. Switched to ${fallback.toUpperCase()}.`, 'warning');
-      }
-    }
-  }, [user, activeTab, permissions, showToast]);
-
   // Manager Override Authorization Handler
   const requestManagerOverride = ({ action, details, amount = 0, onSuccess, onCancel }) => {
     if (isManagerOrAdmin) {
@@ -927,9 +959,9 @@ export const AppProvider = ({ children }) => {
       const res = await api.login(email, password);
       setUser(res.user);
       setIsAuthenticated(true);
-      setActiveTab('dashboard'); // Direct entry to Dashboard
+      requestTab(readStaffTab());
       setLoginSessions(getStoredLoginSessions());
-      showToast(`Welcome back, ${res.user.name}! ☕ (Dashboard Ready)`, 'success');
+      showToast(`Welcome back, ${res.user.name}! ☕`, 'success');
       soundService.speakKhmerWelcome();
       return true;
     } catch (err) {
@@ -944,9 +976,9 @@ export const AppProvider = ({ children }) => {
       if (res && res.user) {
         setUser(res.user);
         setIsAuthenticated(true);
-        setActiveTab('dashboard'); // Direct entry to Dashboard
+        requestTab(readStaffTab());
         setLoginSessions(getStoredLoginSessions());
-        showToast(`Welcome, ${res.user.name}! ☕ (Dashboard Ready)`, 'success');
+        showToast(`Welcome, ${res.user.name}! ☕`, 'success');
         soundService.speakKhmerWelcome();
         return true;
       }
@@ -956,7 +988,21 @@ export const AppProvider = ({ children }) => {
     }
   };
 
+  const closeStaffPanels = () => {
+    setDashboardRange('today');
+    setDashboardFeed('all');
+    setIsMobileMenuOpen(false);
+    setIsProfileModalOpen(false);
+    setIsStoreSettingsOpen(false);
+    setIsCustomerPreviewOpen(false);
+    setIsShiftModalOpen(false);
+    setIsZReportOpen(false);
+    setIsPosFocusMode(false);
+    setOverrideModal({ isOpen: false });
+  };
+
   const logout = () => {
+    closeStaffPanels();
     saveStoredUser(null);
     setUser(null);
     setIsAuthenticated(false);
@@ -964,6 +1010,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const switchUser = async (newUser) => {
+    closeStaffPanels();
     saveStoredUser(newUser);
     setUser(newUser);
     setIsAuthenticated(true);
@@ -996,13 +1043,13 @@ export const AppProvider = ({ children }) => {
     try {
       const res = await api.enrollFace(staffId, facePhoto, faceHash, faceBiometrics);
       if (user && user.id === staffId) {
-        const updatedUser = { 
-          ...user, 
-          faceEnrolled: true, 
-          facePhoto, 
+        const updatedUser = {
+          ...user,
+          faceEnrolled: true,
+          facePhoto,
           faceHash: faceHash || user.faceHash,
           faceBiometrics: faceBiometrics || user.faceBiometrics,
-          avatar: facePhoto || user.avatar 
+          avatar: facePhoto || user.avatar
         };
         setUser(updatedUser);
         saveStoredUser(updatedUser);
@@ -1300,7 +1347,7 @@ export const AppProvider = ({ children }) => {
       setCustomerUser(existing);
       try {
         storage.setItem('aromapos_customer_user', JSON.stringify(existing));
-      } catch (e) {}
+      } catch (e) { }
       showToast(`គណនីមានរួចហើយ! ស្វាគមន៍ការត្រឡប់មកវិញ ${existing.name}`, 'info');
       return existing;
     }
@@ -1326,7 +1373,7 @@ export const AppProvider = ({ children }) => {
     try {
       storage.setItem('aromapos_customers', JSON.stringify([newCust, ...customers]));
       storage.setItem('aromapos_customer_user', JSON.stringify(newCust));
-    } catch (e) {}
+    } catch (e) { }
     showToast(`🎉 ស្វាគមន៍ ${newCust.name}! ទទួលបាន ១០០ ពិន្ទុ & ត្រាកាហ្វេទី១`, 'success');
     return newCust;
   }, [customers, showToast]);
@@ -1346,7 +1393,7 @@ export const AppProvider = ({ children }) => {
       setCustomerUser(found);
       try {
         storage.setItem('aromapos_customer_user', JSON.stringify(found));
-      } catch (e) {}
+      } catch (e) { }
       showToast(`ស្វាគមន៍ការត្រឡប់មកវិញ ${found.name}! ☕`, 'success');
       return found;
     }
@@ -1370,7 +1417,7 @@ export const AppProvider = ({ children }) => {
       setCustomerUser(updated);
       try {
         storage.setItem('aromapos_customer_user', JSON.stringify(updated));
-      } catch (e) {}
+      } catch (e) { }
       showToast(`Welcome back, ${updated.name}! ☕`, 'success');
       return updated;
     } else {
@@ -1395,13 +1442,14 @@ export const AppProvider = ({ children }) => {
         const stored = JSON.parse(storage.getItem('aromapos_customers') || '[]');
         storage.setItem('aromapos_customers', JSON.stringify([newCust, ...stored]));
         storage.setItem('aromapos_customer_user', JSON.stringify(newCust));
-      } catch (e) {}
+      } catch (e) { }
       showToast(`🎉 Welcome to Aroma Coffee Club, ${newCust.name}! (+100 Points)`, 'success');
       return newCust;
     }
   }, [customers, showToast]);
 
   const logoutCustomer = useCallback(() => {
+    clearDeliveryKeys();
     setCustomerUser(null);
     showToast('បានចាកចេញពីគណនីអតិថិជនរួចរាល់', 'info');
   }, [showToast]);
@@ -1415,7 +1463,7 @@ export const AppProvider = ({ children }) => {
       );
       try {
         storage.setItem('aromapos_customer_user', JSON.stringify(updated));
-      } catch (e) {}
+      } catch (e) { }
       return updated;
     });
     showToast('ព័ត៌មានគណនីត្រូវបានរក្សាទុកជោគជ័យ!', 'success');
@@ -1437,7 +1485,7 @@ export const AppProvider = ({ children }) => {
       });
       try {
         storage.setItem('aromapos_customers', JSON.stringify(updatedList));
-      } catch (e) {}
+      } catch (e) { }
       return updatedList;
     });
 
@@ -1446,7 +1494,7 @@ export const AppProvider = ({ children }) => {
         const updated = { ...prev, password: newPassword.trim() };
         try {
           storage.setItem('aromapos_customer_user', JSON.stringify(updated));
-        } catch (e) {}
+        } catch (e) { }
         return updated;
       }
       return prev;
@@ -1471,7 +1519,7 @@ export const AppProvider = ({ children }) => {
     // 2. Happy Hour Discount (15% OFF coffee drinks)
     const happyHourDiscount = isHappyHourActive && hasCoffee
       ? Math.round(cart.filter(item => ['Hot Coffee', 'Iced Coffee', 'Specialty'].includes(item.product?.category))
-          .reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) * 0.15 * 100) / 100
+        .reduce((sum, item) => sum + item.unitPrice * item.quantity, 0) * 0.15 * 100) / 100
       : 0;
 
     // 3. Digital Stamp Card: Free 10th Cup Reward
@@ -1485,7 +1533,7 @@ export const AppProvider = ({ children }) => {
     }
 
     const totalDiscount = Math.min(
-      subtotal, 
+      subtotal,
       Math.round((percentageDiscount + loyaltyDiscountAmount + comboDiscount + happyHourDiscount + freeDrinkDiscount) * 100) / 100
     );
     const taxableSubtotal = Math.max(0, subtotal - totalDiscount);
@@ -1520,8 +1568,8 @@ export const AppProvider = ({ children }) => {
     if (!activeShift) {
       const isKm = storage.getItem('aroma_lang') === 'km';
       showToast(
-        isKm 
-          ? 'មិនអាចគិតប្រាក់បានទេ៖ សូមបើកហាង/វេនជាមុនសិន!' 
+        isKm
+          ? 'មិនអាចគិតប្រាក់បានទេ៖ សូមបើកហាង/វេនជាមុនសិន!'
           : 'Cannot complete sale: Store is closed. Please open store first!',
         'error'
       );
@@ -1628,7 +1676,7 @@ export const AppProvider = ({ children }) => {
           };
         });
         setStockMovements((prev) => [...saleLogs, ...prev]);
-      } catch (e) {}
+      } catch (e) { }
 
       // Deduct raw ingredients according to recipes
       setIngredients((prevIngs) => {
@@ -1678,7 +1726,7 @@ export const AppProvider = ({ children }) => {
           liveBc.postMessage({ type: 'ORDER_PLACED', order: orderWithLoyalty, timestamp: Date.now() });
           liveBc.close();
         }
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         confetti({
@@ -1687,7 +1735,7 @@ export const AppProvider = ({ children }) => {
           origin: { y: 0.6 },
           colors: ['#D97706', '#B45309', '#F59E0B', '#78350F']
         });
-      } catch (e) {}
+      } catch (e) { }
 
       showToast(`Order ${order.orderNumber} completed! Logged by ${user?.name}`, 'success');
       clearCart();
@@ -1701,7 +1749,68 @@ export const AppProvider = ({ children }) => {
   };
 
   // Online Store E-Commerce Order Placement & Instant POS/KDS Sync
-  const placeOnlineOrder = useCallback((onlineOrder) => {
+  const placeOnlineOrder = useCallback(async (onlineOrder) => {
+    // Never publish a client-generated delivery ID to staff or customer history.
+    try {
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Cashier-Name': 'Online Store'
+        },
+        body: JSON.stringify({
+          items: (onlineOrder.items || []).map((i) => ({
+            productId: i.productId || 'prod-1',
+            productName: i.name || i.productName || 'Beverage',
+            quantity: i.quantity || 1,
+            unitPrice: i.unitPrice || i.price || 0,
+            subtotal: i.total || i.subtotal || 0,
+            notes: i.notes || i.specialNote || ''
+          })),
+          paymentMethod: onlineOrder.paymentMethod || 'KHQR',
+          amountPaid: onlineOrder.total || 0,
+          discount: onlineOrder.discount || 0,
+          orderType: onlineOrder.orderType || 'PICKUP',
+          customerId: onlineOrder.customerId,
+          customerEmail: onlineOrder.customerEmail,
+          customerName: onlineOrder.customerName || 'Online Customer',
+          customerPhone: onlineOrder.customerPhone,
+          channel: 'ONLINE_ECOMMERCE',
+          deliveryAddress: onlineOrder.deliveryAddress,
+          notes: onlineOrder.notes || 'Online Store Delivery'
+        })
+      });
+
+      console.log('Order API Response Status:', response.status, response.statusText);
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error('Order API Error:', errorData);
+        throw new Error(errorData.message || 'Order was not confirmed');
+      }
+
+      const saved = await response.json();
+      console.log('Order API Response Data:', saved);
+
+      if (!saved.id || !saved.orderNumber) {
+        console.error('Missing order reference in response:', saved);
+        throw new Error('Missing order reference');
+      }
+
+      onlineOrder = {
+        ...onlineOrder, id: saved.id, orderNumber: saved.orderNumber,
+        createdAt: saved.createdAt, deliveryStatus: saved.deliveryStatus
+      };
+      const viewer = response.headers.get('X-Delivery-Key');
+      if (viewer) {
+        const owner = onlineOrder.customerId || onlineOrder.customerEmail;
+        saveDeliveryKey(owner, saved.id, viewer);
+      }
+    } catch (error) {
+      console.error('placeOnlineOrder failed:', error);
+      throw error;
+    }
+
     // 1. Deduct Product Stock
     setProducts((prev) =>
       prev.map((p) => {
@@ -1741,45 +1850,13 @@ export const AppProvider = ({ children }) => {
     });
 
     // 3. Add to orders state
-    setOrders((prev) => [onlineOrder, ...prev]);
+    setOrders((prev) => [onlineOrder, ...prev.filter(o => o.id !== onlineOrder.id)]);
 
     // 4. Save to stored orders
     try {
       const cur = JSON.parse(localStorage.getItem('aromapos_orders') || '[]');
-      localStorage.setItem('aromapos_orders', JSON.stringify([onlineOrder, ...cur]));
-    } catch (e) {}
-
-    // 4b. Sync with Backend API asynchronously
-    try {
-      fetch('/api/orders', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Cashier-Name': 'Online Store'
-        },
-        body: JSON.stringify({
-          items: (onlineOrder.items || []).map((i) => ({
-            productId: i.productId || 'prod-1',
-            productName: i.name || i.productName || 'Beverage',
-            quantity: i.quantity || 1,
-            unitPrice: i.unitPrice || i.price || 0,
-            subtotal: i.total || i.subtotal || 0,
-            notes: i.notes || i.specialNote || ''
-          })),
-          paymentMethod: onlineOrder.paymentMethod || 'KHQR',
-          amountPaid: onlineOrder.total || 0,
-          discount: onlineOrder.discount || 0,
-          orderType: onlineOrder.orderType || 'DELIVERY',
-          customerId: onlineOrder.customerId,
-          customerEmail: onlineOrder.customerEmail,
-          customerName: onlineOrder.customerName || 'Online Customer',
-          customerPhone: onlineOrder.customerPhone,
-          channel: 'ONLINE_ECOMMERCE',
-          deliveryAddress: onlineOrder.deliveryAddress,
-          notes: onlineOrder.notes || 'Online Store Delivery'
-        })
-      }).catch(() => {});
-    } catch (e) {}
+      localStorage.setItem('aromapos_orders', JSON.stringify([onlineOrder, ...cur.filter(o => o.id !== onlineOrder.id)]));
+    } catch (e) { }
 
     // 5. Award loyalty points & stamps to active customer
     try {
@@ -1800,10 +1877,10 @@ export const AppProvider = ({ children }) => {
         );
         try {
           storage.setItem('aromapos_customer_user', JSON.stringify(updated));
-        } catch (err) {}
+        } catch (err) { }
         return updated;
       });
-    } catch (e) {}
+    } catch (e) { }
 
     // 6. Broadcast to all open POS tabs & KDS
     try {
@@ -1812,7 +1889,7 @@ export const AppProvider = ({ children }) => {
         liveBc.postMessage({ type: 'ORDER_PLACED', order: onlineOrder, timestamp: Date.now() });
         liveBc.close();
       }
-    } catch (e) {}
+    } catch (e) { }
 
     // 7. Celebration Confetti & Audio Chime
     try {
@@ -1822,7 +1899,7 @@ export const AppProvider = ({ children }) => {
         origin: { y: 0.6 },
         colors: ['#D97706', '#10B981', '#F59E0B', '#3B82F6']
       });
-    } catch (e) {}
+    } catch (e) { }
 
     soundService.playKaChing();
     showToast(`🛵 Online Order #${onlineOrder.orderNumber} received from ${onlineOrder.customerName}!`, 'success');
@@ -2157,7 +2234,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const lowStockProducts = useMemo(
-    () => evaluatedProducts.filter((p) => p.stock > 0 && p.stock <= 5),
+    () => evaluatedProducts.filter(needsRestock),
     [evaluatedProducts]
   );
 
@@ -2223,7 +2300,7 @@ export const AppProvider = ({ children }) => {
         bc.postMessage({ type: 'SYNC_STATE', payload });
         bc.close();
       }
-    } catch (e) {}
+    } catch (e) { }
   }, [cart, orderType, customerName, linkedCustomer, cartTotals, checkoutModalState, storeInfo]);
 
   useEffect(() => {
@@ -2328,6 +2405,10 @@ export const AppProvider = ({ children }) => {
         recordCashMovement: handleRecordCashMovement,
         activeTab,
         setActiveTab,
+        dashboardRange,
+        setDashboardRange,
+        dashboardFeed,
+        setDashboardFeed,
         isMobileMenuOpen,
         setIsMobileMenuOpen,
         products: evaluatedProducts,

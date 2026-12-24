@@ -160,7 +160,7 @@ export const CoffeeAppMobileExperience = ({
   }, [selectedProduct, selectedSize]);
 
   // Handle Buy Now from Screen 3
-  const handleBuyNow = () => {
+  const handleBuyNow = async () => {
     const orderData = {
       id: `ord-app-${Date.now().toString().slice(-6)}`,
       orderNumber: `#COFFEE-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -182,7 +182,8 @@ export const CoffeeAppMobileExperience = ({
     };
 
     if (placeOnlineOrder) {
-      placeOnlineOrder(orderData);
+      try { await placeOnlineOrder(orderData); }
+      catch { showToast?.('Order not confirmed. Check with the store.', 'error'); return; }
     }
 
     setIsCheckoutSuccessOpen(true);

@@ -1,14 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { 
-  Coffee, 
+  Settings, Tv, Monitor,
   LayoutDashboard, 
   Boxes, 
   Receipt, 
   ShoppingCart, 
-  AlertTriangle, 
+
   LogOut, 
-  ChevronRight, 
   Lock, 
   BarChart3, 
   ChefHat, 
@@ -45,7 +44,7 @@ export const Sidebar = () => {
     showToast,
     storeInfo,
     setIsStoreSettingsOpen,
-    changeAppMode,
+    openCustomerDisplayWindow, setIsCustomerPreviewOpen, changeAppMode,
     theme
   } = useApp();
 
@@ -55,20 +54,48 @@ export const Sidebar = () => {
   const [isSoundOn, setIsSoundOn] = useState(soundService.isSoundEnabled());
 
   // Collapsible Sidebar State (Persisted)
-  const [isCollapsed, setIsCollapsed] = useState(() => {
+  const [collapsed, setIsCollapsed] = useState(() => {
     try {
       return localStorage.getItem('aromapos_sidebar_collapsed') === 'true';
-    } catch (e) {
+    } catch {
       return false;
     }
   });
+
+  const isCollapsed = collapsed && !isMobileMenuOpen;
+  const drawer = useRef(null);
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const opener = document.activeElement;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const close = () => setIsMobileMenuOpen(false);
+    const onKey = event => {
+      if (event.key === 'Escape') close();
+      if (event.key !== 'Tab') return;
+      const buttons = [...drawer.current.querySelectorAll('button:not(:disabled)')].filter(b => b.offsetWidth);
+      const first = buttons[0];
+      const last = buttons.at(-1);
+      if (document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    };
+    drawer.current.querySelector('[data-close]')?.focus();
+    document.addEventListener('keydown', onKey);
+    desktop.addEventListener('change', close);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      desktop.removeEventListener('change', close);
+      opener?.focus();
+    };
+  }, [isMobileMenuOpen, setIsMobileMenuOpen]);
 
   const toggleCollapse = () => {
     setIsCollapsed((prev) => {
       const next = !prev;
       try {
         localStorage.setItem('aromapos_sidebar_collapsed', String(next));
-      } catch (e) {}
+      } catch {}
       return next;
     });
   };
@@ -93,6 +120,27 @@ export const Sidebar = () => {
   // Curated Navigation Sections
   const navSections = [
     {
+      id: 'overview',
+      title: 'Overview',
+      titleKm: 'ទិដ្ឋភាពទូទៅ',
+      items: [
+        {
+          id: 'dashboard',
+          label: 'Dashboard',
+          labelKm: 'ផ្ទាំងគ្រប់គ្រងអាជីវកម្ម',
+          icon: LayoutDashboard,
+          badge: null
+        },
+        {
+          id: 'reports',
+          label: 'Reports',
+          labelKm: 'របាយការណ៍គ្រប់គ្រង',
+          icon: BarChart3,
+          badge: null
+        },
+      ]
+    },
+    {
       id: 'sales',
       title: 'Sales & Orders',
       titleKm: 'ការលក់ & ការកុម្ម៉ង់',
@@ -107,11 +155,10 @@ export const Sidebar = () => {
         },
         {
           id: 'orders',
-          label: 'Order History',
+          label: 'Orders',
           labelKm: 'ប្រវត្តិការកុម្ម៉ង់',
           icon: Receipt,
-          badge: orders.length > 0 ? orders.length : null,
-          badgeColor: 'bg-stone-800 text-stone-300'
+          badge: null
         }
       ]
     },
@@ -122,7 +169,7 @@ export const Sidebar = () => {
       items: [
         {
           id: 'kds',
-          label: 'Kitchen Display (KDS)',
+          label: 'Kitchen',
           labelKm: 'អេក្រង់ផ្ទះបាយ (KDS)',
           icon: ChefHat,
           badge: orders.filter((o) => o.status === 'PENDING' || o.status === 'IN_PREPARATION').length || null,
@@ -130,11 +177,11 @@ export const Sidebar = () => {
         },
         {
           id: 'inventory',
-          label: 'Inventory & Recipes',
+          label: 'Inventory',
           labelKm: 'ស្តុក & រូបមន្តផ្សំ',
           icon: Boxes,
           badge: totalAlerts > 0 ? totalAlerts : null,
-          badgeColor: 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+          badgeColor: 'bg-rose-100 text-rose-800'
         }
       ]
     },
@@ -144,24 +191,10 @@ export const Sidebar = () => {
       titleKm: 'ការគ្រប់គ្រង',
       items: [
         {
-          id: 'dashboard',
-          label: 'Store Dashboard',
-          labelKm: 'ផ្ទាំងគ្រប់គ្រងអាជីវកម្ម',
-          icon: LayoutDashboard,
-          badge: null
-        },
-        {
           id: 'slideshow',
           label: 'Slideshow & Footer',
           labelKm: 'គ្រប់គ្រង Slideshow & Footer',
           icon: SlidersHorizontal,
-          badge: null
-        },
-        {
-          id: 'reports',
-          label: 'Analytics & Reports',
-          labelKm: 'របាយការណ៍គ្រប់គ្រង',
-          icon: BarChart3,
           badge: null
         },
         {
@@ -185,11 +218,14 @@ export const Sidebar = () => {
         />
       )}
 
-      <aside 
+      <aside id="staff-menu" ref={drawer}
+        role={isMobileMenuOpen ? 'dialog' : undefined}
+        aria-modal={isMobileMenuOpen || undefined}
+        aria-label={isKhmer ? 'ម៉ឺនុយ' : 'Staff menu'}
         className={`
-          fixed inset-y-0 left-0 z-50 ${isWhite ? 'bg-white border-slate-200/80 text-slate-700 shadow-xs' : 'bg-[#09101d]/95 backdrop-blur-2xl border-slate-800/80 text-slate-300 shadow-2xl'} border-r flex flex-col justify-between shrink-0 h-screen select-none transition-all duration-300 ease-in-out font-sans
-          lg:static lg:h-screen lg:z-30 lg:translate-x-0
-          ${isMobileMenuOpen ? 'translate-x-0 w-72 shadow-2xl' : '-translate-x-full lg:translate-x-0'}
+          fixed inset-y-0 left-0 z-50 ${isWhite ? 'bg-white border-slate-200/80 text-slate-700 shadow-xs' : 'bg-[#09101d]/95 backdrop-blur-2xl border-slate-800/80 text-slate-300 shadow-2xl'} border-r flex flex-col justify-between shrink-0 h-dvh select-none transition-all duration-300 ease-in-out font-sans
+          lg:static lg:h-dvh lg:z-30 lg:translate-x-0
+          ${isMobileMenuOpen ? 'translate-x-0 w-72 shadow-2xl' : 'max-lg:hidden'}
           ${isCollapsed ? 'lg:w-20' : 'lg:w-64'}
         `}
       >
@@ -198,7 +234,7 @@ export const Sidebar = () => {
           {isCollapsed ? (
             <div className={`p-3 border-b ${isWhite ? 'border-slate-100' : 'border-slate-800/80'} flex flex-col items-center gap-3 shrink-0`}>
               <div 
-                onClick={() => setIsStoreSettingsOpen(true)}
+                onClick={() => { setIsMobileMenuOpen(false); setIsStoreSettingsOpen(true); }}
                 className="cursor-pointer hover:scale-105 transition"
                 title={`${storeInfo?.name || 'Aroma Coffee'} - Customize Logo`}
               >
@@ -220,7 +256,7 @@ export const Sidebar = () => {
           ) : (
             <div className={`p-4 border-b ${isWhite ? 'border-slate-100' : 'border-slate-800/80'} flex items-center justify-between shrink-0`}>
               <div 
-                onClick={() => setIsStoreSettingsOpen(true)}
+                onClick={() => { setIsMobileMenuOpen(false); setIsStoreSettingsOpen(true); }}
                 className="flex items-center gap-3 overflow-hidden cursor-pointer group"
                 title="Customize Store Profile & Logo"
               >
@@ -258,51 +294,12 @@ export const Sidebar = () => {
                       ? 'bg-slate-100 hover:bg-slate-200/80 border-slate-200 text-slate-600 hover:text-rose-600' 
                       : 'bg-slate-800/80 hover:bg-slate-700 border-slate-700 text-slate-300 hover:text-rose-400'
                   }`}
-                  aria-label="Close navigation"
+                  data-close aria-label={isKhmer ? 'បិទ' : 'Close navigation'}
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
-          )}
-
-          {/* Quick Link to Public E-Commerce Storefront */}
-          {changeAppMode && (
-            !isCollapsed ? (
-              <div className="px-3 pt-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => changeAppMode('ecommerce')}
-                  className={`w-full py-2 px-3 rounded-2xl border font-bold text-xs flex items-center justify-between transition cursor-pointer group shadow-xs ${
-                    isWhite 
-                      ? 'bg-emerald-50 hover:bg-emerald-100/70 border-emerald-200 text-emerald-900' 
-                      : 'bg-emerald-950/30 hover:bg-emerald-900/40 border-emerald-500/25 text-emerald-300'
-                  }`}
-                  title="Switch to Online E-Commerce Storefront"
-                >
-                  <div className="flex items-center gap-2">
-                    <Globe className="w-4 h-4 text-emerald-400 group-hover:rotate-12 transition-transform" />
-                    <span>{isKhmer ? 'ហាងអនឡាញ' : 'Online Storefront'}</span>
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-400" />
-                </button>
-              </div>
-            ) : (
-              <div className="pt-3 flex justify-center shrink-0">
-                <button
-                  type="button"
-                  onClick={() => changeAppMode('ecommerce')}
-                  className={`w-9 h-9 rounded-xl border flex items-center justify-center transition cursor-pointer shadow-xs ${
-                    isWhite 
-                      ? 'bg-emerald-50 hover:bg-emerald-100/70 border-emerald-200 text-emerald-800' 
-                      : 'bg-emerald-950/30 hover:bg-emerald-900/40 border-emerald-500/25 text-emerald-300'
-                  }`}
-                  title="Switch to Online E-Commerce Storefront"
-                >
-                  <Globe className="w-4 h-4" />
-                </button>
-              </div>
-            )
           )}
 
           {/* Clean Scrollable Navigation Menu */}
@@ -343,16 +340,16 @@ export const Sidebar = () => {
                             }}
                             className={`w-full flex items-center ${
                               isCollapsed ? 'justify-center p-3' : 'justify-between px-3 py-2.5'
-                            } rounded-2xl font-bold text-xs transition-all duration-150 cursor-pointer ${
+                            } rounded-xl font-semibold text-sm transition-colors duration-150 cursor-pointer ${
                               isActive
                                 ? (isWhite 
-                                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 font-black' 
-                                    : 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/30 font-black border border-emerald-400/30')
+                                    ? 'bg-emerald-700 text-white'
+                                    : 'bg-emerald-700 text-white')
                                 : (isWhite 
                                     ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' 
                                     : 'text-slate-400 hover:text-white hover:bg-slate-800/60')
                             }`}
-                            title={isCollapsed ? itemLabel : undefined}
+                            aria-current={isActive ? 'page' : undefined} aria-label={itemLabel} title={isCollapsed ? itemLabel : undefined}
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <Icon
@@ -404,6 +401,22 @@ export const Sidebar = () => {
                 </div>
               );
             })}
+            <div className="space-y-1">
+              {[
+                ...(changeAppMode ? [[Globe, isKhmer ? 'ហាងអនឡាញ' : 'Online Storefront', () => changeAppMode('ecommerce')]] : []),
+                [Settings, isKhmer ? 'ការកំណត់ហាង' : 'Store settings', () => setIsStoreSettingsOpen(true)],
+                ...(permissions.allowedTabs.includes('pos') ? [
+                  [Tv, isKhmer ? 'អេក្រង់អតិថិជន' : 'Customer display', openCustomerDisplayWindow, true],
+                  [Monitor, isKhmer ? 'មើលអេក្រង់' : 'Preview display', () => setIsCustomerPreviewOpen(true), true]
+                ] : [])
+              ].map(([Icon, label, action, mobile]) => (
+                <button key={label} title={label} aria-label={label}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-slate-400/15 cursor-pointer ${mobile ? 'lg:hidden' : ''} ${isCollapsed ? 'justify-center' : ''}`}
+                  onClick={() => { setIsMobileMenuOpen(false); action(); }}>
+                  <Icon size={16} />{!isCollapsed && label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -416,7 +429,7 @@ export const Sidebar = () => {
               isWhite ? 'bg-white border-slate-200/80' : 'bg-[#0d1627]/90 border-slate-800/90 text-white'
             }`}>
               <div 
-                onClick={() => setIsProfileModalOpen(true)}
+                onClick={() => { setIsMobileMenuOpen(false); setIsProfileModalOpen(true); }}
                 className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
                 title="Edit Account Profile"
               >
@@ -452,7 +465,7 @@ export const Sidebar = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={lockScreen}
+                  onClick={() => { setIsMobileMenuOpen(false); lockScreen(); }}
                   className={`p-1.5 rounded-xl border transition cursor-pointer ${
                     isWhite 
                       ? 'bg-slate-100 hover:bg-slate-200/80 border-slate-200 text-slate-600 hover:text-emerald-700' 
@@ -464,7 +477,7 @@ export const Sidebar = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={logout}
+                  onClick={() => { setIsMobileMenuOpen(false); logout(); }}
                   className={`p-1.5 rounded-xl border transition cursor-pointer ${
                     isWhite 
                       ? 'bg-slate-100 hover:bg-slate-200/80 border-slate-200 text-slate-600 hover:text-rose-600' 
@@ -479,7 +492,7 @@ export const Sidebar = () => {
           ) : (
             <div className="flex flex-col items-center gap-2">
               <div 
-                onClick={() => setIsProfileModalOpen(true)}
+                onClick={() => { setIsMobileMenuOpen(false); setIsProfileModalOpen(true); }}
                 className="cursor-pointer"
                 title={`${user?.name || 'Staff'} (${user?.role || userRole})`}
               >
@@ -499,7 +512,7 @@ export const Sidebar = () => {
               </button>
               <button
                 type="button"
-                onClick={lockScreen}
+                onClick={() => { setIsMobileMenuOpen(false); lockScreen(); }}
                 className="p-2 rounded-xl bg-stone-900 border border-stone-800 text-stone-400 hover:text-amber-400 transition cursor-pointer"
                 title="Lock Terminal"
               >
@@ -507,7 +520,7 @@ export const Sidebar = () => {
               </button>
               <button
                 type="button"
-                onClick={logout}
+                onClick={() => { setIsMobileMenuOpen(false); logout(); }}
                 className="p-2 rounded-xl bg-stone-900 border border-stone-800 text-stone-400 hover:text-rose-400 transition cursor-pointer"
                 title={isKhmer ? 'ចាកចេញ' : 'Sign Out'}
               >

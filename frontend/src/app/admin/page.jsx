@@ -18,5 +18,5 @@ const AppContent = dynamic(
 );
 
 export default function AdminPage() {
-  return <AppContent forcePos={true} initialTab="dashboard" />;
+  return <AppContent forcePos={true} />;
 }

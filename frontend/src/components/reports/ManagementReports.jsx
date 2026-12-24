@@ -1,3 +1,5 @@
+import { initialSalesPeriod, salesPeriod } from '../../utils/dashboardFilters';
+import { DeliveryReport } from './DeliveryReport';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -5,7 +7,8 @@ import { api } from '../../services/api';
 import XLSX from 'xlsx-js-style';
 import { generateSignatureBlock, styleCambodianWorksheet } from '../../services/excelReportStyler';
 import { 
-  BarChart3, 
+  Bike,
+  BarChart3,
   TrendingUp, 
   DollarSign, 
   Receipt, 
@@ -29,9 +32,6 @@ import {
   Radio, 
   Coffee, 
   ChevronDown, 
-  ChevronLeft,
-  ChevronRight,
-  UserPlus, 
   Search, 
   ArrowUpDown, 
   FileDown, 
@@ -63,10 +63,8 @@ import {
   ResponsiveContainer,
   Cell
 } from 'recharts';
-import { CreateUserModal } from '../auth/CreateUserModal';
 import { soundService } from '../../services/soundService';
 import { StoreLogo } from '../common/StoreLogo';
-import { DataAnalysisProcessBar } from './DataAnalysisProcessBar';
 import { BUSINESS_QUESTIONS } from '../../services/dataAnalysisPipeline';
 
 export const ManagementReports = () => {
@@ -88,30 +86,26 @@ export const ManagementReports = () => {
   } = useApp();
   const { isKhmer } = useLanguage();
 
-  // 10 Reports Tabs + Export Center
+  // Report navigation
   // 1: 'overview', 2: 'sales', 3: 'products', 4: 'categories', 5: 'payments', 
   // 6: 'peak-hours', 7: 'cogs', 8: 'inventory', 9: 'staff', 10: 'loyalty-discounts', 'export'
   const [activeTab, setActiveTab] = useState('overview');
-  const [reportViewMode, setReportViewMode] = useState('one-page'); // 'one-page' (unified 1-page report) or 'tabbed' (10 deep-dive tabs)
+  const deliveryOpen = activeTab === 'delivery';
+  const [deliveryRefresh, setDeliveryRefresh] = useState(0);
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isFiltering, setIsFiltering] = useState(false);
-  const [isCreateUserOpen, setIsCreateUserOpen] = useState(false);
   const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
 
   // Standard 5-Step Data Analysis Process State
   const [selectedQuestionId, setSelectedQuestionId] = useState('REVENUE_GROWTH');
-  const [activeProcessStep, setActiveProcessStep] = useState(1);
 
   const handleSelectQuestion = (q) => {
     soundService.playBeepSound();
     setSelectedQuestionId(q.id);
     if (q.recommendedTab) {
       setActiveTab(q.recommendedTab);
-      if (q.recommendedTab !== 'overview') {
-        setReportViewMode('tabbed');
-      }
     }
     if (q.recommendedPreset) {
       handleApplyPreset(q.recommendedPreset);
@@ -138,31 +132,17 @@ export const ManagementReports = () => {
   const [loyaltySearch, setLoyaltySearch] = useState('');
 
   // Date & Scope Filters
-  const [filters, setFilters] = useState({
-    datePreset: 'all', // 'today', 'week', 'month', 'all', 'custom'
-    startDate: '',
-    endDate: '',
+  const [filters, setFilters] = useState(() => ({
+    ...initialSalesPeriod(),
     cashier: 'all',
     category: 'all'
-  });
+  }));
 
   const exportMenuRef = useRef(null);
-  const tabsContainerRef = useRef(null);
-
-  const scrollTabs = (offset) => {
-    if (tabsContainerRef.current) {
-      tabsContainerRef.current.scrollBy({ left: offset, behavior: 'smooth' });
-    }
-  };
-
-  // Scroll active tab into view when activeTab changes
+  const contentRef = useRef(null);
   useEffect(() => {
-    if (tabsContainerRef.current) {
-      const activeEl = tabsContainerRef.current.querySelector('[data-active="true"]');
-      if (activeEl) {
-        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-      }
-    }
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+    setIsExportMenuOpen(false);
   }, [activeTab]);
 
   // Click outside to close export dropdown
@@ -176,28 +156,11 @@ export const ManagementReports = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const getTodayISO = () => new Date().toISOString().split('T')[0];
-  const getDaysAgoISO = (days) => {
-    const d = new Date();
-    d.setDate(d.getDate() - days);
-    return d.toISOString().split('T')[0];
-  };
+  const getTodayISO = () => salesPeriod('today').startDate;
 
   const handleApplyPreset = (preset) => {
     soundService.playBeepSound();
-    if (preset === 'today') {
-      const today = getTodayISO();
-      setFilters(prev => ({ ...prev, datePreset: 'today', startDate: today, endDate: today }));
-    } else if (preset === 'yesterday') {
-      const yesterday = getDaysAgoISO(1);
-      setFilters(prev => ({ ...prev, datePreset: 'yesterday', startDate: yesterday, endDate: yesterday }));
-    } else if (preset === 'week') {
-      setFilters(prev => ({ ...prev, datePreset: 'week', startDate: getDaysAgoISO(7), endDate: getTodayISO() }));
-    } else if (preset === 'month') {
-      setFilters(prev => ({ ...prev, datePreset: 'month', startDate: getDaysAgoISO(30), endDate: getTodayISO() }));
-    } else if (preset === 'all') {
-      setFilters(prev => ({ ...prev, datePreset: 'all', startDate: '', endDate: '' }));
-    }
+    setFilters(prev => ({ ...prev, ...salesPeriod(preset) }));
   };
 
   const handleCustomDateChange = (field, val) => {
@@ -220,7 +183,9 @@ export const ManagementReports = () => {
     showToast(isKhmer ? 'បានកំណត់លំនាំដើមតម្រងឡើងវិញ' : 'Filters reset to default', 'info');
   };
 
+  const latestRequest = useRef(0);
   const loadReport = async () => {
+    const request = ++latestRequest.current;
     setIsFiltering(true);
     try {
       const data = await api.fetchManagementReport({
@@ -229,12 +194,14 @@ export const ManagementReports = () => {
         cashier: filters.cashier,
         category: filters.category
       });
-      setReportData(data);
+      if (request === latestRequest.current) setReportData(data);
     } catch (err) {
       console.error('Report fetch error:', err);
     } finally {
-      setIsFiltering(false);
-      setLoading(false);
+      if (request === latestRequest.current) {
+        setIsFiltering(false);
+        setLoading(false);
+      }
     }
   };
 
@@ -247,6 +214,7 @@ export const ManagementReports = () => {
     if (!isLiveMode) return;
 
     const timer = setInterval(() => {
+      const request = latestRequest.current;
       // Background silent update without isFiltering spinner flash
       api.fetchManagementReport({
         startDate: filters.startDate,
@@ -254,7 +222,7 @@ export const ManagementReports = () => {
         cashier: filters.cashier,
         category: filters.category
       }).then(data => {
-        if (data) setReportData(data);
+        if (data && request === latestRequest.current) setReportData(data);
       }).catch(() => {});
     }, liveRefreshInterval || 5000);
 
@@ -380,7 +348,7 @@ export const ManagementReports = () => {
     }
     if (productSearch.trim()) {
       const q = productSearch.toLowerCase();
-      list = list.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+      list = list.filter(p => p.name?.toLowerCase().includes(q) || p.category?.toLowerCase().includes(q));
     }
     return [...list].sort((a, b) => {
       if (productSort === 'units') return (b.unitsSold || 0) - (a.unitsSold || 0);
@@ -959,19 +927,37 @@ export const ManagementReports = () => {
   };
 
   // 10 Tabs Definition with icons and bilingual descriptions
-  const REPORT_TABS = [
-    { id: 'overview', num: 1, label: isKhmer ? '១. សង្ខេបប្រតិបត្តិ' : '1. Executive Summary', icon: BarChart3 },
-    { id: 'sales', num: 2, label: isKhmer ? '២. បញ្ជីលក់ប្រចាំថ្ងៃ' : '2. Sales & Daily Ledger', icon: TrendingUp },
-    { id: 'products', num: 3, label: isKhmer ? '៣. ទំនិញលក់ដាច់ (Top Products)' : '3. Top Products & Mix', icon: ShoppingBag },
-    { id: 'categories', num: 4, label: isKhmer ? '៤. ក្រុមមុខទំនិញ' : '4. Category Breakdown', icon: Layers },
-    { id: 'payments', num: 5, label: isKhmer ? '៥. វិធីសាស្ត្រទូទាត់ & វេន' : '5. Payment Tenders & Shifts', icon: Banknote },
-    { id: 'peak-hours', num: 6, label: isKhmer ? '៦. ម៉ោងលក់ដាច់ខ្លាំង' : '6. Peak Hours & Demand', icon: Clock },
-    { id: 'cogs', num: 7, label: isKhmer ? '៧. ថ្លៃដើម COGS & ចំណេញ' : '7. COGS & Recipe Margins', icon: Percent },
-    { id: 'inventory', num: 8, label: isKhmer ? '៨. វត្ថុធាតុដើម & ស្តុក' : '8. Inventory Depletion', icon: Package },
-    { id: 'staff', num: 9, label: isKhmer ? '៩. បុគ្គលិកឆ្នើម (Top Staff Audit)' : '9. Top Staff & Labor', icon: Users },
-    { id: 'loyalty-discounts', num: 10, label: isKhmer ? '១០. ការបញ្ចុះតម្លៃ & ភក្តីភាព' : '10. Loyalty & Discounts', icon: Gift },
-    { id: 'export', num: '+', label: isKhmer ? 'មជ្ឈមណ្ឌល Excel' : 'Excel & Export Hub', icon: FileSpreadsheet }
+  const reportsTitle = isKhmer ? 'របាយការណ៍' : 'Reports';
+  const groups = [
+    {
+      title: isKhmer ? 'អាជីវកម្ម' : 'Business',
+      items: [
+        { id: 'overview', label: isKhmer ? 'សង្ខេប' : 'Overview', icon: BarChart3 },
+        { id: 'sales', label: isKhmer ? 'ការលក់' : 'Sales ledger', icon: TrendingUp },
+        { id: 'payments', label: isKhmer ? 'ការទូទាត់' : 'Payments', icon: Banknote },
+        { id: 'delivery', label: isKhmer ? 'ការដឹកជញ្ជូន' : 'Delivery', icon: Bike },
+        { id: 'peak-hours', label: isKhmer ? 'ម៉ោងមមាញឹក' : 'Peak hours', icon: Clock },
+      ],
+    },
+    {
+      title: isKhmer ? 'មុខទំនិញ និងស្តុក' : 'Menu & stock',
+      items: [
+        { id: 'products', label: isKhmer ? 'មុខទំនិញ' : 'Products', icon: ShoppingBag },
+        { id: 'categories', label: isKhmer ? 'ប្រភេទ' : 'Categories', icon: Layers },
+        { id: 'cogs', label: isKhmer ? 'ថ្លៃដើម និងចំណេញ' : 'Costs & margins', icon: Percent },
+        { id: 'inventory', label: isKhmer ? 'ស្តុក' : 'Inventory', icon: Package },
+      ],
+    },
+    {
+      title: isKhmer ? 'ការគ្រប់គ្រង' : 'Management',
+      items: [
+        { id: 'staff', label: isKhmer ? 'បុគ្គលិក' : 'Staff', icon: Users },
+        { id: 'loyalty-discounts', label: isKhmer ? 'សមាជិក និងការបញ្ចុះតម្លៃ' : 'Loyalty & discounts', icon: Gift },
+        { id: 'export', label: isKhmer ? 'នាំចេញឯកសារ' : 'Export center', icon: FileSpreadsheet },
+      ],
+    },
   ];
+  const currentReport = groups.flatMap(group => group.items).find(item => item.id === activeTab);
 
   if (loading && !reportData) {
     return (
@@ -979,7 +965,7 @@ export const ManagementReports = () => {
         <div className="flex flex-col items-center gap-3">
           <div className="w-9 h-9 border-3 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
           <p className="text-xs font-semibold text-slate-500">
-            {isKhmer ? 'កំពុងទាញយកទិន្នន័យរបាយការណ៍ POS ទាំង ១០...' : 'Loading Standard 10-Report POS Suite...'}
+            {isKhmer ? 'កំពុងទាញយកទិន្នន័យរបាយការណ៍ POS ទាំង ១០...' : 'Loading reports…'}
           </p>
         </div>
       </div>
@@ -987,66 +973,39 @@ export const ManagementReports = () => {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 bg-slate-50 text-slate-800 select-none">
-      {/* ========================================================================= */}
-      {/* 1. TOP HEADER & GLOBAL ACTIONS */}
-      {/* ========================================================================= */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-emerald-600" />
-              <span>{isKhmer ? 'ប្រព័ន្ធរបាយការណ៍អាជីវកម្មទាំង ១០ (10-Report Suite)' : 'POS 10-Report Business Intelligence Suite'}</span>
-            </h2>
-            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase tracking-wide">
-              10 Core Reports
-            </span>
+    <div className="flex flex-1 min-w-0 min-h-0 bg-slate-50 text-slate-800">
+      <nav aria-label={reportsTitle} className="hidden lg:block print:hidden w-52 xl:w-56 shrink-0 bg-white border-r border-slate-200 overflow-y-auto px-3 py-5">
+        <h2 className="flex items-center gap-2 px-3 text-lg font-bold tracking-tight">
+          <BarChart3 size={20} className="text-emerald-700" />{reportsTitle}
+        </h2>
+        {groups.map(group => (
+          <div key={group.title} className="mt-6 space-y-1">
+            <h3 className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">{group.title}</h3>
+            {group.items.map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" aria-current={activeTab === id ? 'page' : undefined}
+                onClick={() => setActiveTab(id)}
+                className="flex items-center gap-3 w-full py-2.5 px-3 text-left text-[13px] font-semibold rounded-lg text-slate-600 hover:bg-slate-100 aria-[current=page]:bg-emerald-800 aria-[current=page]:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-600">
+                <Icon size={17} className="shrink-0" />{label}
+              </button>
+            ))}
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            {isKhmer 
-              ? 'របាយការណ៍គ្រប់គ្រងហាងកាហ្វេ & ភោជនីយដ្ឋានពេញលេញ • នាំចេញ Excel (.xlsx) ១០ សន្លឹក & បោះពុម្ព A4' 
-              : 'Complete coffee shop & retail management reports • 10-Sheet native Excel (.xlsx) & 1-page A4 print'}
-          </p>
-        </div>
-
-        {/* Global Toolbar */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* View Mode Toggle: 1-Page Consolidated vs Detailed 10-Tabs */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs shadow-xs">
-            <button
-              type="button"
-              onClick={() => {
-                soundService.playBeepSound();
-                setReportViewMode('one-page');
-                setActiveTab('overview');
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
-                reportViewMode === 'one-page'
-                  ? 'bg-white text-emerald-700 shadow-xs font-black border border-slate-200'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>{isKhmer ? 'ទំព័រតែមួយ (1-Page)' : '1-Page Report'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                soundService.playBeepSound();
-                setReportViewMode('tabbed');
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
-                reportViewMode === 'tabbed'
-                  ? 'bg-white text-emerald-700 shadow-xs font-black border border-slate-200'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>{isKhmer ? 'ផ្ទាំងលម្អិត (10 Tabs)' : '10-Tabs View'}</span>
-            </button>
-          </div>
-
+        ))}
+      </nav>
+      <div ref={contentRef} className="flex-1 min-w-0 overflow-y-auto p-3 sm:p-5 xl:p-6 space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="hidden lg:block text-2xl font-bold tracking-tight text-slate-900">{currentReport.label}</h2>
+        <label className="lg:hidden flex items-center gap-3 w-full font-bold text-sm">
+          {reportsTitle}
+          <select value={activeTab} onChange={event => setActiveTab(event.target.value)}
+            className="flex-1 min-w-0 bg-white border border-slate-200 rounded-lg p-2.5 text-emerald-800">
+            {groups.map(group => (
+              <optgroup key={group.title} label={group.title}>
+                {group.items.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
           {/* Live Mode Real-Time Indicator & Manual Refresh */}
           <div className="flex items-center">
             <button
@@ -1079,6 +1038,7 @@ export const ManagementReports = () => {
               type="button"
               onClick={() => {
                 soundService.playBeepSound();
+                if (deliveryOpen) return setDeliveryRefresh(n => n + 1);
                 loadReport();
                 refreshDataSilently(false);
               }}
@@ -1093,15 +1053,9 @@ export const ManagementReports = () => {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsCreateUserOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs transition cursor-pointer shadow-xs"
-          >
-            <UserPlus className="w-3.5 h-3.5 text-emerald-600" />
-            <span>{isKhmer ? 'បង្កើតគណនី' : 'Add User'}</span>
-          </button>
 
+
+          {!deliveryOpen && <>
           <button
             type="button"
             onClick={() => {
@@ -1112,7 +1066,7 @@ export const ManagementReports = () => {
             title="Preview and print clean 1-page A4 summary"
           >
             <Printer className="w-3.5 h-3.5 text-slate-600" />
-            <span>{isKhmer ? 'បោះពុម្ព ១ទំព័រ' : 'Print 1-Page'}</span>
+            <span>{isKhmer ? 'បោះពុម្ព ១ទំព័រ' : 'Print'}</span>
           </button>
 
           {/* Export Native Excel (.xlsx) Dropdown */}
@@ -1123,7 +1077,7 @@ export const ManagementReports = () => {
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition cursor-pointer active:scale-95"
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-100" />
-              <span>{isKhmer ? 'នាំចេញ Excel (.xlsx)' : 'Export to Excel (.xlsx)'}</span>
+              <span>{isKhmer ? 'នាំចេញ Excel (.xlsx)' : 'Export Excel'}</span>
               <ChevronDown className={`w-3.5 h-3.5 transition duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
@@ -1273,29 +1227,29 @@ export const ManagementReports = () => {
               </div>
             )}
           </div>
+          </>}
         </div>
-      </div>
+      </header>
 
-      {/* ========================================================================= */}
       {/* THE DATA ANALYSIS PROCESS (5 Standard Steps Pipeline) */}
       {/* ========================================================================= */}
-      <DataAnalysisProcessBar
-        activeStep={activeProcessStep}
-        onSelectStep={(step) => setActiveProcessStep(step)}
-        selectedQuestionId={selectedQuestionId}
-        onSelectQuestion={handleSelectQuestion}
-        dataHealthScore={100}
-        totalRecords={(orders?.length || 0) + (products?.length || 0) + (ingredients?.length || 0)}
-        cleanedRecords={orders?.length || 0}
-        onExportExcel={() => exportToExcel('all', false)}
-        onPrintPreview={() => setIsPrintPreviewOpen(true)}
-        isKhmer={isKhmer}
-      />
+      <details className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
+        <summary className="cursor-pointer font-semibold">{isKhmer ? 'ជ្រើសរើសការវិភាគ' : 'Guided analysis'}</summary>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {BUSINESS_QUESTIONS.map(q => (
+            <button key={q.id} onClick={() => handleSelectQuestion(q)}
+              className="rounded-lg border border-slate-200 p-3 text-left hover:bg-slate-50">
+              <strong className={selectedQuestionId === q.id ? 'text-emerald-700' : ''}>{isKhmer ? q.titleKm : q.titleEn}</strong>
+              <span className="block text-xs mt-1">{isKhmer ? q.questionKm : q.questionEn}</span>
+            </button>
+          ))}
+        </div>
+      </details>
 
       {/* ========================================================================= */}
       {/* 2. DATE SCOPE & FILTER CONTROLS */}
       {/* ========================================================================= */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-slate-200 text-xs shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-slate-200 text-xs shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-bold text-slate-500 flex items-center gap-1 mr-1">
             <Calendar className="w-3.5 h-3.5 text-emerald-600" />
@@ -1311,6 +1265,7 @@ export const ManagementReports = () => {
           ].map((p) => (
             <button
               key={p.id}
+              aria-pressed={filters.datePreset === p.id}
               onClick={() => handleApplyPreset(p.id)}
               className={`py-1 px-3 rounded-xl font-bold transition cursor-pointer ${
                 filters.datePreset === p.id
@@ -1322,9 +1277,10 @@ export const ManagementReports = () => {
             </button>
           ))}
 
-          <div className="flex items-center gap-1.5 ml-1 bg-slate-50 px-2.5 py-1 rounded-xl border border-slate-200 text-slate-800">
+          <div className="flex items-center flex-wrap gap-1.5 bg-slate-50 px-2 py-1 rounded-xl border border-slate-200 text-slate-800">
             <input
               type="date"
+              aria-label={isKhmer ? 'ថ្ងៃចាប់ផ្ដើម' : 'Start date'} max={filters.endDate || undefined}
               value={filters.startDate}
               onChange={(e) => handleCustomDateChange('startDate', e.target.value)}
               className="bg-transparent text-slate-800 text-xs focus:outline-none"
@@ -1332,6 +1288,7 @@ export const ManagementReports = () => {
             <span className="text-slate-400 text-[10px]">→</span>
             <input
               type="date"
+              aria-label={isKhmer ? 'ថ្ងៃបញ្ចប់' : 'End date'} min={filters.startDate || undefined}
               value={filters.endDate}
               onChange={(e) => handleCustomDateChange('endDate', e.target.value)}
               className="bg-transparent text-slate-800 text-xs focus:outline-none"
@@ -1341,15 +1298,14 @@ export const ManagementReports = () => {
 
         <div className="flex items-center gap-2">
           <select
+            aria-label={isKhmer ? 'បុគ្គលិក' : 'Cashier'}
             value={filters.cashier}
             onChange={(e) => setFilters(prev => ({ ...prev, cashier: e.target.value }))}
             className="bg-white border border-slate-200 rounded-xl px-2.5 py-1 text-xs text-slate-700 focus:outline-none focus:border-emerald-500 shadow-xs cursor-pointer"
           >
-            <option value="all">{isKhmer ? '👥 បុគ្គលិកទាំងអស់' : '👥 All Cashiers'}</option>
-            <option value="Liam Vance">Liam Vance (Barista)</option>
-            <option value="Sophia Bennett">Sophia Bennett (Manager)</option>
-            <option value="Marcus Thorne">Marcus Thorne (Admin)</option>
-            <option value="Chloe Chen">Chloe Chen (Cashier)</option>
+            <option value="all">{isKhmer ? 'បុគ្គលិកទាំងអស់' : 'All Cashiers'}</option>
+            {[...new Set(orders.map(o => o.cashierName).filter(Boolean))].sort().map(name =>
+              <option key={name} value={name}>{name}</option>)}
           </select>
 
           {(filters.startDate || filters.endDate || filters.datePreset !== 'all' || filters.cashier !== 'all') && (
@@ -1365,74 +1321,9 @@ export const ManagementReports = () => {
       </div>
 
       {/* ========================================================================= */}
-      {/* 3. 10-REPORT NUMBERED HORIZONTAL TAB SELECTOR (Only shown in Tabbed mode) */}
-      {/* ========================================================================= */}
-      {reportViewMode === 'tabbed' && (
-        <div className="relative flex items-center group">
-          {/* Scroll Left Button */}
-          <button
-            type="button"
-            onClick={() => scrollTabs(-250)}
-            className="flex absolute left-1 z-10 w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 hover:text-emerald-600 items-center justify-center shadow-md transition active:scale-95 cursor-pointer"
-            title="Scroll left"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-
-          {/* Horizontally Scrollable Tab Container */}
-          <div 
-            ref={tabsContainerRef}
-            onWheel={(e) => {
-              if (tabsContainerRef.current && e.deltaY !== 0) {
-                tabsContainerRef.current.scrollLeft += e.deltaY;
-              }
-            }}
-            className="flex-1 flex items-center gap-1.5 p-1.5 px-10 bg-white rounded-2xl border border-slate-200 overflow-x-auto text-xs scroll-smooth shadow-xs"
-            style={{
-              scrollbarWidth: 'none',
-              msOverflowStyle: 'none'
-            }}
-          >
-            {REPORT_TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isSelected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  data-active={isSelected ? "true" : undefined}
-                  onClick={() => {
-                    soundService.playBeepSound();
-                    setActiveTab(tab.id);
-                  }}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold transition whitespace-nowrap cursor-pointer shrink-0 select-none ${
-                    isSelected
-                      ? 'bg-emerald-600 text-white shadow-xs font-bold ring-1 ring-emerald-500'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Scroll Right Button */}
-          <button
-            type="button"
-            onClick={() => scrollTabs(250)}
-            className="flex absolute right-1 z-10 w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 hover:text-emerald-600 items-center justify-center shadow-md transition active:scale-95 cursor-pointer"
-            title="Scroll right"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* 1-PAGE CONSOLIDATED REPORT (ACTIVE BY DEFAULT) OR EXECUTIVE OVERVIEW TAB */}
-      {/* ========================================================================= */}
-      {(reportViewMode === 'one-page' || activeTab === 'overview') && (
+      {deliveryOpen && <DeliveryReport filters={filters} refresh={deliveryRefresh}
+        interval={isLiveMode ? liveRefreshInterval : 0} isKhmer={isKhmer} />}
+      {activeTab === 'overview' && (
         <div className="space-y-5 animate-fade-in">
           
           {/* ======================================================================= */}
@@ -1444,7 +1335,7 @@ export const ManagementReports = () => {
                 <span className="w-5 h-5 rounded-lg bg-amber-500/20 text-amber-700 font-black text-xs flex items-center justify-center border border-amber-500/30">1</span>
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                   <BarChart3 className="w-3.5 h-3.5 text-amber-700" />
-                  <span>{isKhmer ? 'សូចនាករហិរញ្ញវត្ថុចម្បង (Executive Financial KPIs)' : 'Executive Financial KPI Matrix'}</span>
+                  <span>{isKhmer ? 'សូចនាករហិរញ្ញវត្ថុចម្បង (Executive Financial KPIs)' : 'Sales summary'}</span>
                 </h3>
               </div>
               <span className="text-[10px] text-slate-500 font-mono">
@@ -1452,7 +1343,7 @@ export const ManagementReports = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 min-[1600px]:grid-cols-6 gap-3">
               {/* 1. Gross Sales */}
               <div className="p-3.5 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-1 hover:border-amber-500/40 transition">
                 <div className="flex items-center justify-between">
@@ -1466,7 +1357,7 @@ export const ManagementReports = () => {
                 </p>
                 <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
                   <span className="truncate">៛{Math.round(grossSales * 4100).toLocaleString()}</span>
-                  <span className="text-[9px] text-slate-400">{isKhmer ? 'មុនកាត់' : 'Pre-cut'}</span>
+                  <span className="text-[9px] text-slate-400">{isKhmer ? 'មុនកាត់' : 'Before discounts'}</span>
                 </div>
               </div>
 
@@ -1534,7 +1425,7 @@ export const ManagementReports = () => {
                 <p className="text-xl font-black text-slate-900 font-mono">
                   ${totalGrossProfit.toFixed(2)}
                 </p>
-                <div className="flex items-center justify-between text-[10px] text-purple-300 font-mono">
+                <div className="flex items-center justify-between text-[10px] text-purple-700 font-mono">
                   <span className="truncate">៛{Math.round(totalGrossProfit * 4100).toLocaleString()}</span>
                   <span className="text-[9px] text-slate-500">{(100 - overallCogsPercentage).toFixed(1)}%</span>
                 </div>
@@ -1702,11 +1593,11 @@ export const ManagementReports = () => {
 
                   <div className="p-2.5 rounded-xl bg-purple-50 border border-purple-900/50 flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-black text-purple-300 block">{isKhmer ? 'ប្រាក់ចំណេញប្រតិបត្តិការដុល' : 'Gross Operating Profit'}</span>
+                      <span className="text-xs font-black text-purple-800 block">{isKhmer ? 'ប្រាក់ចំណេញប្រតិបត្តិការដុល' : 'Gross Operating Profit'}</span>
                       <span className="text-[9px] text-slate-500">{isKhmer ? 'ចំណូលសុទ្ធ - ថ្លៃដើម COGS' : 'Net Revenue - Raw COGS'}</span>
                     </div>
                     <div className="text-right">
-                      <span className="text-base font-black font-mono text-purple-300">${totalGrossProfit.toFixed(2)}</span>
+                      <span className="text-base font-black font-mono text-purple-800">${totalGrossProfit.toFixed(2)}</span>
                       <span className="text-[10px] text-purple-700 font-mono block">Margin: {(100 - overallCogsPercentage).toFixed(1)}%</span>
                     </div>
                   </div>
@@ -1730,7 +1621,6 @@ export const ManagementReports = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setReportViewMode('tabbed');
                   setActiveTab('peak-hours');
                 }}
                 className="text-[11px] text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 cursor-pointer"
@@ -1816,7 +1706,6 @@ export const ManagementReports = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setReportViewMode('tabbed');
                   setActiveTab('products');
                 }}
                 className="text-[11px] text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 cursor-pointer"
@@ -2245,7 +2134,6 @@ export const ManagementReports = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setReportViewMode('tabbed');
                   setActiveTab('sales');
                 }}
                 className="text-[11px] text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 cursor-pointer"
@@ -2393,7 +2281,6 @@ export const ManagementReports = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setReportViewMode('tabbed');
                   setActiveTab('inventory');
                 }}
                 className="text-[11px] text-amber-700 hover:text-amber-800 font-bold flex items-center gap-1 cursor-pointer"
@@ -2494,10 +2381,10 @@ export const ManagementReports = () => {
       {/* ========================================================================= */}
       {/* REPORT 2: SALES & DAILY ORDERS AUDIT LEDGER */}
       {/* ========================================================================= */}
-      {reportViewMode === 'tabbed' && activeTab === 'sales' && (
+      {activeTab === 'sales' && (
         <div className="space-y-4 animate-fade-in">
           {/* Sales Ledger Breakdown Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
             <div className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200">
               <span className="text-[10px] font-bold text-slate-500 uppercase">{isKhmer ? 'ចំណូលដុល' : 'Gross Sales'}</span>
               <p className="text-xl font-bold font-mono text-slate-900">${grossSales.toFixed(2)}</p>
@@ -2624,7 +2511,7 @@ export const ManagementReports = () => {
       {/* ========================================================================= */}
       {/* REPORT 3: PRODUCT SALES & MENU MIX */}
       {/* ========================================================================= */}
-      {reportViewMode === 'tabbed' && activeTab === 'products' && (
+      {activeTab === 'products' && (
         <div className="space-y-4 animate-fade-in">
           {/* Top Product Leaderboard Podium (Top 3) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2825,10 +2712,10 @@ export const ManagementReports = () => {
       {/* ========================================================================= */}
       {/* REPORT 4: CATEGORY & DEPARTMENT BREAKDOWN */}
       {/* ========================================================================= */}
-      {reportViewMode === 'tabbed' && activeTab === 'categories' && (
+      {activeTab === 'categories' && (
         <div className="space-y-4 animate-fade-in">
           {/* All Category Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
             {categoryStats.map((c, idx) => (
               <div key={idx} className="p-4 rounded-2xl bg-white shadow-xs border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
@@ -2909,7 +2796,7 @@ export const ManagementReports = () => {
       {/* ========================================================================= */}
       {/* REPORT 5: PAYMENT TENDERS & SHIFT CASH RECONCILIATION */}
       {/* ========================================================================= */}
-      {reportViewMode === 'tabbed' && activeTab === 'payments' && (
+      {activeTab === 'payments' && (
         <div className="space-y-4 animate-fade-in">
           {/* Tender Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -3050,7 +2937,7 @@ export const ManagementReports = () => {
       {/* ========================================================================= */}
       {/* REPORT 6: PEAK HOURS & RUSH DEMAND ANALYSIS */}
       {/* ========================================================================= */}
-      {reportViewMode === 'tabbed' && activeTab === 'peak-hours' && (
+      {activeTab === 'peak-hours' && (
         <div className="space-y-4 animate-fade-in">
           {/* Rush Period Insight Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -3150,7 +3037,7 @@ export const ManagementReports = () => {
       {/* ========================================================================= */}
       {/* REPORT 7: COGS, FOOD COST & RECIPE PROFITABILITY */}
       {/* ========================================================================= */}
-      {reportViewMode === 'tabbed' && activeTab === 'cogs' && (
+      {activeTab === 'cogs' && (
         <div className="space-y-4 animate-fade-in">
           {/* Target Benchmark KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -3246,7 +3133,7 @@ export const ManagementReports = () => {
       {/* ========================================================================= */}
       {/* REPORT 8: RAW MATERIALS & INVENTORY DEPLETION */}
       {/* ========================================================================= */}
-      {reportViewMode === 'tabbed' && activeTab === 'inventory' && (
+      {activeTab === 'inventory' && (
         <div className="space-y-4 animate-fade-in">
           {/* Inventory Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -3349,7 +3236,7 @@ export const ManagementReports = () => {
       {/* ========================================================================= */}
       {/* REPORT 9: CASHIER & STAFF PERFORMANCE AUDIT */}
       {/* ========================================================================= */}
-      {reportViewMode === 'tabbed' && activeTab === 'staff' && (
+      {activeTab === 'staff' && (
         <div className="space-y-4 animate-fade-in">
           {/* Top Staff Leaderboard Podium */}
           {staffPerformance.length > 0 && (
@@ -3543,7 +3430,7 @@ export const ManagementReports = () => {
       {/* ========================================================================= */}
       {/* REPORT 10: DISCOUNTS, VOIDS & CUSTOMER LOYALTY AUDIT */}
       {/* ========================================================================= */}
-      {reportViewMode === 'tabbed' && activeTab === 'loyalty-discounts' && (
+      {activeTab === 'loyalty-discounts' && (
         <div className="space-y-4 animate-fade-in">
           {/* Top KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -3637,7 +3524,7 @@ export const ManagementReports = () => {
       {/* ========================================================================= */}
       {/* EXPORT & PRINT CENTER */}
       {/* ========================================================================= */}
-      {reportViewMode === 'tabbed' && activeTab === 'export' && (
+      {activeTab === 'export' && (
         <div className="space-y-4 animate-fade-in">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-5 rounded-2xl bg-white shadow-xs border border-emerald-900/40 space-y-3">
@@ -3687,7 +3574,7 @@ export const ManagementReports = () => {
                 className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-black text-xs flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <Eye className="w-4 h-4 text-amber-700" />
-                <span>{isKhmer ? 'មើលមុន & បោះពុម្ព (A4)' : 'Preview & Print 1-Page'}</span>
+                <span>{isKhmer ? 'មើលមុន & បោះពុម្ព (A4)' : 'Preview & Print'}</span>
               </button>
             </div>
           </div>
@@ -4031,15 +3918,7 @@ export const ManagementReports = () => {
         </div>
       </div>
 
-      {/* Create User Modal */}
-      <CreateUserModal
-        isOpen={isCreateUserOpen}
-        onClose={() => setIsCreateUserOpen(false)}
-        onUserCreated={() => {
-          loadReport();
-          showToast(isKhmer ? 'បានបង្កើតគណនី និងភ្ជាប់ទៅរបាយការណ៍!' : 'User created & synced with reports!', 'success');
-        }}
-      />
+
 
       {/* Strict CSS for 1-Page A4 Printing */}
       <style>{`
@@ -4072,6 +3951,7 @@ export const ManagementReports = () => {
           }
         }
       `}</style>
+      </div>
     </div>
   );
 };

@@ -1,34 +1,49 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { 
   X, 
   Printer, 
   CheckCircle, 
-  Coffee, 
-  Share2, 
+
   Sparkles, 
-  Receipt, 
-  Flame, 
-  Snowflake, 
-  CheckCircle2, 
+
   Utensils,
   Tag
 } from 'lucide-react';
 import { StoreLogo } from '../common/StoreLogo';
 
+const hasValue = value => value !== undefined && value !== null && value !== '';
+
 export const ReceiptModal = () => {
-  const { receiptModalOrder, setReceiptModalOrder, receiptModalView, setReceiptModalView, storeInfo, products = [] } = useApp();
+  const { receiptModalOrder: order, setReceiptModalOrder, receiptModalView, setReceiptModalView, storeInfo, products = [] } = useApp();
   const { isKhmer, formatKHR } = useLanguage();
-  const [activeView, setActiveView] = useState(receiptModalView || 'customer'); // 'customer' | 'barista' | 'label'
+  const activeView = receiptModalView || 'customer';
+  const setActiveView = setReceiptModalView;
+  if (!order) return null;
 
-  React.useEffect(() => {
-    if (receiptModalView) {
-      setActiveView(receiptModalView);
-    }
-  }, [receiptModalView]);
-
-  if (!receiptModalOrder) return null;
+  const receiptModalOrder = {
+    ...order,
+    orderNumber: String(order.orderNumber ?? order.id ?? '—').replace(/^#/, ''),
+    items: (order.items || []).filter(Boolean).map(item => {
+      const quantity = Number(item.quantity ?? 1);
+      const unitPrice = item.unitPrice ?? item.price;
+      return {
+        ...item, quantity, unitPrice,
+        productName: item.productName || item.name || products.find(p => p.id === item.productId)?.name || '—',
+        productNameKm: item.productNameKm || item.nameKm,
+        subtotal: item.subtotal ?? item.total ?? (hasValue(unitPrice) ? Number(unitPrice) * quantity : null)
+      };
+    })
+  };
+  const type = order.orderType || order.fulfillmentType;
+  const orderType = ({
+    DINE_IN: isKhmer ? 'ញ៉ាំនៅហាង' : 'Dine-in',
+    TAKEAWAY: isKhmer ? 'ខ្ចប់ទៅក្រៅ' : 'Takeaway',
+    DELIVERY: isKhmer ? 'ដឹកជញ្ជូន' : 'Delivery'
+  })[type] || type || '—';
+  const currency = amount => hasValue(amount) && Number.isFinite(Number(amount))
+    ? '$' + Number(amount).toFixed(2) : '—';
 
   const handlePrint = () => {
     window.print();
@@ -39,7 +54,8 @@ export const ReceiptModal = () => {
     if (setReceiptModalView) setReceiptModalView('customer');
   };
 
-  const formattedDate = new Date(receiptModalOrder.createdAt || Date.now()).toLocaleString(isKhmer ? 'km-KH' : [], {
+  const date = new Date(order.createdAt ?? NaN);
+  const formattedDate = Number.isNaN(date.getTime()) ? '—' : date.toLocaleString(isKhmer ? 'km-KH' : [], {
     dateStyle: 'medium',
     timeStyle: 'short'
   });
@@ -52,23 +68,23 @@ export const ReceiptModal = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
+    <div role="dialog" aria-modal="true" aria-label={isKhmer ? 'វិក្កយបត្រ' : 'Order details'} onKeyDown={event => { if (event.key === 'Escape') handleClose(); }} className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
       <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Modal Top Bar */}
-        <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
+        <div className="p-3 flex-wrap gap-2 shrink-0 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider">
             <CheckCircle className="w-4 h-4" />
             <span>{isKhmer ? `វិក្កយបត្រ #${receiptModalOrder.orderNumber}` : `Order #${receiptModalOrder.orderNumber}`}</span>
           </div>
 
           {/* View Switcher: Customer Receipt vs Barista Station Ticket vs Cup Sticker Labels */}
-          <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200 text-xs">
+          <div className="max-sm:order-last max-sm:w-full justify-center flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200 text-xs">
             <button
               type="button"
               onClick={() => setActiveView('customer')}
               className={`px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
                 activeView === 'customer'
-                  ? 'bg-amber-600 text-slate-900 shadow-sm'
+                  ? 'bg-emerald-700 text-white shadow-sm'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -79,7 +95,7 @@ export const ReceiptModal = () => {
               onClick={() => setActiveView('barista')}
               className={`px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1 cursor-pointer ${
                 activeView === 'barista'
-                  ? 'bg-amber-600 text-slate-900 shadow-sm'
+                  ? 'bg-emerald-700 text-white shadow-sm'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -91,7 +107,7 @@ export const ReceiptModal = () => {
               onClick={() => setActiveView('label')}
               className={`px-2.5 py-1 rounded-lg font-bold transition flex items-center gap-1 cursor-pointer ${
                 activeView === 'label'
-                  ? 'bg-amber-600 text-slate-900 shadow-sm'
+                  ? 'bg-emerald-700 text-white shadow-sm'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -101,6 +117,7 @@ export const ReceiptModal = () => {
           </div>
 
           <button
+            autoFocus aria-label={isKhmer ? 'បិទវិក្កយបត្រ' : 'Close receipt'}
             onClick={handleClose}
             className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer"
           >
@@ -109,12 +126,12 @@ export const ReceiptModal = () => {
         </div>
 
         {/* Paper Layout Body */}
-        <div className="p-6 overflow-y-auto flex-1 bg-slate-50/80 flex items-center justify-center">
+        <div className="p-2 sm:p-6 overflow-y-auto flex-1 bg-slate-50/80 flex items-start justify-center">
           {activeView === 'customer' ? (
             /* VIEW 1: CUSTOMER THERMAL RECEIPT */
             <div
               id="printable-receipt"
-              className="bg-slate-100 text-slate-900 p-6 rounded-2xl shadow-2xl font-mono text-xs border border-slate-300 relative w-full max-w-sm"
+              className="bg-slate-100 text-slate-900 p-3 sm:p-6 rounded-2xl shadow-2xl font-mono text-xs border border-slate-300 relative w-full max-w-sm"
             >
               {/* Cafe Logo Header */}
               <div className="text-center pb-4 border-b border-dashed border-slate-400 space-y-1">
@@ -122,8 +139,8 @@ export const ReceiptModal = () => {
                   <StoreLogo size="receipt" variant="monochrome" />
                 </div>
                 <h2 className="font-extrabold text-base tracking-widest uppercase">{storeInfo?.name || 'Aroma Roasters'}</h2>
-                <p className="text-[10px] text-slate-600">{storeInfo?.address || '742 Artisan Ave, Bean District'}</p>
-                <p className="text-[10px] text-slate-600">Tel: {storeInfo?.phone || '+855 23 888 777'}</p>
+                <p className="text-[10px] text-slate-600">{storeInfo?.address}</p>
+                {storeInfo?.phone && <p className="text-[10px] text-slate-600">Tel: {storeInfo.phone}</p>}
               </div>
 
               {/* Order Info */}
@@ -144,10 +161,10 @@ export const ReceiptModal = () => {
                   <span>{isKhmer ? 'កាលបរិច្ឆេទ/ម៉ោង:' : 'Date/Time:'}</span>
                   <span>{formattedDate}</span>
                 </div>
-                <div className="flex justify-between text-slate-600">
+                {hasValue(order.cashierName) && <div className="flex justify-between text-slate-600">
                   <span>{isKhmer ? 'អ្នកឆុង/បេឡា:' : 'Barista:'}</span>
-                  <span>{receiptModalOrder.cashierName || 'Liam Vance'}</span>
-                </div>
+                  <span>{order.cashierName}</span>
+                </div>}
                 <div className="flex justify-between text-slate-600">
                   <span>{isKhmer ? 'អតិថិជន:' : 'Guest:'}</span>
                   <span>{receiptModalOrder.customerName || (isKhmer ? 'ភ្ញៀវទូទៅ' : 'Walk-in')}</span>
@@ -155,9 +172,8 @@ export const ReceiptModal = () => {
                 <div className="flex justify-between text-slate-600">
                   <span>{isKhmer ? 'ប្រភេទ:' : 'Order Type:'}</span>
                   <span className="font-bold uppercase text-slate-900">
-                    {receiptModalOrder.orderType === 'DINE_IN' 
-                      ? (isKhmer ? '🍽️ ញ៉ាំនៅហាង' : '🍽️ Dine In') 
-                      : (isKhmer ? '🥡 ខ្ចប់ទៅក្រៅ' : '🥡 Takeaway')}
+                    {orderType}
+
                   </span>
                 </div>
               </div>
@@ -182,8 +198,8 @@ export const ReceiptModal = () => {
                         <span className="font-bold truncate max-w-[170px]" title={itemDisplayName}>
                           {itemDisplayName}
                         </span>
-                        <span className="text-slate-600">{item.quantity} @ ${item.unitPrice.toFixed(2)}</span>
-                        <span className="font-bold">${item.subtotal.toFixed(2)}</span>
+                        <span className="text-slate-600">{item.quantity} @ {currency(item.unitPrice)}</span>
+                        <span className="font-bold">{currency(item.subtotal)}</span>
                       </div>
 
                       {/* Modifiers line */}
@@ -205,51 +221,51 @@ export const ReceiptModal = () => {
 
               {/* Totals Breakdown */}
               <div className="py-3 border-b border-dashed border-slate-400 space-y-1.5 text-[11px]">
-                <div className="flex justify-between text-slate-600">
+                {hasValue(order.subtotal) && <div className="flex justify-between text-slate-600">
                   <span>{isKhmer ? 'សរុបរង:' : 'Subtotal:'}</span>
-                  <span>${receiptModalOrder.subtotal.toFixed(2)}</span>
-                </div>
+                  <span>{currency(order.subtotal)}</span>
+                </div>}
 
                 {receiptModalOrder.discount > 0 && (
                   <div className="flex justify-between text-rose-700 font-semibold">
                     <span>{isKhmer ? 'បានបញ្ចុះតម្លៃ / ពិន្ទុ:' : 'Discount / Loyalty Applied:'}</span>
-                    <span>-${receiptModalOrder.discount.toFixed(2)}</span>
+                    <span>-{currency(order.discount)}</span>
                   </div>
                 )}
 
-                <div className="flex justify-between text-slate-600">
-                  <span>{isKhmer ? 'ពន្ធអាករ (8%):' : 'Sales Tax (8%):'}</span>
-                  <span>${receiptModalOrder.tax.toFixed(2)}</span>
-                </div>
+                {hasValue(order.tax) && <div className="flex justify-between text-slate-600">
+                  <span>{isKhmer ? 'ពន្ធអាករ:' : 'Sales Tax:'}</span>
+                  <span>{currency(order.tax)}</span>
+                </div>}
 
                 <div className="flex justify-between text-sm font-extrabold pt-1 border-t border-slate-300">
                   <div>
-                    <span>{isKhmer ? 'សរុបត្រូវទូទាត់:' : 'TOTAL PAID:'}</span>
+                    <span>{isKhmer ? 'សរុបត្រូវទូទាត់:' : 'TOTAL:'}</span>
                     <span className="block text-[11px] font-bold text-amber-700">
-                      {formatKHR(receiptModalOrder.total)}
+                      {hasValue(order.total) && formatKHR(Number(order.total))}
                     </span>
                   </div>
-                  <span className="text-base font-black">${receiptModalOrder.total.toFixed(2)}</span>
+                  <span className="text-base font-black">{currency(order.total)}</span>
                 </div>
               </div>
 
               {/* Payment Details */}
-              <div className="py-2.5 border-b border-dashed border-slate-400 text-[10px] space-y-1 text-slate-600">
-                <div className="flex justify-between">
+              {(order.paymentMethod || hasValue(order.amountPaid) || hasValue(order.change)) && <div className="py-2.5 border-b border-dashed border-slate-400 text-[10px] space-y-1 text-slate-600">
+                {hasValue(order.paymentMethod) && <div className="flex justify-between">
                   <span>{isKhmer ? 'វិធីសាស្ត្រទូទាត់:' : 'Payment Method:'}</span>
                   <span className="font-bold uppercase text-slate-900">
                     {getPaymentMethodDisplay(receiptModalOrder.paymentMethod)}
                   </span>
-                </div>
-                <div className="flex justify-between">
+                </div>}
+                {hasValue(order.amountPaid) && <div className="flex justify-between">
                   <span>{isKhmer ? 'ប្រាក់ទទួលបាន:' : 'Amount Tendered:'}</span>
-                  <span>${(receiptModalOrder.amountPaid || receiptModalOrder.total).toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between font-bold text-slate-900">
+                  <span>{currency(order.amountPaid)}</span>
+                </div>}
+                {hasValue(order.change) && <div className="flex justify-between font-bold text-slate-900">
                   <span>{isKhmer ? 'ប្រាក់អាប់:' : 'Change Due:'}</span>
-                  <span>${(receiptModalOrder.change || 0).toFixed(2)}</span>
-                </div>
-              </div>
+                  <span>{currency(order.change)}</span>
+                </div>}
+              </div>}
 
               {/* Customer Loyalty Reward Score Summary */}
               {receiptModalOrder.loyaltyPointsEarned > 0 && (
@@ -305,7 +321,7 @@ export const ReceiptModal = () => {
             </div>
           ) : activeView === 'barista' ? (
             /* VIEW 2: BARISTA STATION KITCHEN TICKET */
-            <div className="bg-amber-50 text-slate-900 p-6 rounded-2xl shadow-2xl font-mono text-xs border-2 border-amber-600 relative w-full max-w-sm">
+            <div className="bg-amber-50 text-slate-900 p-3 sm:p-6 rounded-2xl shadow-2xl font-mono text-xs border-2 border-amber-600 relative w-full max-w-sm">
               <div className="text-center pb-3 border-b-2 border-slate-200 space-y-1">
                 <div className="inline-block px-3 py-1 bg-slate-50 text-amber-400 rounded-lg text-xs font-black uppercase tracking-wider mb-1">
                   {isKhmer ? 'សន្លឹកការងារអ្នកឆុងកាហ្វេ' : 'BARISTA PREPARATION TICKET'}
@@ -318,9 +334,8 @@ export const ReceiptModal = () => {
                 )}
                 <div className="flex items-center justify-center gap-2 text-[11px] font-bold">
                   <span className="px-2 py-0.5 bg-amber-200 rounded border border-amber-400">
-                    {receiptModalOrder.orderType === 'DINE_IN' 
-                      ? (isKhmer ? 'ញ៉ាំនៅហាង' : 'DINE-IN TABLE') 
-                      : (isKhmer ? 'ខ្ចប់ទៅក្រៅ' : 'TAKEAWAY TICKET')}
+                    {orderType}
+
                   </span>
                   <span>•</span>
                   <span>{receiptModalOrder.customerName || (isKhmer ? 'ភ្ញៀវទូទៅ' : 'Walk-in Guest')}</span>
@@ -445,9 +460,8 @@ export const ReceiptModal = () => {
                         {receiptModalOrder.customerName || (isKhmer ? 'ភ្ញៀវទូទៅ' : 'Walk-in')}
                       </span>
                       <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] uppercase">
-                        {receiptModalOrder.orderType === 'DINE_IN' 
-                          ? (isKhmer ? '🍽️ ញ៉ាំនៅហាង' : '🍽️ Dine-In') 
-                          : (isKhmer ? '🥡 ខ្ចប់ទៅក្រៅ' : '🥡 Takeaway')}
+                    {orderType}
+
                       </span>
                     </div>
 

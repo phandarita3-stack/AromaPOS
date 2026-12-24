@@ -1,3 +1,5 @@
+import { CustomerDelivery } from './LiveDeliveryMapModal';
+import { activeDelivery } from '../delivery/Dispatch';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useApp } from '../../context/AppContext';
@@ -182,7 +184,7 @@ export const CustomerAccountModal = ({
   const filteredOrders = userOrders.filter((o) => {
     if (historyFilter === 'DELIVERY' && o.orderType !== 'DELIVERY') return false;
     if (historyFilter === 'PICKUP' && o.orderType !== 'PICKUP') return false;
-    if (historyFilter === 'COMPLETED' && o.status !== 'COMPLETED') return false;
+    if (historyFilter === 'COMPLETED' && (o.orderType === 'DELIVERY' ? o.deliveryStatus !== 'DELIVERED' && o.status !== 'DELIVERED' : o.status !== 'COMPLETED')) return false;
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
@@ -197,10 +199,8 @@ export const CustomerAccountModal = ({
     return true;
   });
 
-  // Active in-transit delivery order (if any)
-  const activeDeliveryOrder = userOrders.find(
-    (o) => o.orderType === 'DELIVERY' && o.status !== 'COMPLETED' && o.status !== 'CANCELLED'
-  );
+  const deliveries = userOrders.filter(o => o.id !== 'ord-6' && activeDelivery(o) &&
+    (o.deliveryStatus || o.status !== 'COMPLETED'));
 
   const detectCarrier = (phone) => {
     const p = (phone || '').replace(/[^0-9]/g, '');
@@ -398,7 +398,7 @@ export const CustomerAccountModal = ({
           >
             <Bike className="w-4 h-4" />
             <span>{isKhmer ? 'ការដឹកជញ្ជូនផ្ទាល់' : 'Live Delivery'}</span>
-            {activeDeliveryOrder && (
+            {deliveries.length > 0 && (
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping absolute -top-0.5 right-0" />
             )}
           </button>
@@ -496,7 +496,7 @@ export const CustomerAccountModal = ({
                 <div className="space-y-3">
                   {filteredOrders.map((order) => {
                     const isDelivery = order.orderType === 'DELIVERY';
-                    const isCompleted = order.status === 'COMPLETED' || order.status === 'DELIVERED';
+                    const isCompleted = isDelivery ? [order.deliveryStatus, order.status].includes('DELIVERED') : order.status === 'COMPLETED';
                     const dateFormatted = order.createdAt 
                       ? new Date(order.createdAt).toLocaleString('en-US', {
                           month: 'short',
@@ -537,7 +537,7 @@ export const CustomerAccountModal = ({
                               : 'bg-amber-50 text-amber-800 border-amber-200 animate-pulse'
                           }`}>
                             <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                            <span>{order.status || 'IN_PREPARATION'}</span>
+                            <span>{order.deliveryStatus || order.status || 'IN_PREPARATION'}</span>
                           </span>
                         </div>
 
@@ -611,7 +611,7 @@ export const CustomerAccountModal = ({
                             )}
 
                             {/* Mark Got Product Confirmation */}
-                            {!isCompleted && (
+                            {!isDelivery && !isCompleted && (
                               <button
                                 type="button"
                                 onClick={() => handleMarkOrderReceived(order)}
@@ -650,80 +650,10 @@ export const CustomerAccountModal = ({
              ========================================================================= */}
           {activeTab === 'DELIVERY' && (
             <div className="space-y-4">
-              {activeDeliveryOrder ? (
-                <div className="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-4 shadow-xs">
-                  {/* Status Indicator */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-                      <span className="font-bold text-sm text-emerald-700">
-                        {isKhmer ? 'អ្នកដឹកជញ្ជូនកំពុងធ្វើដំណើរលើផ្លូវ' : 'Courier In Transit (Live Radar)'}
-                      </span>
-                    </div>
-                    <span className="font-mono text-xs font-black text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                      {cleanOrderNum(activeDeliveryOrder.orderNumber || activeDeliveryOrder.id)}
-                    </span>
-                  </div>
-
-                  {/* Destination & Rider Snapshot */}
-                  <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5 text-xs shadow-xs">
-                    <div className="flex items-start gap-2 text-slate-700">
-                      <MapPin className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                      <div>
-                        <span className="text-[10px] text-slate-400 uppercase font-bold block">Delivery Destination</span>
-                        <span className="font-bold text-slate-900 text-sm">
-                          {activeDeliveryOrder.deliveryAddress || customerUser.address || 'Phnom Penh'}
-                        </span>
-                        <div className="text-slate-500 mt-0.5">
-                          Recipient: {activeDeliveryOrder.customerName || customerUser.name} ({activeDeliveryOrder.customerPhone || customerUser.phone})
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-slate-700">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold border border-emerald-100">
-                          🛵
-                        </div>
-                        <div>
-                          <span className="font-bold text-slate-900 block">Kosal Vorn (Aroma Express Fleet)</span>
-                          <span className="text-[10px] text-slate-500 font-mono">Honda Wave 125i • Thermal Bag (65°C)</span>
-                        </div>
-                      </div>
-                      <a 
-                        href="tel:+85523999881"
-                        className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition"
-                      >
-                        <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Call Dispatch</span>
-                      </a>
-                    </div>
-                  </div>
-
-                  {/* Direct Launch Interactive Fullscreen Map */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        if (onOpenLiveDeliveryMap) onOpenLiveDeliveryMap(activeDeliveryOrder);
-                      }}
-                      className="py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-xs cursor-pointer"
-                    >
-                      <Navigation className="w-4 h-4 text-emerald-600" />
-                      <span>{isKhmer ? 'មើលផ្លូវដឹកជញ្ជូន' : 'Track Delivery Route'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleMarkOrderReceived(activeDeliveryOrder)}
-                      className="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-md cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
-                      <span>{isKhmer ? '✅ ខ្ញុំបានទទួលកាហ្វេរួចរាល់' : '✅ I Received My Coffee'}</span>
-                    </button>
-                  </div>
-                </div>
+              {deliveries.length > 0 ? (
+                deliveries.map(order => <div key={order.id} className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <CustomerDelivery order={order} />
+                </div>)
               ) : (
                 <div className="py-14 px-4 text-center space-y-3 bg-slate-50 rounded-3xl border border-slate-200">
                   <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 text-slate-400 flex items-center justify-center mx-auto shadow-xs">

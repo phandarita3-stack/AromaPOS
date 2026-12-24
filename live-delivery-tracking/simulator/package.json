@@ -1,0 +1,10 @@
+{
+  "name": "live-delivery-driver-simulator",
+  "version": "1.0.0",
+  "description": "Simulates a delivery driver moving along a real Phnom Penh route without a phone",
+  "type": "module",
+  "scripts": {
+    "start": "node simulate-driver.js",
+    "fast": "node simulate-driver.js --fast"
+  }
+}

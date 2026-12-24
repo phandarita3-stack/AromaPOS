@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useApp } from '../../context/AppContext';
 import { soundService } from '../../services/soundService';
@@ -48,6 +48,7 @@ export const EcommerceCheckoutModal = ({
 
   // Modal Flow Stages: 'PAYMENT' -> 'PROCESSING' -> 'SUCCESS'
   const [flowState, setFlowState] = useState('PAYMENT');
+  const submitting = useRef(false);
   const [processingStep, setProcessingStep] = useState(1);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
 
@@ -61,6 +62,7 @@ export const EcommerceCheckoutModal = ({
   // Reset or initialize on open
   useEffect(() => {
     if (isOpen) {
+      submitting.current = false;
       setFlowState('PAYMENT');
       setProcessingStep(1);
       setConfirmedOrder(null);
@@ -120,7 +122,7 @@ export const EcommerceCheckoutModal = ({
         if (isCancelled) return;
         try {
           const res = await api.checkBakongPayment(khqrData.md5);
-          if (res && res.paid) {
+          if (!isCancelled && res && res.paid) {
             clearInterval(pollTimer);
             completeOrderInstantly('BAKONG_AUTO_CHECK');
           }
@@ -153,7 +155,10 @@ export const EcommerceCheckoutModal = ({
   };
 
   // Instant order completion without manual confirmation steps for scan
-  const completeOrderInstantly = (verificationSource = 'AUTO') => {
+  const completeOrderInstantly = async (verificationSource = 'AUTO') => {
+    if (submitting.current) return;
+    submitting.current = true;
+    setFlowState('PROCESSING');
     const orderNumber = `ORD-ONL-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const newOrderPayload = {
@@ -201,25 +206,40 @@ export const EcommerceCheckoutModal = ({
       notes: `Online Store (${orderData.orderType === 'DELIVERY' ? 'Standard Phnom Penh Delivery (20-30m)' : 'Store Pickup'}) [Verified: ${verificationSource}]`
     };
 
-    setConfirmedOrder(newOrderPayload);
-    setFlowState('SUCCESS');
-
-    // Celebrate with Ka-Ching chime & Confetti
     try {
-      soundService.playKaChing();
-      soundService.playKhmerPaymentSuccessSound({ paymentMethod: 'KHQR', amount: orderData.grandTotal, currency: 'USD' });
-      confetti({
-        particleCount: 75,
-        spread: 85,
-        origin: { y: 0.6 },
-        colors: ['#D97706', '#10B981', '#F59E0B', '#3B82F6']
-      });
-    } catch (e) { }
+      const confirmedOrderResult = await onOrderPlaced(newOrderPayload);
+      console.log('✅ Order placement result:', confirmedOrderResult);
+      setConfirmedOrder(confirmedOrderResult);
 
-    // Immediately clear the cart and register the order
-    if (onOrderPlaced) {
-      onOrderPlaced(newOrderPayload);
+      // Celebrate with Ka-Ching chime & Confetti
+      try {
+        soundService.playKaChing();
+        soundService.playKhmerPaymentSuccessSound({ paymentMethod: 'KHQR', amount: orderData.grandTotal, currency: 'USD' });
+        confetti({
+          particleCount: 75,
+          spread: 85,
+          origin: { y: 0.6 },
+          colors: ['#D97706', '#10B981', '#F59E0B', '#3B82F6']
+        });
+      } catch (e) { }
+
+      // Auto-open invoice modal if callback provided (parent will close this modal)
+      if (onOpenInvoiceModal && confirmedOrderResult) {
+        setTimeout(() => {
+          onClose();
+          onOpenInvoiceModal(confirmedOrderResult);
+        }, 800);
+        return;
+      }
+
+      // Otherwise show success screen in this modal
+      setFlowState('SUCCESS');
+    } catch (error) {
+      console.error('❌ Order placement failed:', error);
+      setFlowState('UNCONFIRMED');
+      return;
     }
+
   };
 
   const handleDownloadInvoice = () => {
@@ -286,6 +306,11 @@ export const EcommerceCheckoutModal = ({
         {/* =========================================================================
             STAGE 1: PAYMENT METHOD SELECTION & BAKONG KHQR SCANNING
            ========================================================================= */}
+        {flowState === 'PROCESSING' && <p role="status" className="p-6">{isKhmer ? 'កំពុងបញ្ជាក់ការកម្ម៉ង់…' : 'Confirming order…'}</p>}
+        {flowState === 'UNCONFIRMED' && <p role="alert" className="p-6 text-rose-800">
+          {isKhmer ? 'មិនអាចបញ្ជាក់ការកម្ម៉ង់បានទេ។ សូមទាក់ទងហាងមុននឹងបង់ប្រាក់ម្ដងទៀត។' :
+            'Order confirmation unavailable. Check with the store before placing the order or paying again.'}
+        </p>}
         {flowState === 'PAYMENT' && (
           <>
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-slate-800 bg-white">
@@ -347,8 +372,8 @@ export const EcommerceCheckoutModal = ({
                     type="button"
                     onClick={() => setPaymentMethod('KHQR')}
                     className={`p-3 rounded-2xl border flex items-center gap-3 transition cursor-pointer text-left ${paymentMethod === 'KHQR'
-                        ? 'bg-rose-50 border-2 border-rose-500 text-rose-800 shadow-sm'
-                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                      ? 'bg-rose-50 border-2 border-rose-500 text-rose-800 shadow-sm'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                       }`}
                   >
                     <div className="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
@@ -364,8 +389,8 @@ export const EcommerceCheckoutModal = ({
                     type="button"
                     onClick={() => setPaymentMethod('COD')}
                     className={`p-3 rounded-2xl border flex items-center gap-3 transition cursor-pointer text-left ${paymentMethod === 'COD'
-                        ? 'bg-emerald-50 border-2 border-emerald-600 text-emerald-800 shadow-sm'
-                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                      ? 'bg-emerald-50 border-2 border-emerald-600 text-emerald-800 shadow-sm'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                       }`}
                   >
                     <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">

@@ -1,3 +1,5 @@
+import { activeDelivery, canDispatch, Dispatch } from '../delivery/Dispatch';
+import { initialSalesPeriod } from '../../utils/dashboardFilters';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -47,6 +49,7 @@ export const OrderHistory = () => {
     isAdmin,
     setActiveTab
   } = useApp();
+  const [dispatchOrder, setDispatchOrder] = useState(null);
   const { isKhmer, formatKHR } = useLanguage();
 
   // Strict Cashier Restriction: Cashiers can only view orders created by their own account
@@ -68,12 +71,20 @@ export const OrderHistory = () => {
   }, []);
 
   // Search & Filter States
+  const [showFilters, setShowFilters] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [methodFilter, setMethodFilter] = useState('ALL');
-  const [dateFilter, setDateFilter] = useState('ALL'); // ALL, TODAY, YESTERDAY, THIS_WEEK, THIS_MONTH, CUSTOM
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
-  const [typeFilter, setTypeFilter] = useState('ALL'); // ALL, DINE_IN, TAKEAWAY
+  const [initialPeriod] = useState(initialSalesPeriod);
+  const [dateFilter, setDateFilter] = useState(
+    ['week', 'month'].includes(initialPeriod.datePreset) ? 'CUSTOM' : initialPeriod.datePreset.toUpperCase()
+  );
+  const [customStartDate, setCustomStartDate] = useState(initialPeriod.startDate);
+  const [customEndDate, setCustomEndDate] = useState(initialPeriod.endDate);
+  const [typeFilter, setTypeFilter] = useState(() => {
+    const feed = new URLSearchParams(window.location.search).get('feed');
+    return ['pos', 'online', 'delivery'].includes(feed) ? feed.toUpperCase() : 'ALL';
+  });
   const [statusFilter, setStatusFilter] = useState('ALL'); // ALL, COMPLETED, REFUNDED
   const [cashierFilter, setCashierFilter] = useState(() => (isRestrictedCashier ? (user?.name || 'ALL') : 'ALL'));
 
@@ -125,8 +136,10 @@ export const OrderHistory = () => {
   const filteredOrders = useMemo(() => {
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const yesterdayStart = todayStart - 86400000;
-    const weekStart = todayStart - 6 * 86400000;
+    const localDay = offset => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset).getTime();
+    const yesterdayStart = localDay(-1);
+    const tomorrowStart = localDay(1);
+    const weekStart = localDay(-((now.getDay() + 6) % 7));
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
 
     return orders.filter((o) => {
@@ -146,11 +159,11 @@ export const OrderHistory = () => {
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
         !q ||
-        o.orderNumber?.toLowerCase().includes(q) ||
+        String(o.orderNumber ?? o.id).toLowerCase().includes(q.replace(/^#/, '')) ||
         (o.customerName && o.customerName.toLowerCase().includes(q)) ||
         (o.customerPhone && o.customerPhone.includes(q)) ||
         (o.cashierName && o.cashierName.toLowerCase().includes(q)) ||
-        (o.items && o.items.some(i => i.productName?.toLowerCase().includes(q)));
+        (o.items && o.items.some(i => (i.productName || i.name || '').toLowerCase().includes(q)));
 
       if (!matchesSearch) return false;
 
@@ -168,7 +181,11 @@ export const OrderHistory = () => {
       // 4. Type match
       if (typeFilter !== 'ALL') {
         if (typeFilter === 'ONLINE') {
-          if (o.channel !== 'ONLINE_ECOMMERCE' && o.orderType !== 'DELIVERY' && o.orderType !== 'PICKUP') return false;
+          if (o.channel !== 'ONLINE_ECOMMERCE') return false;
+        } else if (typeFilter === 'POS') {
+          if (o.channel === 'ONLINE_ECOMMERCE') return false;
+        } else if (typeFilter === 'DELIVERY') {
+          if (o.orderType !== 'DELIVERY' && o.fulfillmentType !== 'DELIVERY') return false;
         } else if (o.orderType !== typeFilter) {
           return false;
         }
@@ -178,7 +195,9 @@ export const OrderHistory = () => {
       if (statusFilter !== 'ALL' && (o.status || 'COMPLETED') !== statusFilter) return false;
 
       // 6. Date match
-      const orderTime = new Date(o.createdAt || Date.now()).getTime();
+      const orderTime = new Date(o.createdAt).getTime();
+      if (dateFilter !== 'ALL' && !Number.isFinite(orderTime)) return false;
+      if (dateFilter !== 'ALL' && dateFilter !== 'CUSTOM' && orderTime >= tomorrowStart) return false;
       if (dateFilter === 'TODAY') {
         if (orderTime < todayStart) return false;
       } else if (dateFilter === 'YESTERDAY') {
@@ -188,8 +207,8 @@ export const OrderHistory = () => {
       } else if (dateFilter === 'THIS_MONTH') {
         if (orderTime < monthStart) return false;
       } else if (dateFilter === 'CUSTOM') {
-        if (customStartDate && orderTime < new Date(customStartDate).getTime()) return false;
-        if (customEndDate && orderTime >= new Date(customEndDate).getTime() + 86400000) return false;
+        if (customStartDate && orderTime < new Date(customStartDate + 'T00:00:00').getTime()) return false;
+        if (customEndDate && orderTime > new Date(customEndDate + 'T23:59:59.999').getTime()) return false;
       }
 
       return true;
@@ -292,12 +311,12 @@ export const OrderHistory = () => {
       `"${o.customerName || 'Walk-in Guest'}"`,
       `"${o.customerPhone || ''}"`,
       `"${o.orderType || 'DINE_IN'}"`,
-      `"${(o.items || []).map((i) => `${i.quantity}x ${i.productName}`).join('; ')}"`,
+      `"${(o.items || []).map((i) => `${i.quantity ?? 1}x ${i.productName || i.name || ''}`).join('; ')}"`,
       `"${o.paymentMethod || 'CASH'}"`,
-      (o.subtotal || 0).toFixed(2),
-      (o.discount || 0).toFixed(2),
-      (o.tax || 0).toFixed(2),
-      (o.total || 0).toFixed(2),
+      (Number(o.subtotal) || 0).toFixed(2),
+      (Number(o.discount) || 0).toFixed(2),
+      (Number(o.tax) || 0).toFixed(2),
+      (Number(o.total) || 0).toFixed(2),
       Math.round((o.total || 0) * 4100),
       `"${o.cashierName || 'Staff'}"`,
       `"${o.status || 'COMPLETED'}"`
@@ -326,7 +345,7 @@ export const OrderHistory = () => {
 
     const wb = XLSX.utils.book_new();
     const generatedAt = new Date().toLocaleString('en-GB');
-    const totalRev = filteredOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+    const totalRev = filteredOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
     const totalSub = filteredOrders.reduce((sum, o) => sum + (o.subtotal || o.total || 0), 0);
     const totalDisc = filteredOrders.reduce((sum, o) => sum + (o.discount || 0), 0);
     const totalTx = filteredOrders.reduce((sum, o) => sum + (o.tax || 0), 0);
@@ -359,7 +378,7 @@ export const OrderHistory = () => {
       const discount = o.discount || 0;
       const tax = o.tax || 0;
       const total = o.total || 0;
-      const itemsStr = (o.items || []).map((i) => `${i.quantity}× ${i.productName}`).join('; ');
+      const itemsStr = (o.items || []).map((i) => `${i.quantity ?? 1}× ${i.productName || i.name || ''}`).join('; ');
 
       sheetRows.push([
         o.orderNumber || o.id,
@@ -461,24 +480,24 @@ export const OrderHistory = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 bg-slate-50 text-slate-800 font-sans">
+    <div className="flex-1 overflow-y-auto p-3 md:p-7 space-y-5 bg-slate-50 text-slate-800 font-sans">
       {/* Page Title & Quick Actions */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2.5">
             <Receipt className="w-6 h-6 text-emerald-600" />
-            <span>{isKhmer ? 'ប្រវត្តិការលក់ & បញ្ជីប្រតិបត្តិការ' : 'Order Transactions & Ledger'}</span>
+            <span>{isKhmer ? 'ប្រវត្តិការលក់ & បញ្ជីប្រតិបត្តិការ' : 'Orders'}</span>
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             {isKhmer 
               ? 'ត្រួតពិនិត្យប្រតិបត្តិការលក់ទាំងអស់ បោះពុម្ពវិក្កយបត្រឡើងវិញ និងបង្វិលសង'
-              : 'Comprehensive ledger of completed tickets, refunds, and live audit reprints'}
+              : 'Find an order, reprint a receipt or issue a refund.'}
           </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={exportToExcel}
@@ -528,7 +547,11 @@ export const OrderHistory = () => {
       )}
 
       {/* Top Key Metrics Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <button className="lg:hidden rounded-xl border border-slate-200 py-2 px-3 text-sm font-semibold bg-white"
+        aria-expanded={showSummary} aria-controls="section-summary" onClick={() => setShowSummary(!showSummary)}>
+        {showSummary ? (isKhmer ? 'លាក់សង្ខេប' : 'Hide summary') : (isKhmer ? 'បង្ហាញសង្ខេប' : 'Show summary')}
+      </button>
+      <div id="section-summary" className={`${showSummary ? 'grid' : 'hidden'} lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4`}>
         {/* Total Revenue */}
         <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
@@ -611,7 +634,7 @@ export const OrderHistory = () => {
           <div className="flex-1 max-w-lg">
             <div className="flex items-center gap-1.5 mb-1.5 text-slate-700 text-xs font-bold">
               <Search className="w-3.5 h-3.5 text-amber-500" />
-              <span>{isKhmer ? 'ស្វែងរកវិក្កយបត្រ (Quick Search):' : 'Search Tickets & Customers:'}</span>
+              <span>{isKhmer ? 'ស្វែងរកវិក្កយបត្រ (Quick Search):' : 'Search orders'}</span>
             </div>
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -619,7 +642,7 @@ export const OrderHistory = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isKhmer ? 'ស្វែងរកលេខវិក្កយបត្រ (ឧ. #ORD-1036), អតិថិជន, ទំនិញ, បេឡាករ...' : 'Search ticket # (e.g. #ORD-1036), customer, items, cashier...'}
+                placeholder={isKhmer ? 'ស្វែងរកលេខវិក្កយបត្រ (ឧ. #ORD-1036), អតិថិជន, ទំនិញ, បេឡាករ...' : 'Order #, customer, item or cashier'}
                 className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:bg-white rounded-xl py-2 pl-10 pr-8 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none transition shadow-xs"
               />
               {searchQuery && (
@@ -652,6 +675,7 @@ export const OrderHistory = () => {
                 <button
                   key={d.id}
                   type="button"
+                  aria-pressed={dateFilter === d.id}
                   onClick={() => setDateFilter(d.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                     dateFilter === d.id
@@ -700,7 +724,11 @@ export const OrderHistory = () => {
         )}
 
         {/* Row 2: Secondary Filter Deck with Explicit Labels for Payment, Type, Status & Cashier */}
-        <div className="pt-3 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <button className="lg:hidden text-sm font-semibold py-2" aria-expanded={showFilters}
+          aria-controls="order-filters" onClick={() => setShowFilters(!showFilters)}>
+          {showFilters ? (isKhmer ? 'លាក់តម្រង' : 'Hide filters') : (isKhmer ? 'តម្រងបន្ថែម' : 'More filters')}
+        </button>
+        <div id="order-filters" className={`pt-3 border-t border-slate-200/80 ${showFilters ? 'grid' : 'hidden'} lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs`}>
           {/* 1. Payment Method Filter with Label */}
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5 text-slate-700 font-bold">
@@ -741,11 +769,14 @@ export const OrderHistory = () => {
                 { id: 'ALL', label: 'All' },
                 { id: 'DINE_IN', label: '🍽️ Dine-In' },
                 { id: 'TAKEAWAY', label: '🥡 Takeaway' },
-                { id: 'ONLINE', label: '🌐 Online Store' }
+                { id: 'POS', label: 'POS' },
+                { id: 'ONLINE', label: isKhmer ? 'អនឡាញ' : 'Online' },
+                { id: 'DELIVERY', label: isKhmer ? 'ដឹកជញ្ជូន' : 'Delivery' }
               ].map((t) => (
                 <button
                   key={t.id}
                   type="button"
+                  aria-pressed={typeFilter === t.id}
                   onClick={() => setTypeFilter(t.id)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                     typeFilter === t.id
@@ -892,6 +923,7 @@ export const OrderHistory = () => {
 
       {/* Main Transactions Table */}
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+        <p className="lg:hidden p-3 text-xs text-slate-600">{isKhmer ? 'ចុចលើការកម្ម៉ង់ដើម្បីមើល។ អូសទៅឆ្វេងសម្រាប់សកម្មភាព។' : 'Tap an order to view details. Swipe left for actions.'}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 uppercase tracking-wider text-[11px] text-slate-600 font-semibold select-none">
@@ -956,7 +988,10 @@ export const OrderHistory = () => {
                       {/* Ticket Number */}
                       <td className="py-3.5 px-4 font-mono font-bold text-emerald-700 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
-                          <span>{order.orderNumber}</span>
+                          <button type="button" className="underline underline-offset-4 py-1" onClick={event => {
+                            event.stopPropagation();
+                            setSelectedOrder(order);
+                          }}>{order.orderNumber || order.id}</button>
                         </div>
                         <span className="text-[10px] text-slate-400 font-sans block mt-0.5">
                           by {order.cashierName?.split(' ')[0] || 'Staff'}
@@ -1000,13 +1035,14 @@ export const OrderHistory = () => {
                       <td className="py-3.5 px-4 max-w-xs">
                         <div className="flex flex-col gap-1">
                           {(order.items || []).map((i, idx) => {
-                            const prod = products.find(p => p.id === i.productId || p.name === i.productName);
+                            const prod = products.find(p => p.id === i.productId || p.name === (i.productName || i.name));
+                            const label = i.productName || i.name || prod?.name || (isKhmer ? 'មុខទំនិញ' : 'Item');
                             return (
                               <div key={idx} className="flex items-center gap-1.5 text-xs">
                                 {prod?.image ? (
                                   <img
                                     src={prod.image}
-                                    alt={i.productName}
+                                    alt={label}
                                     className="w-5 h-5 rounded-md object-cover border border-slate-200 shrink-0"
                                   />
                                 ) : (
@@ -1014,8 +1050,8 @@ export const OrderHistory = () => {
                                     ☕
                                   </span>
                                 )}
-                                <span className="font-bold text-amber-600 font-mono text-[11px] shrink-0">{i.quantity}×</span>
-                                <span className="text-slate-700 truncate">{i.productName}</span>
+                                <span className="font-bold text-amber-600 font-mono text-[11px] shrink-0">{i.quantity ?? 1}×</span>
+                                <span className="text-slate-700 truncate">{label}</span>
                               </div>
                             );
                           })}
@@ -1030,7 +1066,7 @@ export const OrderHistory = () => {
                       {/* Total */}
                       <td className="py-3.5 px-4 whitespace-nowrap font-mono">
                         <div className={`font-extrabold text-sm ${isRefunded ? 'line-through text-slate-400' : 'text-slate-900'}`}>
-                          ${(order.total || 0).toFixed(2)}
+                          ${(Number(order.total) || 0).toFixed(2)}
                         </div>
                         <div className="text-[10px] text-slate-500">
                           {formatKHR(order.total || 0)}
@@ -1120,7 +1156,7 @@ export const OrderHistory = () => {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="font-mono font-bold text-lg text-slate-900">
-                      {selectedOrder.orderNumber}
+                      {selectedOrder.orderNumber || selectedOrder.id}
                     </h3>
                     {selectedOrder.status === 'REFUNDED' ? (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
@@ -1149,6 +1185,12 @@ export const OrderHistory = () => {
 
             {/* Modal Body: Itemized Details */}
             <div className="p-6 overflow-y-auto space-y-5 text-xs">
+              {canDispatch(user) && activeDelivery(selectedOrder) && (
+                <button type="button" className="w-full bg-emerald-700 text-white font-semibold py-3 rounded-xl text-sm"
+                  onClick={() => setDispatchOrder(selectedOrder)}>
+                  {isKhmer ? 'គ្រប់គ្រងការដឹកជញ្ជូន' : 'Manage delivery'}
+                </button>
+              )}
               {/* Customer & Server Card */}
               <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
@@ -1209,7 +1251,9 @@ export const OrderHistory = () => {
                 </span>
                 <div className="border border-slate-200 rounded-xl divide-y divide-slate-800/70 overflow-hidden bg-white">
                   {(selectedOrder.items || []).map((item, idx) => {
-                    const itemImg = item.imageUrl || products.find(p => p.id === item.productId || p.name === item.productName)?.imageUrl;
+                    const product = products.find(p => p.id === item.productId || p.name === (item.productName || item.name));
+                    const label = item.productName || item.name || product?.name || (isKhmer ? 'មុខទំនិញ' : 'Item');
+                    const itemImg = item.imageUrl || product?.imageUrl;
                     return (
                       <div key={idx} className="p-3 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
@@ -1217,7 +1261,7 @@ export const OrderHistory = () => {
                             {itemImg ? (
                               <img
                                 src={itemImg}
-                                alt={item.productName}
+                                alt={label}
                                 className="w-full h-full object-cover"
                                 onError={(e) => {
                                   e.currentTarget.style.display = 'none';
@@ -1232,7 +1276,7 @@ export const OrderHistory = () => {
                           </div>
                           <div className="min-w-0">
                             <div className="font-bold text-slate-800 text-sm truncate">
-                              {item.quantity}× {item.productName}
+                              {item.quantity ?? 1}× {label}
                             </div>
                             {item.modifiers && Object.keys(item.modifiers).length > 0 && (
                               <div className="text-[11px] text-amber-400/90 mt-0.5">
@@ -1247,7 +1291,7 @@ export const OrderHistory = () => {
                           </div>
                         </div>
                         <div className="text-right font-mono font-bold text-slate-900 shrink-0">
-                          ${((item.unitPrice || 0) * (item.quantity || 1)).toFixed(2)}
+                          ${((item.unitPrice ?? item.price ?? 0) * (item.quantity ?? 1)).toFixed(2)}
                         </div>
                       </div>
                     );
@@ -1259,22 +1303,22 @@ export const OrderHistory = () => {
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 font-mono">
                 <div className="flex justify-between text-slate-500">
                   <span>Subtotal:</span>
-                  <span>${(selectedOrder.subtotal || selectedOrder.total || 0).toFixed(2)}</span>
+                  <span>${(Number(selectedOrder.subtotal ?? selectedOrder.total) || 0).toFixed(2)}</span>
                 </div>
                 {selectedOrder.discount > 0 && (
                   <div className="flex justify-between text-rose-400 font-semibold">
                     <span>Discount:</span>
-                    <span>-${selectedOrder.discount.toFixed(2)}</span>
+                    <span>-${Number(selectedOrder.discount).toFixed(2)}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-slate-500">
                   <span>Tax (8%):</span>
-                  <span>${(selectedOrder.tax || 0).toFixed(2)}</span>
+                  <span>${(Number(selectedOrder.tax) || 0).toFixed(2)}</span>
                 </div>
                 <div className="pt-2 border-t border-slate-200 flex justify-between items-baseline text-base font-bold text-amber-400">
                   <span>Total Due:</span>
                   <div className="text-right">
-                    <span>${(selectedOrder.total || 0).toFixed(2)}</span>
+                    <span>${(Number(selectedOrder.total) || 0).toFixed(2)}</span>
                     <span className="text-xs text-slate-500 block font-normal">
                       ≈ {formatKHR(selectedOrder.total || 0)}
                     </span>
@@ -1283,12 +1327,12 @@ export const OrderHistory = () => {
 
                 <div className="pt-2 border-t border-slate-200 flex justify-between text-xs text-slate-700">
                   <span>Tender ({selectedOrder.paymentMethod}):</span>
-                  <span>${(selectedOrder.amountPaid || selectedOrder.total || 0).toFixed(2)}</span>
+                  <span>${(Number(selectedOrder.amountPaid ?? selectedOrder.total) || 0).toFixed(2)}</span>
                 </div>
                 {selectedOrder.change > 0 && (
                   <div className="flex justify-between text-xs text-emerald-400 font-semibold">
                     <span>Change Returned:</span>
-                    <span>${selectedOrder.change.toFixed(2)}</span>
+                    <span>${Number(selectedOrder.change).toFixed(2)}</span>
                   </div>
                 )}
               </div>
@@ -1360,6 +1404,7 @@ export const OrderHistory = () => {
       )}
 
       {/* Global Receipt Modal for Printout */}
+      {dispatchOrder && <Dispatch order={dispatchOrder} onClose={() => setDispatchOrder(null)}/>}
       <ReceiptModal />
     </div>
   );

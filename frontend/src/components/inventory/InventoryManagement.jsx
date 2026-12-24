@@ -1,3 +1,4 @@
+import { needsRestock } from '../../utils/dashboardFilters';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -40,7 +41,7 @@ import {
   Scale,
   Copy
 } from 'lucide-react';
-import { CATEGORIES } from '../../services/coffeeData';
+import { CategoryModal } from '../pos/CategoryModal';
 import { ProductFormModal } from './ProductFormModal';
 import { IngredientFormModal } from './IngredientFormModal';
 import { StockOperationModal } from './StockOperationModal';
@@ -49,9 +50,10 @@ import { StocktakeAuditModal } from './StocktakeAuditModal';
 import { exportCambodiaStandardCatalog } from '../../services/cambodiaExcelExport';
 import { soundService } from '../../services/soundService';
 
-export const InventoryManagement = ({ onOpenAddModal }) => {
+export const InventoryManagement = () => {
   const { 
-    products, 
+    products,
+    categories,
     ingredients, 
     restockProduct, 
     restockIngredient, 
@@ -72,12 +74,25 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
   const { isKhmer, khrExchangeRate, formatUSD, formatKHR } = useLanguage();
 
-  const [activeSubTab, setActiveSubTab] = useState('products'); // 'products' | 'ingredients' | 'movements'
+  const [stockSection] = useState(() => {
+    const stock = new URLSearchParams(window.location.search).get('stock');
+    return ['products', 'ingredients'].includes(stock) ? stock : null;
+  });
+  const [activeSubTab, setActiveSubTab] = useState(stockSection || 'products'); // 'products' | 'ingredients' | 'movements'
+  const switchSection = (section) => {
+    setActiveSubTab(section);
+    setSearchQuery('');
+    if (section === 'movements') setFilterLowStockOnly(false);
+    setSelectedCategory('all');
+    setMovementFilterType('all');
+  };
+  const [showSummary, setShowSummary] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [filterLowStockOnly, setFilterLowStockOnly] = useState(false);
+  const [filterLowStockOnly, setFilterLowStockOnly] = useState(Boolean(stockSection));
   const [editingProduct, setEditingProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [categoryOpen, setCategoryOpen] = useState(false);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
 
   // Standard Universal Stock Operation Modal (Stock In / Adjustment for both Products & Ingredients)
@@ -118,8 +133,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
         p.category.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory =
         selectedCategory === 'all' || p.category === selectedCategory;
-      const threshold = p.minStock || 5;
-      const matchesLowStock = filterLowStockOnly ? (p.stock <= threshold || p.isAutoDisabled) : true;
+      const matchesLowStock = !filterLowStockOnly || needsRestock(p);
 
       return matchesSearch && matchesCategory && matchesLowStock;
     });
@@ -338,7 +352,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 md:p-7 space-y-5 bg-slate-50 text-slate-800 font-sans">
+    <div className="flex-1 overflow-y-auto p-3 md:p-7 space-y-5 bg-slate-50 text-slate-800 font-sans">
       {/* Tier 1: Page Title, Live Indicator & High-Level Action Toolbar */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3.5">
@@ -348,7 +362,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight font-khmer">
-                {isKhmer ? 'គ្រប់គ្រងស្តុក & មុខទំនិញ' : 'Inventory & Catalog'}
+                {isKhmer ? 'គ្រប់គ្រងស្តុក & មុខទំនិញ' : 'Inventory'}
               </h1>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -358,13 +372,13 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
             <p className="text-xs text-slate-500 font-medium mt-0.5 font-khmer">
               {isKhmer 
                 ? 'ប្រព័ន្ធគ្រប់គ្រងស្តុកកាហ្វេ ថ្លៃដើមរូបមន្ត BOM និងសវនកម្មស្តុកជាក់ស្តែង' 
-                : 'Automated F&B recipe costing, physical stocktake & movement audit ledger'}
+                : 'Manage products, ingredients and stock movements.'}
             </p>
           </div>
         </div>
 
         {/* Action Group: Cambodia Standard Excel Export & Stock Operations */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 no-scrollbar flex-wrap sm:flex-nowrap">
+        <div className="flex items-center gap-2 flex-wrap">
           {/* Clean Excel (.xlsx) Dropdown */}
           <div className="relative" ref={exportMenuRef}>
             <button
@@ -379,7 +393,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
             </button>
 
             {isExportMenuOpen && (
-              <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-slate-200 shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-800">
+              <div className="absolute left-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-white border border-slate-200 shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-800">
                 <div className="px-3 py-2 border-b border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
@@ -439,7 +453,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                     </div>
                     <div>
                       <p className="text-xs font-bold text-slate-800 group-hover:text-blue-300 font-khmer">
-                        {isKhmer ? '៣. ប្រវត្តិនាំចូល និងកែសម្រួលស្តុក (.xlsx)' : '3. Stock Movements & Audit Ledger (.xlsx)'}
+                        {isKhmer ? '៣. ប្រវត្តិនាំចូល និងកែសម្រួលស្តុក (.xlsx)' : '3. Stock Stock history Ledger (.xlsx)'}
                       </p>
                       <p className="text-[11px] text-slate-500 leading-tight mt-0.5 font-khmer">
                         {isKhmer
@@ -466,7 +480,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                       <p className="text-[11px] text-slate-500 leading-tight mt-0.5 font-khmer">
                         {isKhmer
                           ? 'រួមបញ្ចូលទាំង បញ្ជីទំនិញ + វត្ថុធាតុដើម + ចលនាស្តុក'
-                          : 'Full master workbook: Menu Catalog + Raw Materials + Movements Audit'}
+                          : 'Full master workbook: Menu + Raw Materials + Movements Audit'}
                       </p>
                     </div>
                   </button>
@@ -509,6 +523,16 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
           </button>
 
           {/* Add Menu Product or Ingredient */}
+          {activeSubTab === 'products' && (
+            <button
+              type="button"
+              onClick={() => setCategoryOpen(true)}
+              className="px-3 py-2 rounded-xl border border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50 font-bold text-xs flex items-center gap-1.5 cursor-pointer font-khmer"
+            >
+              <Plus className="w-4 h-4" />
+              {isKhmer ? 'បន្ថែមប្រភេទ' : 'New Category'}
+            </button>
+          )}
           <button
             type="button"
             onClick={activeSubTab === 'products' ? handleOpenAdd : handleOpenAddIngredient}
@@ -522,10 +546,10 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
       {/* Tier 2: Sub-Tabs View Switcher Strip */}
       <div className="flex items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-white border border-slate-200 shadow-xs overflow-x-auto max-w-full no-scrollbar">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-white border border-slate-200 shadow-xs overflow-x-auto max-w-full no-scrollbar">
           {/* Sub-Tab 1: Menu Products */}
           <button
-            onClick={() => setActiveSubTab('products')}
+            onClick={() => switchSection('products')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
               activeSubTab === 'products'
                 ? 'segmented-tab-active shadow-md'
@@ -533,17 +557,17 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
             }`}
           >
             <Coffee className="w-4 h-4" />
-            <span className="font-khmer">{isKhmer ? 'បញ្ជីមុខទំនិញ' : 'Menu Catalog'}</span>
+            <span className="font-khmer">{isKhmer ? 'បញ្ជីមុខទំនិញ' : 'Menu'}</span>
             <span className={`text-[11px] px-2 py-0.5 rounded-full font-mono font-bold ${
               activeSubTab === 'products' ? 'bg-white/20 text-slate-950' : 'bg-slate-100 text-slate-500'
             }`}>
-              {products.length}
+              {filterLowStockOnly ? lowStockProducts.length : products.length}
             </span>
           </button>
 
           {/* Sub-Tab 2: Raw Ingredients & BOM */}
           <button
-            onClick={() => setActiveSubTab('ingredients')}
+            onClick={() => switchSection('ingredients')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap relative ${
               activeSubTab === 'ingredients'
                 ? 'segmented-tab-active shadow-md'
@@ -551,11 +575,11 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
             }`}
           >
             <Layers className="w-4 h-4" />
-            <span className="font-khmer">{isKhmer ? 'វត្ថុធាតុដើម & រូបមន្ត' : 'Raw Materials & BOM'}</span>
+            <span className="font-khmer">{isKhmer ? 'វត្ថុធាតុដើម & រូបមន្ត' : 'Ingredients & recipes'}</span>
             <span className={`text-[11px] px-2 py-0.5 rounded-full font-mono font-bold ${
               activeSubTab === 'ingredients' ? 'bg-white/20 text-slate-950' : 'bg-slate-100 text-slate-500'
             }`}>
-              {ingredients.length}
+              {filterLowStockOnly ? lowStockIngredients.length : ingredients.length}
             </span>
             {lowStockIngredients.length > 0 && (
               <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping absolute -top-0.5 -right-0.5"></span>
@@ -564,7 +588,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
           {/* Sub-Tab 3: Stock Movement & Audit Ledger */}
           <button
-            onClick={() => setActiveSubTab('movements')}
+            onClick={() => switchSection('movements')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
               activeSubTab === 'movements'
                 ? 'segmented-tab-active shadow-md'
@@ -572,7 +596,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
             }`}
           >
             <History className="w-4 h-4" />
-            <span className="font-khmer">{isKhmer ? 'ប្រវត្តិនាំចេញ-ចូលស្តុក' : 'Movements & Audit'}</span>
+            <span className="font-khmer">{isKhmer ? 'ប្រវត្តិនាំចេញ-ចូលស្តុក' : 'Stock history'}</span>
             <span className={`text-[11px] px-2 py-0.5 rounded-full font-mono font-bold ${
               activeSubTab === 'movements' ? 'bg-white/20 text-slate-950' : 'bg-slate-100 text-slate-500'
             }`}>
@@ -587,7 +611,11 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
       </div>
 
       {/* Metrics Row: Standard Financial & Operational Stock Metrics */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+      <button className="lg:hidden rounded-xl border border-slate-200 py-2 px-3 text-sm font-semibold bg-white"
+        aria-expanded={showSummary} aria-controls="section-summary" onClick={() => setShowSummary(!showSummary)}>
+        {showSummary ? (isKhmer ? 'លាក់សង្ខេប' : 'Hide summary') : (isKhmer ? 'បង្ហាញសង្ខេប' : 'Show summary')}
+      </button>
+      <div id="section-summary" className={`${showSummary ? 'grid' : 'hidden'} lg:grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3.5`}>
         {/* Card 1: Total Products / Ingredients */}
         <div className="modern-kpi-card">
           <div className="flex items-center justify-between">
@@ -625,7 +653,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
         {/* Card 2: Cost of Goods (COGS) / Inventory Asset Valuation */}
         <div className="modern-kpi-card">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap gap-2 items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-600 flex items-center justify-center">
                 <DollarSign className="w-4 h-4" />
@@ -666,7 +694,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
           </div>
           <p className="text-2xl font-black text-emerald-600 font-mono mt-2 tracking-tight">
             {activeSubTab === 'products'
-              ? products.filter((p) => p.stock > (p.minStock || 5) && !p.isAutoDisabled).length
+              ? products.filter((p) => !needsRestock(p)).length
               : ingredients.filter((i) => i.stock > i.minThreshold).length}
           </p>
           <div className="flex items-center gap-1.5 mt-1 text-xs text-emerald-600 font-medium">
@@ -677,7 +705,8 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
 
         {/* Card 4: Low Stock Warnings */}
         <div
-          onClick={() => setFilterLowStockOnly(!filterLowStockOnly)}
+          aria-pressed={filterLowStockOnly}
+              onClick={() => setFilterLowStockOnly(!filterLowStockOnly)}
           className={`modern-kpi-card cursor-pointer ${
             (activeSubTab === 'products' ? lowStockProducts.length : lowStockIngredients.length) > 0
               ? 'ring-1 ring-rose-500/50 bg-rose-50'
@@ -766,9 +795,9 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
               className="bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-xl py-2 px-3 focus:outline-none focus:border-emerald-500 shadow-xs transition cursor-pointer"
             >
               <option value="all">{isKhmer ? 'គ្រប់ប្រភេទទាំងអស់' : 'All Categories'}</option>
-              {CATEGORIES.filter((c) => c.id !== 'all').map((c) => (
+              {categories.filter((c) => c.id !== 'all').map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {isKhmer && c.nameKm ? c.nameKm : c.name}
                 </option>
               ))}
             </select>
@@ -827,6 +856,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
           {activeSubTab !== 'movements' && (
             <button
               type="button"
+              aria-pressed={filterLowStockOnly}
               onClick={() => setFilterLowStockOnly(!filterLowStockOnly)}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
                 filterLowStockOnly
@@ -849,6 +879,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
       {/* Tab 1: Menu Products Catalog Table with Standard Stock Actions */}
       {activeSubTab === 'products' && (
         <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+          <p className="lg:hidden p-3 text-xs text-slate-600">{isKhmer ? 'អូសទៅឆ្វេងដើម្បីមើលព័ត៌មាន និងសកម្មភាព។' : 'Swipe left for details and actions.'}</p>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 uppercase tracking-wider text-[11px] text-slate-600 font-bold">
@@ -876,11 +907,14 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                       {/* Product Name & SKU */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <img
-                            src={product.imageUrl}
-                            alt={product.name}
-                            className="w-12 h-12 rounded-xl object-cover ring-1 ring-slate-200 shrink-0 shadow-md"
-                          />
+                          <div className="relative w-12 h-12 rounded-xl overflow-hidden grid place-items-center bg-slate-100 text-slate-500 ring-1 ring-slate-200 shrink-0">
+                            <Boxes className="w-5 h-5" aria-hidden="true" />
+                            {product.imageUrl && (
+                              <img key={product.imageUrl} src={product.imageUrl} alt=""
+                                onError={event => { event.currentTarget.hidden = true; }}
+                                className="absolute inset-0 w-full h-full object-cover bg-white" />
+                            )}
+                          </div>
                           <div className="min-w-0">
                             <p className="font-bold text-slate-900 text-sm group-hover:text-emerald-700 font-bold transition truncate max-w-xs">
                               {product.name}
@@ -902,7 +936,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
                       {/* Category */}
                       <td className="py-3 px-4">
                         {(() => {
-                          const catObj = CATEGORIES.find((c) => c.id === product.category || c.name === product.category);
+                          const catObj = categories.find((c) => c.id === product.category || c.name === product.category);
                           const kmCat = (product.categoryKm && product.categoryKm !== product.category) 
                             ? product.categoryKm 
                             : (catObj?.nameKm || product.category);
@@ -1076,6 +1110,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
       {/* Tab 2: Raw Ingredients & Recipe BOM Table */}
       {activeSubTab === 'ingredients' && (
         <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+          <p className="lg:hidden p-3 text-xs text-slate-600">{isKhmer ? 'អូសទៅឆ្វេងដើម្បីមើលព័ត៌មាន និងសកម្មភាព។' : 'Swipe left for details and actions.'}</p>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 uppercase tracking-wider text-[11px] text-slate-600 font-bold">
@@ -1273,7 +1308,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
         </div>
       )}
 
-      {/* Tab 3: Stock Movements & Audit Ledger */}
+      {/* Tab 3: Stock Stock history Ledger */}
       {activeSubTab === 'movements' && (
         <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
@@ -1435,6 +1470,7 @@ export const InventoryManagement = ({ onOpenAddModal }) => {
       />
 
       {/* Product Form Modal */}
+      <CategoryModal isOpen={categoryOpen} onClose={() => setCategoryOpen(false)} />
       <ProductFormModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

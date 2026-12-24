@@ -36,7 +36,7 @@ export const CustomerOrderTracker = ({
   // Use active order or user's search strictly (never leak another customer's order)
   const rawOrder = searchedOrder || activeOrder || null;
   const currentOrder = rawOrder
-    ? { ...rawOrder, status: orderStatusOverride[rawOrder.id || rawOrder.orderNumber] || rawOrder.status }
+    ? { ...rawOrder, status: rawOrder.deliveryStatus || orderStatusOverride[rawOrder.id || rawOrder.orderNumber] || rawOrder.status }
     : null;
 
   const handleSearch = (e) => {
@@ -61,7 +61,7 @@ export const CustomerOrderTracker = ({
 
   // Determine Current Step (1..4)
   const getStepIndex = (status) => {
-    if (status === 'COMPLETED') return 4;
+    if (status === 'COMPLETED' || status === 'DELIVERED') return 4;
     if (status === 'READY' || status === 'OUT_FOR_DELIVERY') return 3;
     if (status === 'IN_PREPARATION') return 2;
     return 1; // PENDING or NEW
@@ -245,7 +245,7 @@ export const CustomerOrderTracker = ({
 
               {/* Quick Actions: Got Product Confirmation, Live Delivery Map & Official Tax Invoice */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {currentOrder.status !== 'COMPLETED' && (
+                {currentOrder.orderType !== 'DELIVERY' && currentOrder.status !== 'COMPLETED' && (
                   <button
                     type="button"
                     onClick={() => {

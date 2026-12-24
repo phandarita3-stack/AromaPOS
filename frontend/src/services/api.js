@@ -215,6 +215,7 @@ export const getStoredUser = () => {
 
 export const saveStoredUser = (user) => {
   try {
+    if (!user || user.id !== getStoredUser()?.id) saveStoredToken(null);
     if (user) {
       storage.setItem(STORAGE_USER_KEY, JSON.stringify(sanitizeUserAvatar(user)));
     } else {
@@ -672,7 +673,7 @@ export const recordLoginSession = async (user, loginMethod = 'PASSWORD', clientI
           lastLoginDevice: `${info.deviceType} • ${info.os} (${info.browser})`,
           lastLoginLocation: newSession.location,
           lastLoginAt: newSession.timestamp,
-          lastLoginMethod
+          lastLoginMethod: loginMethod
         };
       }
       return u;
@@ -688,7 +689,7 @@ export const recordLoginSession = async (user, loginMethod = 'PASSWORD', clientI
         lastLoginDevice: `${info.deviceType} • ${info.os} (${info.browser})`,
         lastLoginLocation: newSession.location,
         lastLoginAt: newSession.timestamp,
-        lastLoginMethod
+        lastLoginMethod: loginMethod
       });
     }
 
@@ -1762,7 +1763,9 @@ export const api = {
   async createCategory(categoryData) {
     const current = getStoredCategories();
     const id = categoryData.id || categoryData.name.trim();
-    if (current.some((c) => c.id.toLowerCase() === id.toLowerCase())) {
+    const label = categoryData.name.trim().toLowerCase();
+    if (!label || ['all', 'all menu', 'all items'].includes(label) ||
+      current.some(c => [c.id, c.name].some(value => String(value).trim().toLowerCase() === label || String(value).toLowerCase() === id.toLowerCase()))) {
       throw new Error(`Category "${categoryData.name}" already exists!`);
     }
     const newCat = {
@@ -2392,11 +2395,11 @@ export const api = {
 
     // 1. Filter by Date
     if (filters.startDate && filters.startDate !== 'all') {
-      const start = new Date(filters.startDate).getTime();
+      const start = new Date(filters.startDate + 'T00:00:00').getTime();
       orders = orders.filter((o) => new Date(o.createdAt).getTime() >= start);
     }
     if (filters.endDate && filters.endDate !== 'all') {
-      const end = new Date(filters.endDate).setHours(23, 59, 59, 999);
+      const end = new Date(filters.endDate + 'T23:59:59.999').getTime();
       orders = orders.filter((o) => new Date(o.createdAt).getTime() <= end);
     }
 

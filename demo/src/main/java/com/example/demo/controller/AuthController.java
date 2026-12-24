@@ -72,9 +72,55 @@ public class AuthController {
         return "POS Station Terminal";
     }
 
-    public static class LoginRequest {
-        private String email;
-        private String password;
+    private record ClientMetadata(String clientIp, String deviceInfo, String location, Double latitude, Double longitude, String isp) {}
+
+    private ClientMetadata resolveClientMetadata(BaseClientContextRequest req, HttpServletRequest servletRequest, String defaultIsp) {
+        String clientIp = extractClientIp(servletRequest, req != null ? req.getIpAddress() : null);
+        String deviceInfo = extractDeviceInfo(servletRequest, req != null ? req.getDeviceInfo() : null);
+        String location = (req != null && req.getLocation() != null && !req.getLocation().isBlank())
+                ? req.getLocation().trim()
+                : "Phnom Penh, Cambodia 🇰🇭";
+        Double lat = (req != null && req.getLatitude() != null) ? req.getLatitude() : 11.5564;
+        Double lon = (req != null && req.getLongitude() != null) ? req.getLongitude() : 104.9282;
+        String isp = (req != null && req.getIsp() != null && !req.getIsp().isBlank()) ? req.getIsp() : defaultIsp;
+        return new ClientMetadata(clientIp, deviceInfo, location, lat, lon, isp);
+    }
+
+    private ResponseEntity<?> checkRateLimit(String clientIp, String prefixMessage) {
+        if (!rateLimiterService.isBlocked(clientIp)) {
+            return null;
+        }
+        int sec = rateLimiterService.getRemainingSecondsBlocked(clientIp);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of(
+                "status", 429,
+                "error", "Too Many Requests",
+                "message", prefixMessage + " Please wait " + (sec > 0 ? sec : 60) + " seconds."
+        ));
+    }
+
+    private ResponseEntity<?> buildAuthSuccessResponse(User u, String token, ClientMetadata meta, String authMethod) {
+        Map<String, Object> resp = new HashMap<>();
+        resp.put("success", true);
+        resp.put("token", token);
+        resp.put("user", u);
+        resp.put("clientIp", meta.clientIp());
+        resp.put("deviceInfo", meta.deviceInfo());
+        resp.put("location", u.getLastLoginLocation());
+        resp.put("latitude", u.getLastLoginLatitude());
+        resp.put("longitude", u.getLastLoginLongitude());
+        resp.put("isp", u.getLastLoginIsp());
+        resp.put("authMethod", authMethod);
+        return ResponseEntity.ok(resp);
+    }
+
+    private ResponseEntity<?> overrideResponse(Map<String, Object> authResult) {
+        if (Boolean.TRUE.equals(authResult.getOrDefault("authorized", false))) {
+            return ResponseEntity.ok(authResult);
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(authResult);
+    }
+
+    public static class BaseClientContextRequest {
         private String ipAddress;
         private String deviceInfo;
         private String location;
@@ -84,10 +130,6 @@ public class AuthController {
         private Double speed;
         private Double accuracy;
 
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
-        public String getPassword() { return password; }
-        public void setPassword(String password) { this.password = password; }
         public String getIpAddress() { return ipAddress; }
         public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
         public String getDeviceInfo() { return deviceInfo; }
@@ -106,47 +148,13 @@ public class AuthController {
         public void setAccuracy(Double accuracy) { this.accuracy = accuracy; }
     }
 
-    public static class PinLoginRequest {
-        private String pin;
-        private String ipAddress;
-        private String deviceInfo;
-        private String location;
-        private Double latitude;
-        private Double longitude;
-        private String isp;
-        private Double speed;
-        private Double accuracy;
-
-        public String getPin() { return pin; }
-        public void setPin(String pin) { this.pin = pin; }
-        public String getIpAddress() { return ipAddress; }
-        public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
-        public String getDeviceInfo() { return deviceInfo; }
-        public void setDeviceInfo(String deviceInfo) { this.deviceInfo = deviceInfo; }
-        public String getLocation() { return location; }
-        public void setLocation(String location) { this.location = location; }
-        public Double getLatitude() { return latitude; }
-        public void setLatitude(Double latitude) { this.latitude = latitude; }
-        public Double getLongitude() { return longitude; }
-        public void setLongitude(Double longitude) { this.longitude = longitude; }
-        public String getIsp() { return isp; }
-        public void setIsp(String isp) { this.isp = isp; }
-        public Double getSpeed() { return speed; }
-        public void setSpeed(Double speed) { this.speed = speed; }
-        public Double getAccuracy() { return accuracy; }
-        public void setAccuracy(Double accuracy) { this.accuracy = accuracy; }
-    }
-
-    public static class ManagerOverrideRequest {
-        private String managerPin;
+    public static class BaseOverrideRequest {
         private String action; // VOID_ITEM, DISCOUNT_OVERRIDE, REFUND, DRAWER_KICK
         private String details;
         private String cashierId;
         private String cashierName;
         private double amount;
 
-        public String getManagerPin() { return managerPin; }
-        public void setManagerPin(String managerPin) { this.managerPin = managerPin; }
         public String getAction() { return action; }
         public void setAction(String action) { this.action = action; }
         public String getDetails() { return details; }
@@ -159,51 +167,45 @@ public class AuthController {
         public void setAmount(double amount) { this.amount = amount; }
     }
 
-    public static class FaceLoginRequest {
+    public static class LoginRequest extends BaseClientContextRequest {
+        private String email;
+        private String password;
+
+        public String getEmail() { return email; }
+        public void setEmail(String email) { this.email = email; }
+        public String getPassword() { return password; }
+        public void setPassword(String password) { this.password = password; }
+    }
+
+    public static class PinLoginRequest extends BaseClientContextRequest {
+        private String pin;
+
+        public String getPin() { return pin; }
+        public void setPin(String pin) { this.pin = pin; }
+    }
+
+    public static class ManagerOverrideRequest extends BaseOverrideRequest {
+        private String managerPin;
+
+        public String getManagerPin() { return managerPin; }
+        public void setManagerPin(String managerPin) { this.managerPin = managerPin; }
+    }
+
+    public static class FaceLoginRequest extends BaseClientContextRequest {
         private String staffId;
         private String facePhoto;
-        private String ipAddress;
-        private String deviceInfo;
-        private String location;
-        private Double latitude;
-        private Double longitude;
-        private String isp;
-        private Double speed;
-        private Double accuracy;
 
         public String getStaffId() { return staffId; }
         public void setStaffId(String staffId) { this.staffId = staffId; }
         public String getFacePhoto() { return facePhoto; }
         public void setFacePhoto(String facePhoto) { this.facePhoto = facePhoto; }
-        public String getIpAddress() { return ipAddress; }
-        public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
-        public String getDeviceInfo() { return deviceInfo; }
-        public void setDeviceInfo(String deviceInfo) { this.deviceInfo = deviceInfo; }
-        public String getLocation() { return location; }
-        public void setLocation(String location) { this.location = location; }
-        public Double getLatitude() { return latitude; }
-        public void setLatitude(Double latitude) { this.latitude = latitude; }
-        public Double getLongitude() { return longitude; }
-        public void setLongitude(Double longitude) { this.longitude = longitude; }
-        public String getIsp() { return isp; }
-        public void setIsp(String isp) { this.isp = isp; }
-        public Double getSpeed() { return speed; }
-        public void setSpeed(Double speed) { this.speed = speed; }
-        public Double getAccuracy() { return accuracy; }
-        public void setAccuracy(Double accuracy) { this.accuracy = accuracy; }
     }
 
-    public static class GoogleLoginRequest {
+    public static class GoogleLoginRequest extends BaseClientContextRequest {
         private String idToken;
         private String email;
         private String name;
         private String picture;
-        private String ipAddress;
-        private String deviceInfo;
-        private String location;
-        private Double latitude;
-        private Double longitude;
-        private String isp;
 
         public String getIdToken() { return idToken; }
         public void setIdToken(String idToken) { this.idToken = idToken; }
@@ -213,33 +215,13 @@ public class AuthController {
         public void setName(String name) { this.name = name; }
         public String getPicture() { return picture; }
         public void setPicture(String picture) { this.picture = picture; }
-        public String getIpAddress() { return ipAddress; }
-        public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
-        public String getDeviceInfo() { return deviceInfo; }
-        public void setDeviceInfo(String deviceInfo) { this.deviceInfo = deviceInfo; }
-        public String getLocation() { return location; }
-        public void setLocation(String location) { this.location = location; }
-        public Double getLatitude() { return latitude; }
-        public void setLatitude(Double latitude) { this.latitude = latitude; }
-        public Double getLongitude() { return longitude; }
-        public void setLongitude(Double longitude) { this.longitude = longitude; }
-        public String getIsp() { return isp; }
-        public void setIsp(String isp) { this.isp = isp; }
     }
 
-    public static class DeviceTravelPingRequest {
+    public static class DeviceTravelPingRequest extends BaseClientContextRequest {
         private String userId;
         private String userName;
         private String userRole;
         private String deviceId;
-        private String deviceInfo;
-        private String ipAddress;
-        private String location;
-        private Double latitude;
-        private Double longitude;
-        private Double accuracy;
-        private Double speed;
-        private String isp;
         private String activity;
 
         public String getUserId() { return userId; }
@@ -250,67 +232,28 @@ public class AuthController {
         public void setUserRole(String userRole) { this.userRole = userRole; }
         public String getDeviceId() { return deviceId; }
         public void setDeviceId(String deviceId) { this.deviceId = deviceId; }
-        public String getDeviceInfo() { return deviceInfo; }
-        public void setDeviceInfo(String deviceInfo) { this.deviceInfo = deviceInfo; }
-        public String getIpAddress() { return ipAddress; }
-        public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
-        public String getLocation() { return location; }
-        public void setLocation(String location) { this.location = location; }
-        public Double getLatitude() { return latitude; }
-        public void setLatitude(Double latitude) { this.latitude = latitude; }
-        public Double getLongitude() { return longitude; }
-        public void setLongitude(Double longitude) { this.longitude = longitude; }
-        public Double getAccuracy() { return accuracy; }
-        public void setAccuracy(Double accuracy) { this.accuracy = accuracy; }
-        public Double getSpeed() { return speed; }
-        public void setSpeed(Double speed) { this.speed = speed; }
-        public String getIsp() { return isp; }
-        public void setIsp(String isp) { this.isp = isp; }
         public String getActivity() { return activity; }
         public void setActivity(String activity) { this.activity = activity; }
     }
 
-    public static class FaceOverrideRequest {
+    public static class FaceOverrideRequest extends BaseOverrideRequest {
         private String managerId;
-        private String action;
-        private String details;
-        private String cashierId;
-        private String cashierName;
-        private double amount;
 
         public String getManagerId() { return managerId; }
         public void setManagerId(String managerId) { this.managerId = managerId; }
-        public String getAction() { return action; }
-        public void setAction(String action) { this.action = action; }
-        public String getDetails() { return details; }
-        public void setDetails(String details) { this.details = details; }
-        public String getCashierId() { return cashierId; }
-        public void setCashierId(String cashierId) { this.cashierId = cashierId; }
-        public String getCashierName() { return cashierName; }
-        public void setCashierName(String cashierName) { this.cashierName = cashierName; }
-        public double getAmount() { return amount; }
-        public void setAmount(double amount) { this.amount = amount; }
     }
 
-    public static class ForgotPasswordRequest {
+    public static class ForgotPasswordRequest extends BaseClientContextRequest {
         private String email;
-        private String ipAddress;
-        private String deviceInfo;
 
         public String getEmail() { return email; }
         public void setEmail(String email) { this.email = email; }
-        public String getIpAddress() { return ipAddress; }
-        public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
-        public String getDeviceInfo() { return deviceInfo; }
-        public void setDeviceInfo(String deviceInfo) { this.deviceInfo = deviceInfo; }
     }
 
-    public static class ResetPasswordRequest {
+    public static class ResetPasswordRequest extends BaseClientContextRequest {
         private String email;
         private String code;
         private String newPassword;
-        private String ipAddress;
-        private String deviceInfo;
 
         public String getEmail() { return email; }
         public void setEmail(String email) { this.email = email; }
@@ -318,10 +261,6 @@ public class AuthController {
         public void setCode(String code) { this.code = code; }
         public String getNewPassword() { return newPassword; }
         public void setNewPassword(String newPassword) { this.newPassword = newPassword; }
-        public String getIpAddress() { return ipAddress; }
-        public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
-        public String getDeviceInfo() { return deviceInfo; }
-        public void setDeviceInfo(String deviceInfo) { this.deviceInfo = deviceInfo; }
     }
 
     @PostMapping("/login")
@@ -330,49 +269,24 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("message", "Email and password are required"));
         }
 
-        String clientIp = extractClientIp(servletRequest, request.getIpAddress());
-        String deviceInfo = extractDeviceInfo(servletRequest, request.getDeviceInfo());
+        ClientMetadata meta = resolveClientMetadata(request, servletRequest, "Broadband ISP");
+        ResponseEntity<?> blocked = checkRateLimit(
+                meta.clientIp(),
+                "Too many failed login attempts detected from this IP. Rate limiter engaged."
+        );
+        if (blocked != null) return blocked;
 
-        // 1. Check Rate Limiter / Brute-force Shield
-        if (rateLimiterService.isBlocked(clientIp)) {
-            int sec = rateLimiterService.getRemainingSecondsBlocked(clientIp);
-            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of(
-                "status", 429,
-                "error", "Too Many Requests",
-                "message", "Too many failed login attempts detected from this IP. Rate limiter engaged. Please wait " + (sec > 0 ? sec : 60) + " seconds."
-            ));
-        }
-
-        String location = request.getLocation() != null && !request.getLocation().isBlank() ? request.getLocation().trim() : "Phnom Penh, Cambodia 🇰🇭";
-        Double lat = request.getLatitude() != null ? request.getLatitude() : 11.5564;
-        Double lon = request.getLongitude() != null ? request.getLongitude() : 104.9282;
-        String isp = request.getIsp() != null && !request.getIsp().isBlank() ? request.getIsp() : "Broadband ISP";
-
-        Optional<User> user = authService.authenticate(request.getEmail(), request.getPassword(), clientIp, deviceInfo, location, lat, lon, isp);
+        Optional<User> user = authService.authenticate(
+                request.getEmail(), request.getPassword(),
+                meta.clientIp(), meta.deviceInfo(), meta.location(), meta.latitude(), meta.longitude(), meta.isp()
+        );
         if (user.isPresent()) {
+            rateLimiterService.recordSuccess(meta.clientIp());
             User u = user.get();
-            rateLimiterService.recordSuccess(clientIp);
-
-            // Generate cryptographically signed HMAC-SHA256 JWT
-            String token = jwtUtil.generateToken(u);
-
-            Map<String, Object> resp = new HashMap<>();
-            resp.put("success", true);
-            resp.put("token", token);
-            resp.put("user", u);
-            resp.put("clientIp", clientIp);
-            resp.put("deviceInfo", deviceInfo);
-            resp.put("location", u.getLastLoginLocation());
-            resp.put("latitude", u.getLastLoginLatitude());
-            resp.put("longitude", u.getLastLoginLongitude());
-            resp.put("isp", u.getLastLoginIsp());
-            resp.put("authMethod", "PASSWORD");
-            return ResponseEntity.ok(resp);
+            return buildAuthSuccessResponse(u, jwtUtil.generateToken(u), meta, "PASSWORD");
         }
 
-        // Record failed attempt for rate limiting & potential Telegram alert
-        rateLimiterService.recordFailedAttempt(clientIp, request.getEmail(), deviceInfo);
-
+        rateLimiterService.recordFailedAttempt(meta.clientIp(), request.getEmail(), meta.deviceInfo());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "Invalid email or password. Please verify your credentials."));
     }
@@ -383,49 +297,24 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("message", "PIN is required"));
         }
 
-        String clientIp = extractClientIp(servletRequest, request.getIpAddress());
-        String deviceInfo = extractDeviceInfo(servletRequest, request.getDeviceInfo());
+        ClientMetadata meta = resolveClientMetadata(request, servletRequest, "Store POS LAN");
+        ResponseEntity<?> blocked = checkRateLimit(
+                meta.clientIp(),
+                "Too many failed terminal PIN attempts. Station temporarily locked."
+        );
+        if (blocked != null) return blocked;
 
-        // 1. Check Rate Limiter / Brute-force Shield
-        if (rateLimiterService.isBlocked(clientIp)) {
-            int sec = rateLimiterService.getRemainingSecondsBlocked(clientIp);
-            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of(
-                "status", 429,
-                "error", "Too Many Requests",
-                "message", "Too many failed terminal PIN attempts. Station temporarily locked. Please wait " + (sec > 0 ? sec : 60) + " seconds."
-            ));
-        }
-
-        String location = request.getLocation() != null && !request.getLocation().isBlank() ? request.getLocation().trim() : "Phnom Penh, Cambodia 🇰🇭";
-        Double lat = request.getLatitude() != null ? request.getLatitude() : 11.5564;
-        Double lon = request.getLongitude() != null ? request.getLongitude() : 104.9282;
-        String isp = request.getIsp() != null && !request.getIsp().isBlank() ? request.getIsp() : "Store POS LAN";
-
-        Optional<User> user = authService.authenticatePin(request.getPin(), clientIp, deviceInfo, location, lat, lon, isp);
+        Optional<User> user = authService.authenticatePin(
+                request.getPin(),
+                meta.clientIp(), meta.deviceInfo(), meta.location(), meta.latitude(), meta.longitude(), meta.isp()
+        );
         if (user.isPresent()) {
+            rateLimiterService.recordSuccess(meta.clientIp());
             User u = user.get();
-            rateLimiterService.recordSuccess(clientIp);
-
-            // Generate cryptographically signed HMAC-SHA256 JWT
-            String token = jwtUtil.generateToken(u);
-
-            Map<String, Object> resp = new HashMap<>();
-            resp.put("success", true);
-            resp.put("token", token);
-            resp.put("user", u);
-            resp.put("clientIp", clientIp);
-            resp.put("deviceInfo", deviceInfo);
-            resp.put("location", u.getLastLoginLocation());
-            resp.put("latitude", u.getLastLoginLatitude());
-            resp.put("longitude", u.getLastLoginLongitude());
-            resp.put("isp", u.getLastLoginIsp());
-            resp.put("authMethod", "PIN");
-            return ResponseEntity.ok(resp);
+            return buildAuthSuccessResponse(u, jwtUtil.generateToken(u), meta, "PIN");
         }
 
-        // Record failed attempt for rate limiting & potential Telegram alert
-        rateLimiterService.recordFailedAttempt(clientIp, "Terminal PIN: " + request.getPin(), deviceInfo);
-
+        rateLimiterService.recordFailedAttempt(meta.clientIp(), "Terminal PIN: " + request.getPin(), meta.deviceInfo());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "Invalid 4-digit PIN code"));
     }
@@ -444,12 +333,7 @@ public class AuthController {
                 request.getCashierName(),
                 request.getAmount()
         );
-
-        if ((Boolean) authResult.getOrDefault("authorized", false)) {
-            return ResponseEntity.ok(authResult);
-        } else {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(authResult);
-        }
+        return overrideResponse(authResult);
     }
 
     @PostMapping("/face-login")
@@ -458,28 +342,15 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("message", "Staff ID or Name is required for Face Biometric match"));
         }
 
-        String clientIp = extractClientIp(servletRequest, request.getIpAddress());
-        String deviceInfo = extractDeviceInfo(servletRequest, request.getDeviceInfo());
-        String location = request.getLocation() != null && !request.getLocation().isBlank() ? request.getLocation().trim() : "Phnom Penh, Cambodia 🇰🇭";
-        Double lat = request.getLatitude() != null ? request.getLatitude() : 11.5564;
-        Double lon = request.getLongitude() != null ? request.getLongitude() : 104.9282;
-        String isp = request.getIsp() != null && !request.getIsp().isBlank() ? request.getIsp() : "Biometric Sensor Network";
-
-        Optional<User> user = authService.authenticateFace(request.getStaffId(), clientIp, deviceInfo, location, lat, lon, isp);
+        ClientMetadata meta = resolveClientMetadata(request, servletRequest, "Biometric Sensor Network");
+        Optional<User> user = authService.authenticateFace(
+                request.getStaffId(),
+                meta.clientIp(), meta.deviceInfo(), meta.location(), meta.latitude(), meta.longitude(), meta.isp()
+        );
         if (user.isPresent()) {
             User u = user.get();
-            Map<String, Object> resp = new HashMap<>();
-            resp.put("success", true);
-            resp.put("token", "jwt-face-token-" + u.getId() + "-" + System.currentTimeMillis());
-            resp.put("user", u);
-            resp.put("clientIp", clientIp);
-            resp.put("deviceInfo", deviceInfo);
-            resp.put("location", u.getLastLoginLocation());
-            resp.put("latitude", u.getLastLoginLatitude());
-            resp.put("longitude", u.getLastLoginLongitude());
-            resp.put("isp", u.getLastLoginIsp());
-            resp.put("authMethod", "FACE_BIOMETRIC");
-            return ResponseEntity.ok(resp);
+            String token = "jwt-face-token-" + u.getId() + "-" + System.currentTimeMillis();
+            return buildAuthSuccessResponse(u, token, meta, "FACE_BIOMETRIC");
         }
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -500,40 +371,23 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("message", "Google account email is required"));
         }
 
-        String clientIp = extractClientIp(servletRequest, request.getIpAddress());
-        String deviceInfo = extractDeviceInfo(servletRequest, request.getDeviceInfo());
-        String location = request.getLocation() != null && !request.getLocation().isBlank() ? request.getLocation().trim() : "Phnom Penh, Cambodia 🇰🇭";
-        Double lat = request.getLatitude() != null ? request.getLatitude() : 11.5564;
-        Double lon = request.getLongitude() != null ? request.getLongitude() : 104.9282;
-        String isp = request.getIsp() != null && !request.getIsp().isBlank() ? request.getIsp() : "Google OAuth Network";
-
+        ClientMetadata meta = resolveClientMetadata(request, servletRequest, "Google OAuth Network");
         Optional<User> user = authService.authenticateGoogle(
                 request.getEmail(),
                 request.getName(),
                 request.getPicture(),
-                clientIp,
-                deviceInfo,
-                location,
-                lat,
-                lon,
-                isp
+                meta.clientIp(),
+                meta.deviceInfo(),
+                meta.location(),
+                meta.latitude(),
+                meta.longitude(),
+                meta.isp()
         );
 
         if (user.isPresent()) {
+            rateLimiterService.recordSuccess(meta.clientIp());
             User u = user.get();
-            rateLimiterService.recordSuccess(clientIp);
-            Map<String, Object> resp = new HashMap<>();
-            resp.put("success", true);
-            resp.put("token", jwtUtil.generateToken(u));
-            resp.put("user", u);
-            resp.put("clientIp", clientIp);
-            resp.put("deviceInfo", deviceInfo);
-            resp.put("location", u.getLastLoginLocation());
-            resp.put("latitude", u.getLastLoginLatitude());
-            resp.put("longitude", u.getLastLoginLongitude());
-            resp.put("isp", u.getLastLoginIsp());
-            resp.put("authMethod", "GOOGLE_OAUTH");
-            return ResponseEntity.ok(resp);
+            return buildAuthSuccessResponse(u, jwtUtil.generateToken(u), meta, "GOOGLE_OAUTH");
         }
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -554,12 +408,7 @@ public class AuthController {
                 request.getCashierName(),
                 request.getAmount()
         );
-
-        if ((Boolean) authResult.getOrDefault("authorized", false)) {
-            return ResponseEntity.ok(authResult);
-        } else {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(authResult);
-        }
+        return overrideResponse(authResult);
     }
 
     @PostMapping("/staff/{id}/enroll-face")
@@ -682,26 +531,22 @@ public class AuthController {
 
     @PostMapping("/device-travel/ping")
     public ResponseEntity<?> recordDeviceTravelPing(@RequestBody DeviceTravelPingRequest req, HttpServletRequest servletRequest) {
-        String clientIp = extractClientIp(servletRequest, req.getIpAddress());
-        String deviceInfo = extractDeviceInfo(servletRequest, req.getDeviceInfo());
-        String loc = req.getLocation() != null && !req.getLocation().isBlank() ? req.getLocation() : "Phnom Penh, Cambodia 🇰🇭";
-        Double lat = req.getLatitude() != null ? req.getLatitude() : 11.5564;
-        Double lon = req.getLongitude() != null ? req.getLongitude() : 104.9282;
+        ClientMetadata meta = resolveClientMetadata(req, servletRequest, "Broadband ISP");
 
         DeviceTravelBreadcrumb b = new DeviceTravelBreadcrumb(
-                "tb-" + System.currentTimeMillis() + "-" + (int)(Math.random() * 1000),
+                "tb-" + System.currentTimeMillis() + "-" + (int) (Math.random() * 1000),
                 req.getUserId() != null ? req.getUserId() : "usr-anon",
                 req.getUserName() != null ? req.getUserName() : "Active Device",
                 req.getUserRole() != null ? req.getUserRole() : "STAFF",
                 req.getDeviceId() != null ? req.getDeviceId() : "DEV-POS",
-                deviceInfo,
-                clientIp,
-                loc,
-                lat,
-                lon,
+                meta.deviceInfo(),
+                meta.clientIp(),
+                meta.location(),
+                meta.latitude(),
+                meta.longitude(),
                 req.getAccuracy() != null ? req.getAccuracy() : 10.0,
                 req.getSpeed() != null ? req.getSpeed() : 0.0,
-                req.getIsp() != null ? req.getIsp() : "Broadband ISP",
+                meta.isp(),
                 req.getActivity() != null ? req.getActivity() : "MOVING"
         );
 
