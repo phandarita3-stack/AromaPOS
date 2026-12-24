@@ -3,14 +3,16 @@ nixPkgs = ['maven', 'nodejs_20']
 
 [phases.install]
 cmds = [
-  'cd frontend && npm install'
+  'cd frontend && npm ci'
 ]
 
 [phases.build]
 cmds = [
   'cd frontend && npm run build:static',
-  'cd demo && mvn clean package -DskipTests'
+  'ls -la demo/src/main/resources/static/',
+  'cd demo && mvn clean package -DskipTests',
+  'ls -la demo/target/'
 ]
 
 [start]
-cmd = 'cd demo && java -Dserver.port=$PORT -jar target/*.jar'
+cmd = 'cd demo && java -Dserver.port=$PORT -jar target/demo-0.0.1-SNAPSHOT.jar'
