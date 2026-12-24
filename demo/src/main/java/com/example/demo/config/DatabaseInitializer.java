@@ -26,8 +26,8 @@ public class DatabaseInitializer {
                 admin.setId("usr-admin");
                 admin.setName("Admin");
                 admin.setEmail("admin@cafe.com");
-                admin.setPassword(passwordEncoder.encode("admin123"));  // Password: admin123
-                admin.setPinCode(passwordEncoder.encode("9999"));      // PIN: 9999
+                admin.setPassword(passwordEncoder.encode("77778888"));  // Password: 77778888
+                admin.setPinCode(passwordEncoder.encode("77778888"));  // PIN: 77778888
                 admin.setRole("ADMIN");
                 admin.setHourlyRate(50.00);
                 admin.setStatus("ACTIVE");
@@ -43,8 +43,8 @@ public class DatabaseInitializer {
                 admin.setLastLoginMethod("PASSWORD");
 
                 userRepository.save(admin);
-                System.out.println("✅ Admin created: admin@cafe.com / admin123");
-                System.out.println("✅ Admin PIN: 9999");
+                System.out.println("✅ Admin created: admin@cafe.com / 77778888");
+                System.out.println("✅ Admin PIN: 77778888");
             } else {
                 System.out.println("✅ Database already has " + userRepository.count() + " users");
             }
