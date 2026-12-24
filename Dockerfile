@@ -13,16 +13,14 @@ FROM eclipse-temurin:21-jdk-alpine AS builder
 
 WORKDIR /build
 
-# Copy maven wrapper
-COPY demo/.mvn/ .mvn/
-COPY demo/mvnw demo/pom.xml ./
+# Copy everything from demo folder
+COPY demo/ ./
+
+# Make mvnw executable
 RUN chmod +x mvnw
 
 # Download dependencies
 RUN ./mvnw dependency:go-offline -B || true
-
-# Copy source
-COPY demo/src/ ./src/
 
 # Copy frontend build output
 COPY --from=frontend /build/out ./src/main/resources/static/
@@ -30,7 +28,7 @@ COPY --from=frontend /build/out ./src/main/resources/static/
 # Build JAR
 RUN ./mvnw clean package -DskipTests
 
-# Runtime stage  
+# Runtime stage
 FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
