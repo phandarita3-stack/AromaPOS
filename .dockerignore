@@ -1,0 +1,6 @@
+**/node_modules
+**/.next
+frontend/out
+demo/target
+.git
+**/.env*
