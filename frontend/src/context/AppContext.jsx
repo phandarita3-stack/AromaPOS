@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useMemo, useCall
 import { needsRestock } from '../utils/dashboardFilters';
 import { saveDeliveryKey, clearDeliveryKeys } from '../utils/deliveryAccess';
 import confetti from 'canvas-confetti';
-import { api, getStoredUser, saveStoredUser, getStoredStaff, getStoredCategories, saveStoredIngredients, getStoredLoginSessions, recordLoginSession } from '../services/api';
+import { api, BASE_URL, getStoredUser, saveStoredUser, getStoredStaff, getStoredCategories, saveStoredIngredients, getStoredLoginSessions, recordLoginSession } from '../services/api';
 import { DEMO_USERS, DEMO_CUSTOMERS, ROLE_PERMISSIONS } from '../services/coffeeData';
 import { storage } from '../utils/storage';
 import { soundService } from '../services/soundService';
@@ -1752,7 +1752,7 @@ export const AppProvider = ({ children }) => {
   const placeOnlineOrder = useCallback(async (onlineOrder) => {
     // Never publish a client-generated delivery ID to staff or customer history.
     try {
-      const response = await fetch('/api/orders', {
+      const response = await fetch(`${BASE_URL}/orders`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
