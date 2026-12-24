@@ -6,6 +6,7 @@ COPY frontend/package*.json ./
 RUN npm ci --legacy-peer-deps
 
 COPY frontend/ ./
+ENV NEXT_PUBLIC_API_URL=/api
 RUN npm run build:static
 
 # Java build stage

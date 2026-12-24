@@ -3,9 +3,10 @@ import { storage } from '../utils/storage';
 import { checkFaceUniqueness } from '../utils/faceBiometrics';
 import { getDeviceInfo, resolveClientIp, classifyIp, resolveClientLocation, getFullDeviceAuditSnapshot } from '../utils/deviceDetector';
 
-const API_HOST = typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_API_URL
-  ? process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '')
+const configuredApiUrl = typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_API_URL
+  ? process.env.NEXT_PUBLIC_API_URL.trim().replace(/\/$/, '')
   : '';
+const API_HOST = configuredApiUrl === '/api' ? '' : configuredApiUrl;
 export const BASE_URL = API_HOST ? `${API_HOST}/api` : '/api';
 
 const STORAGE_PRODUCTS_KEY = 'aromapos_products';
