@@ -2,9 +2,13 @@ package com.example.demo.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "users")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class User {
+    @Id
     private String id;
     private String name;
     private String email;
@@ -17,11 +21,24 @@ public class User {
     private double hourlyRate;
     private String status; // ACTIVE, INACTIVE
     private String phone;
+
+    @Column(length = 1000)
     private String avatar;
+
     private Boolean faceEnrolled = false;
+
+    @Column(length = 2000)
     private String facePhoto;
+
+    @Column(length = 1000)
     private String faceHash;
+
+    @Column(length = 5000)
     private String faceBiometrics;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_permissions", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "permission")
     private java.util.List<String> permissions = new java.util.ArrayList<>();
     private String lastLoginIp;
     private String lastLoginDevice;
