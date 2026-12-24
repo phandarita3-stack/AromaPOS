@@ -455,8 +455,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fffdf8] text-[#193f33] font-sans selection:bg-[#214d3d] selection:text-white [--color-emerald-600:#214d3d] [--color-emerald-500:#38674e] [--color-emerald-700:#234937]">
-      <header className="sticky top-0 z-40 bg-[#fffdf8] border-b border-[#eae5db]">
+    <div className="min-h-screen bg-[#fffdf8] dark:bg-slate-900 text-[#193f33] dark:text-slate-100 font-sans selection:bg-[#214d3d] selection:text-white dark:selection:bg-emerald-600 [--color-emerald-600:#214d3d] [--color-emerald-500:#38674e] [--color-emerald-700:#234937]">
+      <header className="sticky top-0 z-40 bg-[#fffdf8] dark:bg-slate-900 border-b border-[#eae5db] dark:border-slate-700">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Logo & Title (Adaptive: compact on phone, full on desktop) */}
           <a href="#" className="flex items-center gap-2.5 sm:gap-3 group cursor-pointer text-left shrink-0 select-none">
@@ -926,9 +926,9 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
         {/* Dynamic Products Grid */}
         {filteredProducts.length === 0 ? (
-          <div className="py-20 text-center space-y-3 bg-white rounded-3xl border border-slate-200 shadow-xs animate-fade-in">
-            <Coffee className="w-10 h-10 mx-auto text-slate-400 opacity-60" />
-            <p className="font-bold text-slate-700">
+          <div className="py-20 text-center space-y-3 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-xs animate-fade-in">
+            <Coffee className="w-10 h-10 mx-auto text-slate-400 dark:text-slate-500 opacity-60" />
+            <p className="font-bold text-slate-700 dark:text-slate-300">
               {isKhmer ? 'រកមិនឃើញមុខទំនិញតាមការស្វែងរកនេះទេ' : 'No items match your search criteria.'}
             </p>
             <button
@@ -957,7 +957,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                 <div
                   key={product.id}
                   style={{ animationDelay: staggerDelay }}
-                  className={`animate-card-in rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between group hover:border-emerald-400 hover:-translate-y-2 hover:shadow-2xl transition-all duration-300 ease-out shadow-xs card-shine-hover ${isOutOfStock ? 'opacity-70 grayscale-20' : ''
+                  className={`animate-card-in rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col justify-between group hover:border-emerald-400 dark:hover:border-emerald-500 hover:-translate-y-2 hover:shadow-2xl transition-all duration-300 ease-out shadow-xs card-shine-hover ${isOutOfStock ? 'opacity-70 grayscale-20' : ''
                     }`}
                 >
                   {/* Image Container */}
@@ -970,7 +970,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900/20 via-transparent to-transparent group-hover:opacity-40 transition-opacity duration-300" />
 
                     {/* Category Tag */}
-                    <span className="absolute top-2 sm:top-3 left-2 sm:left-3 px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-white/95 backdrop-blur-md text-emerald-800 border border-slate-200 shadow-xs group-hover:bg-white group-hover:border-emerald-300 transition-colors">
+                    <span className="absolute top-2 sm:top-3 left-2 sm:left-3 px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-white/95 dark:bg-slate-700/95 backdrop-blur-md text-emerald-800 dark:text-emerald-300 border border-slate-200 dark:border-slate-600 shadow-xs group-hover:bg-white dark:group-hover:bg-slate-700 group-hover:border-emerald-300 dark:group-hover:border-emerald-500 transition-colors">
                       {isKhmer ? (product.categoryKm || product.category) : product.category}
                     </span>
 
