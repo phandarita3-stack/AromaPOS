@@ -32,12 +32,15 @@ public class BakongService {
     }
 
     /**
-     * Generates a real dynamic Bakong KHQR code and MD5 inquiry hash.
-     * Always returns a valid QR code, even if deeplink API fails.
+     * Generates a dynamic Bakong KHQR code and MD5 inquiry hash.
+     * Deeplink lookup is optional and does not invalidate a generated QR code.
      */
     public Map<String, Object> generateKhqr(String billNumber, double amount, String currency) {
         if (currency == null || currency.isBlank()) {
             currency = "USD";
+        }
+        if (!Double.isFinite(amount) || amount <= 0) {
+            throw new IllegalArgumentException("Amount must be greater than zero");
         }
 
         try {
@@ -69,7 +72,7 @@ public class BakongService {
             }
 
             Map<String, Object> result = new HashMap<>();
-            result.put("success", true);  // Always true - QR code is generated!
+            result.put("success", true);
             result.put("khqr", khqrString);
             result.put("md5", md5);
             result.put("qrImageUrl", qrImageUrl);
@@ -87,30 +90,9 @@ public class BakongService {
             return result;
 
         } catch (Exception e) {
-            // Fallback: Return minimal valid response so frontend doesn't crash
             System.err.println("[BakongService] KHQR generation failed: " + e.getMessage());
-            e.printStackTrace();
-            return buildErrorQrResponse(billNumber, amount, currency, "KHQR generation issue: " + e.getMessage());
+            throw new IllegalStateException("KHQR generation failed: " + e.getMessage(), e);
         }
-    }
-
-    /**
-     * Builds a safe fallback QR response so transient gateway errors do not block checkout.
-     */
-    public Map<String, Object> buildErrorQrResponse(String billNumber, double amount, String currency, String errorMessage) {
-        Map<String, Object> errorResult = new HashMap<>();
-        errorResult.put("success", true);
-        errorResult.put("error", errorMessage);
-        errorResult.put("amount", amount);
-        errorResult.put("currency", currency);
-        errorResult.put("billNumber", billNumber);
-        errorResult.put("merchantName", bakongConfig.getMerchantName());
-        errorResult.put("merchantId", bakongConfig.getMerchantId());
-        errorResult.put("qrImageUrl", "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
-                java.net.URLEncoder.encode("Error: Amount $" + amount + " - Contact cashier", java.nio.charset.StandardCharsets.UTF_8));
-        errorResult.put("md5", "error");
-        errorResult.put("khqr", "ERROR");
-        return errorResult;
     }
 
     /**
@@ -122,6 +104,7 @@ public class BakongService {
 
         HttpRequest req = HttpRequest.newBuilder()
                 .uri(URI.create(url))
+                .timeout(java.time.Duration.ofSeconds(10))
                 .header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + bakongConfig.getToken())
                 .POST(HttpRequest.BodyPublishers.ofString(payload))

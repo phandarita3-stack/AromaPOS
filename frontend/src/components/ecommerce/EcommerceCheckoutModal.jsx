@@ -6,10 +6,6 @@ import { api } from '../../services/api';
 import { downloadInvoice } from '../../utils/invoiceDownloader';
 import confetti from 'canvas-confetti';
 import {
-  generateOfficialBakongKhqr,
-  getStoredMerchantBakongId
-} from '../../utils/khqrGenerator';
-import {
   X,
   QrCode,
   Banknote,
@@ -60,6 +56,7 @@ export const EcommerceCheckoutModal = ({
   const [paymentMethod, setPaymentMethod] = useState('KHQR'); // 'KHQR' | 'COD'
   const [khqrData, setKhqrData] = useState(null);
   const [isKhqrLoading, setIsKhqrLoading] = useState(false);
+  const [khqrError, setKhqrError] = useState('');
   const [cashChangeNote, setCashChangeNote] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(300); // 5 mins
   const [isCopied, setIsCopied] = useState(false);
@@ -71,39 +68,40 @@ export const EcommerceCheckoutModal = ({
       setFlowState('PAYMENT');
       setProcessingStep(1);
       setConfirmedOrder(null);
+      setKhqrData(null);
+      setKhqrError('');
       setSecondsLeft(300);
       setIsCopied(false);
     }
   }, [isOpen]);
 
-  // Generate real official NBC Bakong KHQR whenever modal opens with KHQR selected
+  // Generate the same server-configured KHQR used by POS.
   useEffect(() => {
     let timer = null;
     let isCancelled = false;
 
     if (isOpen && paymentMethod === 'KHQR' && orderData && flowState === 'PAYMENT') {
-      setIsKhqrLoading(!khqrData);
+      const billNumber = `ONL-${Date.now()}`;
+      setKhqrData(null);
+      setKhqrError('');
+      setIsKhqrLoading(true);
 
-      const billNumber = 'ONL-' + Math.floor(1000 + Math.random() * 9000);
-      const merchantId = getStoredMerchantBakongId() || 'sophara_len1@bkrt';
-
-      generateOfficialBakongKhqr({
-        merchantId,
-        merchantName: 'AROMA COFFEE ROASTERY',
-        merchantCity: 'Phnom Penh',
-        acquiringBank: 'Bakong',
+      api.generateBakongQr({
         amount: orderData.grandTotal,
         currency: 'USD',
         billNumber
       }).then((result) => {
-        if (!isCancelled && result && result.success) {
+        if (isCancelled) return;
+        if (result?.success && result.khqr && result.md5 && result.qrImageUrl) {
           setKhqrData(result);
-          setIsKhqrLoading(false);
+        } else {
+          setKhqrError(result?.message || result?.error || 'Bakong did not return a valid QR code.');
         }
-      }).catch(() => {
-        if (!isCancelled) {
-          setIsKhqrLoading(false);
-        }
+        setIsKhqrLoading(false);
+      }).catch((error) => {
+        if (isCancelled) return;
+        setKhqrError(error.message || 'Unable to connect to the Bakong payment service.');
+        setIsKhqrLoading(false);
       });
 
       timer = setInterval(() => {
@@ -130,9 +128,12 @@ export const EcommerceCheckoutModal = ({
           if (!isCancelled && res && res.paid) {
             clearInterval(pollTimer);
             completeOrderInstantly('BAKONG_AUTO_CHECK');
+          } else if (!isCancelled && ['ERROR', 'EXCEPTION', 'TOKEN_EXPIRED'].includes(res?.status)) {
+            setKhqrError(res.message || 'Bakong payment status could not be verified.');
           }
         } catch (e) {
           console.error('Bakong auto-check error', e);
+          if (!isCancelled) setKhqrError(`Payment status check failed: ${e.message}`);
         }
       }, 1500);
     }
@@ -228,17 +229,26 @@ export const EcommerceCheckoutModal = ({
         });
       } catch (e) { }
 
-      // Auto-open invoice modal if callback provided (parent will close this modal)
+      // Auto-open invoice modal if callback provided
+      console.log('🎯 Checking invoice modal:', {
+        hasCallback: !!onOpenInvoiceModal,
+        hasOrder: !!confirmedOrderResult,
+        order: confirmedOrderResult
+      });
+
       if (onOpenInvoiceModal && confirmedOrderResult) {
+        console.log('✅ Opening invoice modal with order:', confirmedOrderResult.orderNumber);
         // Show success message first, then open invoice
         setFlowState('SUCCESS');
         setTimeout(() => {
+          console.log('🎉 Calling onOpenInvoiceModal...');
           onClose();
           onOpenInvoiceModal(confirmedOrderResult);
         }, 1500); // Increased delay to show success state
         return;
       }
 
+      console.log('⚠️ Invoice modal not opened - missing callback or order');
       // Otherwise show success screen in this modal
       setFlowState('SUCCESS');
     } catch (error) {
@@ -570,10 +580,17 @@ export const EcommerceCheckoutModal = ({
                     ) : (
                       <div className="w-48 h-48 sm:w-56 sm:h-56 flex flex-col items-center justify-center gap-2 text-slate-500">
                         <QrCode className="w-12 h-12 text-rose-600 opacity-60" />
-                        <span className="text-xs font-bold text-slate-700">Bakong KHQR Ready</span>
+                        <span className="text-xs font-bold text-slate-700">
+                          {khqrError ? 'Bakong QR unavailable' : 'Waiting for Bakong QR'}
+                        </span>
                       </div>
                     )}
                   </div>
+                  {khqrError && (
+                    <p role="alert" className="text-xs font-semibold text-rose-700">
+                      {khqrError}
+                    </p>
+                  )}
 
                   {/* Total Amount in USD & KHR */}
                   <div className="space-y-0.5">
@@ -596,7 +613,7 @@ export const EcommerceCheckoutModal = ({
                     <button
                       type="button"
                       onClick={() => {
-                        completeOrder("BAKONG_DEMO");
+                        completeOrderInstantly("BAKONG_DEMO");
                       }}
                       className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-md"
                       title="Demo Mode: Simulate successful payment"

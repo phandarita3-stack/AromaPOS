@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   X,
@@ -60,6 +60,11 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
   const [isCheckingManual, setIsCheckingManual] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const [isCopied, setIsCopied] = useState(false);
+  const completionInProgress = useRef(false);
+
+  useEffect(() => {
+    if (isOpen) completionInProgress.current = false;
+  }, [isOpen]);
 
   const handleCopyKhqr = () => {
     if (khqrData?.khqr) {
@@ -131,24 +136,34 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                 if (checkRes && checkRes.paid) {
                   clearInterval(pollInterval);
                   setIsKhqrPaid(true);
-                  // Play authentic cash register chime and announce exact money amount in Khmer!
-                  soundService.playKhmerPaymentSuccessSound({ paymentMethod: 'KHQR', amount: total, currency: 'USD' });
                   const displayNotice = formatKhmerDisplayAnnouncement(total, 'USD');
                   setStatusMessage({ type: 'success', text: isKhmer ? `✅ ${displayNotice} (NBC Bakong)` : `Payment Confirmed: $${total.toFixed(2)} USD by NBC Bakong Gateway!` });
                   // Automatically finalize checkout when paid!
                   setTimeout(() => {
                     handleCompleteOrder();
                   }, 400);
+                } else if (['ERROR', 'EXCEPTION', 'TOKEN_EXPIRED'].includes(checkRes?.status)) {
+                  setStatusMessage({ type: 'error', text: checkRes.message || 'Bakong payment status could not be verified.' });
                 }
               } catch (e) {
-                console.error('Polling error', e);
+                if (!isCancelled) {
+                  console.error('Polling error', e);
+                  setStatusMessage({ type: 'error', text: e.message || 'Unable to check Bakong payment status.' });
+                }
               }
             }, 1500);
+          }
+          else {
+            const message = data?.message || data?.error || 'Bakong did not return a valid QR code.';
+            setStatusMessage({ type: 'error', text: message });
+            if (showToast) showToast(message, 'error');
           }
         })
         .catch((err) => {
           if (!isCancelled) {
             setIsKhqrLoading(false);
+            setStatusMessage({ type: 'error', text: err.message || 'Unable to connect to Bakong.' });
+            if (showToast) showToast(err.message || 'Unable to connect to Bakong.', 'error');
             console.error('Error generating KHQR', err);
           }
         });
@@ -178,13 +193,16 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
       const res = await api.checkBakongPayment(khqrData.md5);
       if (res && res.paid) {
         setIsKhqrPaid(true);
-        soundService.playKhmerPaymentSuccessSound({ paymentMethod: 'KHQR', amount: total, currency: 'USD' });
         const displayNotice = formatKhmerDisplayAnnouncement(total, 'USD');
         setStatusMessage({ type: 'success', text: isKhmer ? `✅ ${displayNotice} (${res.fromAccountId || 'Bakong Wallet'})` : `Verified! Transaction received from ${res.fromAccountId || 'Bakong Wallet'}` });
         if (showToast) showToast(isKhmer ? `✅ ${displayNotice}` : `Payment Verified: $${total.toFixed(2)} USD via NBC Bakong!`, 'success');
         setTimeout(() => {
           handleCompleteOrder();
         }, 1200);
+      } else if (['ERROR', 'EXCEPTION', 'TOKEN_EXPIRED'].includes(res?.status)) {
+        const message = res.message || 'Bakong payment status could not be verified.';
+        setStatusMessage({ type: 'error', text: message });
+        if (showToast) showToast(message, 'error');
       } else {
         soundService.playBeepSound();
         const msg = res?.message || 'Transaction is still pending on Bakong network.';
@@ -192,7 +210,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
         if (showToast) showToast('Pending: Customer transfer not yet detected.', 'info');
       }
     } catch (e) {
-      setStatusMessage({ type: 'error', text: 'Error querying gateway. Please check connection or verify manually.' });
+      setStatusMessage({ type: 'error', text: e.message || 'Error querying gateway. Please check connection or verify manually.' });
     } finally {
       setIsCheckingManual(false);
     }
@@ -223,6 +241,8 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   const handleCompleteOrder = async () => {
+    if (completionInProgress.current) return;
+
     if (!activeShift) {
       if (showToast) {
         showToast(
@@ -241,20 +261,21 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
       return;
     }
 
+    completionInProgress.current = true;
     setIsProcessing(true);
     try {
-      // Play real cash register chime sound and Khmer voice announcement!
+      await processCheckout(
+        paymentMethod,
+        paymentMethod === 'CASH' ? numericTendered : total
+      );
       soundService.playKhmerPaymentSuccessSound({
         paymentMethod,
         amount: paymentMethod === 'CASH' ? numericTendered : total,
         currency: 'USD'
       });
-      await processCheckout(
-        paymentMethod,
-        paymentMethod === 'CASH' ? numericTendered : total
-      );
       handleClose();
     } catch (err) {
+      completionInProgress.current = false;
       console.error(err);
     } finally {
       setIsProcessing(false);
@@ -265,7 +286,6 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
     setTerminalStatus('PROCESSING');
     setTimeout(() => {
       setTerminalStatus('APPROVED');
-      soundService.playKhmerPaymentSuccessSound({ paymentMethod: 'CARD', amount: total, currency: 'USD' });
       setTimeout(() => {
         handleCompleteOrder();
       }, 700);
@@ -652,7 +672,6 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                       disabled={isKhqrPaid}
                       onClick={() => {
                         setIsKhqrPaid(true);
-                        soundService.playKhmerPaymentSuccessSound({ paymentMethod: 'KHQR', amount: total, currency: 'USD' });
                         const displayNotice = formatKhmerDisplayAnnouncement(total, 'USD');
                         setStatusMessage({ type: 'success', text: isKhmer ? `✅ ${displayNotice} (DEMO MODE)` : `✅ Payment Simulated: $${total.toFixed(2)} USD (DEMO MODE)` });
                         setTimeout(() => {

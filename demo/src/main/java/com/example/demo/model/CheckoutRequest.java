@@ -11,6 +11,7 @@ public class CheckoutRequest {
     private String customerEmail;
     private String customerName;
     private double discount;
+    private double deliveryFee;
     private String customerPhone;
     private int loyaltyPointsUsed;
     private int loyaltyPointsEarned;
@@ -69,6 +70,14 @@ public class CheckoutRequest {
 
     public void setDiscount(double discount) {
         this.discount = discount;
+    }
+
+    public double getDeliveryFee() {
+        return deliveryFee;
+    }
+
+    public void setDeliveryFee(double deliveryFee) {
+        this.deliveryFee = deliveryFee;
     }
 
     public String getCustomerPhone() {

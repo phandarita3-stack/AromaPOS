@@ -11,6 +11,7 @@ public class Order {
     private double subtotal;
     private double tax;
     private double discount;
+    private double deliveryFee;
     private double total;
     private String paymentMethod; // CASH, CARD, QR_CODE
     private double amountPaid;
@@ -107,6 +108,14 @@ public class Order {
 
     public void setDiscount(double discount) {
         this.discount = discount;
+    }
+
+    public double getDeliveryFee() {
+        return deliveryFee;
+    }
+
+    public void setDeliveryFee(double deliveryFee) {
+        this.deliveryFee = deliveryFee;
     }
 
     public double getTotal() {

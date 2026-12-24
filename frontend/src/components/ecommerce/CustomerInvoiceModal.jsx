@@ -43,6 +43,7 @@ export const CustomerInvoiceModal = ({
   const totalNum = Number(order.total || order.grandTotal || 0);
   const totalUsd = totalNum.toFixed(2);
   const subtotalUsd = Number(order.subtotal || order.total || totalNum).toFixed(2);
+  const taxNum = Number(order.tax || 0);
   const discountNum = Number(order.discount || 0);
   const deliveryFeeNum = Number(order.deliveryFee || 0);
   const totalRiel = order.rielTotal || Math.round(totalNum * (storeInfo?.currencyRate || 4100)).toLocaleString();
@@ -257,10 +258,12 @@ export const CustomerInvoiceModal = ({
                   <span className="font-bold font-mono text-stone-900">${deliveryFeeNum.toFixed(2)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-[10px] text-stone-500">
-                <span>Included VAT (8%):</span>
-                <span className="font-mono">${(totalNum * 0.08 / 1.08).toFixed(2)}</span>
-              </div>
+              {taxNum > 0 && (
+                <div className="flex justify-between text-[10px] text-stone-500">
+                  <span>VAT:</span>
+                  <span className="font-mono">${taxNum.toFixed(2)}</span>
+                </div>
+              )}
               <div className="flex justify-between items-baseline pt-2 border-t border-stone-300 font-extrabold text-sm sm:text-base text-stone-950">
                 <span>GRAND TOTAL:</span>
                 <div className="text-right">

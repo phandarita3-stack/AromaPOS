@@ -2695,13 +2695,13 @@ export const api = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ billNumber, amount, currency })
       });
-      if (res.ok) {
-        return await res.json();
-      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `Bakong QR request failed (${res.status})`);
+      return data;
     } catch (e) {
       console.error('Failed to generate Bakong KHQR', e);
+      throw e;
     }
-    return null;
   },
 
   async checkBakongPayment(md5) {
@@ -2711,13 +2711,13 @@ export const api = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ md5 })
       });
-      if (res.ok) {
-        return await res.json();
-      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `Bakong payment check failed (${res.status})`);
+      return data;
     } catch (e) {
       console.error('Failed to query Bakong payment status', e);
+      throw e;
     }
-    return { paid: false, status: 'ERROR' };
   },
 
   async getBakongConfig() {

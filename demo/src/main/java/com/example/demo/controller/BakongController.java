@@ -3,6 +3,7 @@ package com.example.demo.controller;
 import com.example.demo.config.BakongConfig;
 import com.example.demo.service.BakongService;
 import com.example.demo.service.BakongTokenRefreshService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,12 +43,13 @@ public class BakongController {
         String currency = String.valueOf(body.getOrDefault("currency", "USD"));
         try {
             return ResponseEntity.ok(bakongService.generateKhqr(billNumber, amount, currency));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
         } catch (Exception e) {
             System.err.println("[BakongController] QR generation error: " + e.getMessage());
-            e.printStackTrace();
-            return ResponseEntity.ok(
-                    bakongService.buildErrorQrResponse(billNumber, amount, currency, "Controller error: " + e.getMessage())
-            );
+            String message = e.getMessage() != null ? e.getMessage() : "Bakong QR generation failed";
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(Map.of("success", false, "message", message));
         }
     }
 

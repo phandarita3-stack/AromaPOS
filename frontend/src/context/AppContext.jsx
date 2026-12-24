@@ -1770,6 +1770,7 @@ export const AppProvider = ({ children }) => {
           paymentMethod: onlineOrder.paymentMethod || 'KHQR',
           amountPaid: onlineOrder.total || 0,
           discount: onlineOrder.discount || 0,
+          deliveryFee: onlineOrder.deliveryFee || 0,
           orderType: onlineOrder.orderType || 'PICKUP',
           customerId: onlineOrder.customerId,
           customerEmail: onlineOrder.customerEmail,
@@ -1796,10 +1797,20 @@ export const AppProvider = ({ children }) => {
         console.error('Missing order reference in response:', saved);
         throw new Error('Missing order reference');
       }
+      if (!Array.isArray(saved.items) || saved.items.length !== (onlineOrder.items || []).length || !Number.isFinite(Number(saved.total))) {
+        console.error('Incomplete server invoice response:', saved);
+        throw new Error('The server saved the order but did not return complete invoice details');
+      }
 
       onlineOrder = {
-        ...onlineOrder, id: saved.id, orderNumber: saved.orderNumber,
-        createdAt: saved.createdAt, deliveryStatus: saved.deliveryStatus
+        ...onlineOrder,
+        ...saved,
+        items: saved.items.map((item, index) => ({
+          ...(onlineOrder.items || [])[index],
+          ...item
+        })),
+        deliveryFee: saved.deliveryFee ?? onlineOrder.deliveryFee ?? 0,
+        rielTotal: onlineOrder.rielTotal
       };
       const viewer = response.headers.get('X-Delivery-Key');
       if (viewer) {

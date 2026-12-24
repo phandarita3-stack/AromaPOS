@@ -145,9 +145,10 @@ public class OrderService {
         }
 
         double discount = request.getDiscount() > 0 ? request.getDiscount() : 0.0;
-        double tax = Math.round((subtotal - discount) * 0.08 * 100.0) / 100.0;
+        double deliveryFee = isOnlineOrder ? Math.max(0.0, request.getDeliveryFee()) : 0.0;
+        double tax = isOnlineOrder ? 0.0 : Math.round((subtotal - discount) * 0.08 * 100.0) / 100.0;
         if (tax < 0) tax = 0;
-        double total = Math.max(0.0, Math.round((subtotal - discount + tax) * 100.0) / 100.0);
+        double total = Math.max(0.0, Math.round((subtotal - discount + deliveryFee + tax) * 100.0) / 100.0);
 
         double amountPaid = request.getAmountPaid() >= total ? request.getAmountPaid() : total;
         double change = Math.round((amountPaid - total) * 100.0) / 100.0;
@@ -194,6 +195,7 @@ public class OrderService {
         }
         order.setLoyaltyPointsUsed(request.getLoyaltyPointsUsed());
         order.setLoyaltyPointsEarned(request.getLoyaltyPointsEarned());
+        order.setDeliveryFee(deliveryFee);
 
         if ("DELIVERY".equals(order.getOrderType())) order.setDeliveryStatus("PREPARING");
         orders.add(0, order);
