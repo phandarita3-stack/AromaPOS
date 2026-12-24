@@ -9,9 +9,9 @@ cmds = [
 [phases.build]
 cmds = [
   'cd frontend && npm run build:static',
-  'ls -la demo/src/main/resources/static/',
-  'cd demo && mvn clean package -DskipTests',
-  'ls -la demo/target/'
+  'ls -la demo/src/main/resources/static/ || echo "Static folder not found"',
+  'cd demo && chmod +x mvnw && ./mvnw clean package -DskipTests',
+  'ls -la demo/target/*.jar'
 ]
 
 [start]
