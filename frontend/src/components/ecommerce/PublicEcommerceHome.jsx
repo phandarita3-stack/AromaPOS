@@ -356,8 +356,10 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
       ...orderData,
       customerEmail: customerUser.email,
       customerId: customerUser.id,
-      customerName: customerUser.name || orderData.customerName,
-      customerPhone: customerUser.phone || orderData.customerPhone
+      customerName: orderData.customerName || customerUser.name,
+      customerPhone: orderData.customerPhone || customerUser.phone,
+      deliveryLatitude: orderData.deliveryLatitude ?? deliveryCoordinates?.latitude ?? null,
+      deliveryLongitude: orderData.deliveryLongitude ?? deliveryCoordinates?.longitude ?? null
     });
     setIsCartOpen(false);
     setIsCheckoutModalOpen(true);
@@ -365,11 +367,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
 
   const handleOrderPlacedSuccess = async (order) => {
     const newOrder = await placeOnlineOrder(order);
-    setIsCheckoutModalOpen(false);
     setLatestPlacedOrder(newOrder);
-    setIsInvoiceModalOpen(true);
     setCartItems([]);
-    setPendingCheckoutOrderData(null);
     setIsCartOpen(false);
     return newOrder;
   };
@@ -1635,10 +1634,13 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
         initialAddress={currentDeliveryAddress}
       />
 
-      {/* 3. Checkout & Payment Modal (Bakong KHQR & COD) */}
+      {/* 3. Checkout & Payment Modal (Bakong KHQR, Card & COD/Pickup) */}
       <EcommerceCheckoutModal
         isOpen={isCheckoutModalOpen}
-        onClose={() => setIsCheckoutModalOpen(false)}
+        onClose={() => {
+          setIsCheckoutModalOpen(false);
+          setPendingCheckoutOrderData(null);
+        }}
         orderData={pendingCheckoutOrderData}
         onOrderPlaced={handleOrderPlacedSuccess}
         onOpenLiveDeliveryMap={(order) => {
@@ -1693,14 +1695,14 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               deliveryLatitude: !isPickup ? deliveryCoordinates?.latitude : null,
               deliveryLongitude: !isPickup ? deliveryCoordinates?.longitude : null,
               deliveryNotes: '',
-              pickupBranch: isPickup ? (branchObj?.name || 'Aroma BKK1 Flagship Roastery') : null,
+              pickupBranch: isPickup ? branchObj : null,
               cartItems,
               subtotal,
               discount: 0,
               appliedPromo: null,
               deliveryFee,
               grandTotal,
-              rielGrandTotal: Math.round(grandTotal * 4100).toLocaleString()
+              rielGrandTotal: Math.round(grandTotal * currencyRate).toLocaleString()
             });
           }
         }}

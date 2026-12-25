@@ -2672,22 +2672,6 @@ export const api = {
   },
 
   // NBC Bakong KHQR Real-Time Integration
-  async getBakongConfig() {
-    try {
-      const res = await fetch(`${BASE_URL}/bakong/config`);
-      if (res.ok) return await res.json();
-    } catch (e) {
-      console.warn('Failed to load Bakong config from backend', e);
-    }
-    return {
-      merchantId: 'sophara_len1@bkrt',
-      merchantName: 'COFFEE POS',
-      merchantCity: 'Phnom Penh',
-      acquiringBank: 'Bakong',
-      telegramEnabled: true
-    };
-  },
-
   async generateBakongQr({ billNumber, amount, currency = 'USD' }) {
     try {
       const res = await fetch(`${BASE_URL}/bakong/generate-qr`, {

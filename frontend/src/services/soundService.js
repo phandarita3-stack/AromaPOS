@@ -32,7 +32,7 @@ class SoundService {
       if (storedKm !== null) {
         this.khmerVoiceEnabled = storedKm === 'true';
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   getAudioContext() {
@@ -43,7 +43,7 @@ class SoundService {
       }
     }
     if (this.audioCtx && this.audioCtx.state === 'suspended') {
-      this.audioCtx.resume().catch(() => {});
+      this.audioCtx.resume().catch(() => { });
     }
     return this.audioCtx;
   }
@@ -56,7 +56,7 @@ class SoundService {
     this.soundEnabled = !!enabled;
     try {
       localStorage.setItem('aromapos_sound_enabled', String(this.soundEnabled));
-    } catch (e) {}
+    } catch (e) { }
     if (this.soundEnabled) {
       this.playBeepSound();
     }
@@ -246,7 +246,7 @@ class SoundService {
     this.khmerVoiceEnabled = !!enabled;
     try {
       localStorage.setItem('aromapos_khmer_voice_enabled', String(this.khmerVoiceEnabled));
-    } catch (e) {}
+    } catch (e) { }
     if (this.khmerVoiceEnabled) {
       this.playKhmerVoice('success');
     }
@@ -313,7 +313,7 @@ class SoundService {
         utterance.rate = 0.95;
         window.speechSynthesis.speak(utterance);
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   /**
@@ -546,7 +546,7 @@ class SoundService {
     if (typeof window !== 'undefined' && 'navigator' in window && navigator.vibrate) {
       try {
         navigator.vibrate([300, 150, 300, 150, 400]);
-      } catch (e) {}
+      } catch (e) { }
     }
   }
 
@@ -559,14 +559,14 @@ class SoundService {
         try {
           osc.stop();
           osc.disconnect();
-        } catch (e) {}
+        } catch (e) { }
       });
       this.alarmOscillators = [];
     }
     if (typeof window !== 'undefined' && 'navigator' in window && navigator.vibrate) {
       try {
         navigator.vibrate(0);
-      } catch (e) {}
+      } catch (e) { }
     }
   }
 }

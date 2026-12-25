@@ -37,3 +37,6 @@ pnpm-debug.log*
 # Environment files
 .env*.local
 
+
+# Local Chrome profile
+/.chrome-eval/

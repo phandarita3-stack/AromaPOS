@@ -1,31 +1,21 @@
 # Build stage: compile Spring Boot backend with Maven and Java 21
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
 WORKDIR /app
 
-# Copy Maven wrapper & POM file
-COPY .mvn/ .mvn/
-COPY mvnw pom.xml ./
-RUN chmod +x mvnw
+COPY pom.xml ./
+RUN mvn dependency:go-offline -B || true
 
-# Pre-fetch Maven dependencies
-RUN ./mvnw dependency:go-offline -B || true
-
-# Copy source code and build production jar
 COPY src/ src/
-RUN ./mvnw clean package -DskipTests
+RUN mvn clean package -DskipTests -B
 
 # Runtime stage: minimal JRE 21 Alpine image
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-# Create persistent directory for uploads
 RUN mkdir -p uploads && chmod 777 uploads
-
-# Copy built JAR from builder stage
 COPY --from=builder /app/target/*.jar app.jar
 
 ENV PORT=8080
 EXPOSE 8080
 
-ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT} -jar app.jar"]
-
+ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]

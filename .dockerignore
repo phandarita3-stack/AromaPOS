@@ -1,0 +1,11 @@
+.git
+**/node_modules
+frontend/.next
+frontend/out
+demo/target
+demo/uploads
+live-delivery-tracking
+landing_page
+*.log
+*.png
+*.svg

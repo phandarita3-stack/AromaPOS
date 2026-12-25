@@ -1055,7 +1055,7 @@ export const AppProvider = ({ children }) => {
         saveStoredUser(updatedUser);
       }
       if (loadStaffAndAudits) await loadStaffAndAudits();
-      showToast(isKhmer ? 'បានរក្សាទុក Face ID ជោគជ័យ!' : 'Face ID enrolled and saved successfully!', 'success');
+      showToast(storage.getItem('aroma_lang') === 'km' ? 'បានរក្សាទុក Face ID ជោគជ័យ!' : 'Face ID enrolled and saved successfully!', 'success');
       return res;
     } catch (err) {
       showToast(err.message || 'Face enrollment failed', 'error');
