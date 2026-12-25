@@ -1778,6 +1778,8 @@ export const AppProvider = ({ children }) => {
           customerPhone: onlineOrder.customerPhone,
           channel: 'ONLINE_ECOMMERCE',
           deliveryAddress: onlineOrder.deliveryAddress,
+          deliveryLatitude: onlineOrder.deliveryLatitude,
+          deliveryLongitude: onlineOrder.deliveryLongitude,
           notes: onlineOrder.notes || 'Online Store Delivery'
         })
       });

@@ -195,6 +195,8 @@ export const EcommerceCartDrawer = ({
       customerPhone: customerPhone.trim(),
       carrier: carrier?.name || 'Cambodia Mobile',
       deliveryAddress: orderType === 'DELIVERY' ? `${streetAddress.trim()}, ${district}, Phnom Penh` : null,
+      deliveryLatitude: null,
+      deliveryLongitude: null,
       deliveryNotes: orderType === 'DELIVERY' ? deliveryNotes.trim() : null,
       pickupBranch: orderType === 'PICKUP' ? STORE_BRANCHES.find(b => b.id === selectedBranch) : null,
       cartItems,

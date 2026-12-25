@@ -223,10 +223,10 @@ export const Sidebar = () => {
         aria-modal={isMobileMenuOpen || undefined}
         aria-label={isKhmer ? 'ម៉ឺនុយ' : 'Staff menu'}
         className={`
-          fixed inset-y-0 left-0 z-50 ${isWhite ? 'bg-white border-slate-200/80 text-slate-700 shadow-xs' : 'bg-[#09101d]/95 backdrop-blur-2xl border-slate-800/80 text-slate-300 shadow-2xl'} border-r flex flex-col justify-between shrink-0 h-dvh select-none transition-all duration-300 ease-in-out font-sans
+          fixed inset-y-0 left-0 z-50 ${isWhite ? 'bg-white border-slate-200/80 text-slate-700 shadow-xs' : 'bg-[#09101d]/95 backdrop-blur-2xl border-slate-800/80 text-slate-300 shadow-2xl'} border-r flex flex-col justify-between shrink-0 h-dvh select-none transition-all duration-300 ease-in-out motion-reduce:transition-none font-sans
           lg:static lg:h-dvh lg:z-30 lg:translate-x-0
           ${isMobileMenuOpen ? 'translate-x-0 w-72 shadow-2xl' : 'max-lg:hidden'}
-          ${isCollapsed ? 'lg:w-20' : 'lg:w-64'}
+          ${isCollapsed ? 'lg:w-20' : 'lg:w-60'}
         `}
       >
         {/* Top Header & Brand Bar */}
@@ -338,24 +338,27 @@ export const Sidebar = () => {
                               setActiveTab(item.id);
                               setIsMobileMenuOpen(false);
                             }}
-                            className={`w-full flex items-center ${
+                            className={`w-full relative flex items-center outline-none ${
                               isCollapsed ? 'justify-center p-3' : 'justify-between px-3 py-2.5'
-                            } rounded-xl font-semibold text-sm transition-colors duration-150 cursor-pointer ${
+                            } rounded-lg font-semibold text-sm transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 ${
                               isActive
                                 ? (isWhite 
-                                    ? 'bg-emerald-700 text-white'
-                                    : 'bg-emerald-700 text-white')
+                                    ? 'bg-amber-100 text-amber-950'
+                                    : 'bg-[#2a1d14] text-amber-100')
                                 : (isWhite 
                                     ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' 
                                     : 'text-slate-400 hover:text-white hover:bg-slate-800/60')
                             }`}
                             aria-current={isActive ? 'page' : undefined} aria-label={itemLabel} title={isCollapsed ? itemLabel : undefined}
                           >
+                            {isActive && (
+                              <span aria-hidden="true" className={`absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full ${isWhite ? 'bg-amber-600' : 'bg-amber-400'}`} />
+                            )}
                             <div className="flex items-center gap-3 min-w-0">
                               <Icon
                                 className={`w-4 h-4 shrink-0 transition-transform ${
                                   isActive 
-                                    ? 'text-white stroke-[2.5]' 
+                                    ? (isWhite ? 'text-amber-900 stroke-[2.5]' : 'text-amber-300 stroke-[2.5]')
                                     : (isWhite ? 'text-slate-500 group-hover:text-emerald-700' : 'text-slate-400 group-hover:text-emerald-400')
                                 }`}
                               />

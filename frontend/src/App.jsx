@@ -113,7 +113,7 @@ export const AppContent = ({ forcePos = false }) => {
         )}
 
         {/* Dynamic View Router with Role Protection */}
-        <main className="flex-1 flex overflow-hidden relative pb-14 md:pb-0">
+        <main className="flex-1 flex overflow-hidden relative pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
           {activeTab === 'pos' && <PosTerminal />}
           {activeTab === 'dashboard' && <Dashboard />}
           {activeTab === 'slideshow' && <SlideshowFooterManagement />}

@@ -102,7 +102,7 @@ export const Header = () => {
   const { icon: TabIcon, title } = getTabInfo();
 
   return (
-    <header className={`h-16 shrink-0 border-b px-2 sm:px-6 flex items-center justify-between sticky top-0 z-20 select-none shadow-xs ${
+    <header className={`h-16 shrink-0 border-b px-2 sm:px-5 flex items-center justify-between sticky top-0 z-20 select-none ${
       isWhite 
         ? 'bg-white/95 backdrop-blur-xl border-slate-200/80 text-slate-900' 
         : 'bg-[#09101d]/90 backdrop-blur-2xl border-slate-800/80 text-white'
@@ -112,13 +112,13 @@ export const Header = () => {
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className={`lg:hidden p-2 rounded-xl border transition cursor-pointer shrink-0 ${
+          className={`lg:hidden w-11 h-11 rounded-lg border transition cursor-pointer shrink-0 flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
             isWhite 
               ? 'bg-slate-100 border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-200/80' 
               : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700'
           }`}
-          title="Open Navigation Menu"
-          aria-expanded={isMobileMenuOpen} aria-controls="staff-menu" aria-label={isKhmer ? 'ម៉ឺនុយ' : 'Open menu'}
+          title={isMobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+          aria-expanded={isMobileMenuOpen} aria-controls="staff-menu" aria-label={isMobileMenuOpen ? (isKhmer ? 'បិទម៉ឺនុយ' : 'Close menu') : (isKhmer ? 'ម៉ឺនុយ' : 'Open menu')}
         >
           <Menu className="w-5 h-5" />
         </button>

@@ -99,6 +99,14 @@ public class OrderService {
         orders.add(o7);
     }
 
+    private boolean isValidLatitude(Double latitude) {
+        return latitude != null && latitude >= -90.0 && latitude <= 90.0;
+    }
+
+    private boolean isValidLongitude(Double longitude) {
+        return longitude != null && longitude >= -180.0 && longitude <= 180.0;
+    }
+
     public synchronized Order processCheckout(CheckoutRequest request, String cashierName) {
         boolean isOnlineOrder = "ONLINE_ECOMMERCE".equalsIgnoreCase(request.getChannel())
                 || "DELIVERY".equalsIgnoreCase(request.getOrderType())
@@ -111,6 +119,14 @@ public class OrderService {
 
         if (request.getItems() == null || request.getItems().isEmpty()) {
             throw new IllegalArgumentException("Cart cannot be empty");
+        }
+        if (isOnlineOrder && "DELIVERY".equalsIgnoreCase(request.getOrderType())) {
+            if (request.getDeliveryLatitude() == null || request.getDeliveryLongitude() == null) {
+                throw new IllegalArgumentException("A confirmed delivery pin is required");
+            }
+            if (!isValidLatitude(request.getDeliveryLatitude()) || !isValidLongitude(request.getDeliveryLongitude())) {
+                throw new IllegalArgumentException("Invalid delivery coordinates");
+            }
         }
 
         // Validate stock and ingredients
@@ -186,6 +202,10 @@ public class OrderService {
         }
         if (request.getDeliveryAddress() != null) {
             order.setDeliveryAddress(request.getDeliveryAddress());
+        }
+        if ("DELIVERY".equalsIgnoreCase(request.getOrderType())) {
+            order.setDeliveryLatitude(request.getDeliveryLatitude());
+            order.setDeliveryLongitude(request.getDeliveryLongitude());
         }
         if (request.getNotes() != null) {
             order.setNotes(request.getNotes());

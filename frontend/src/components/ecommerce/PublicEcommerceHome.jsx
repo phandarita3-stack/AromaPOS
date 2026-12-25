@@ -46,7 +46,7 @@ import { EcommerceCustomizationModal } from './EcommerceCustomizationModal';
 import { EcommerceCartDrawer } from './EcommerceCartDrawer';
 import { EcommerceCheckoutModal } from './EcommerceCheckoutModal';
 import { CustomerOrderTracker } from './CustomerOrderTracker';
-import { CustomerAuthModal, GoogleLogoSvg, GmailLogoSvg } from './CustomerAuthModal';
+import { CustomerAuthModal, GoogleLogoSvg } from './CustomerAuthModal';
 import { CustomerAccountModal } from './CustomerAccountModal';
 import { LiveDeliveryMapModal } from './LiveDeliveryMapModal';
 import { CustomerInvoiceModal } from './CustomerInvoiceModal';
@@ -103,7 +103,7 @@ export const PHNOM_PENH_QUICK_DISTRICTS = [
 ];
 
 export const PublicEcommerceHome = ({ onSwitchToPos }) => {
-  const { isKhmer } = useLanguage();
+  const { isKhmer, language, setLanguage } = useLanguage();
   const {
     products = [],
     orders = [],
@@ -127,6 +127,15 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isMobileNavOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setIsMobileNavOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [isMobileNavOpen]);
 
   // Dynamic Categories from AppContext and Products
   const dynamicCategories = useMemo(() => {
@@ -264,6 +273,7 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
   const [addressInputText, setAddressInputText] = useState('');
   const [selectedDistrictFilter, setSelectedDistrictFilter] = useState('Boeng Keng Kang');
   const [isLocatingGps, setIsLocatingGps] = useState(false);
+  const [deliveryCoordinates, setDeliveryCoordinates] = useState(null);
 
   // Sync address if customerUser changes
   useEffect(() => {
@@ -280,11 +290,12 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
     setIsLocatingGps(true);
     const loc = await getLiveDeviceLocation();
     setIsLocatingGps(false);
-    if (loc.success) {
-      setCurrentDeliveryAddress('#57, Street 288, Sangkat Boeng Keng Kang 1, Phnom Penh');
+    if (loc.success && Number.isFinite(loc.lat) && Number.isFinite(loc.lon)) {
+      setDeliveryCoordinates({ latitude: loc.lat, longitude: loc.lon });
       setIsAddressModalOpen(false);
     } else {
-      setCurrentDeliveryAddress('#45, Street 288, Sangkat Boeng Keng Kang 1, Phnom Penh');
+      setDeliveryCoordinates(null);
+      showToast(isKhmer ? 'រកទីតាំងមិនបានទេ។ អ្នកអាចជ្រើសរើសម្គុំដោយផ្ទាល់លើផែនទី។' : 'Location unavailable. You can place the pin manually in checkout.', 'error');
       setIsAddressModalOpen(false);
     }
   };
@@ -471,36 +482,37 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             </div>
           </a>
 
-          <nav className="hidden xl:flex items-center gap-1 shrink-0">
+          <nav aria-label="Storefront" className="hidden xl:flex items-center gap-7 shrink-0">
             <a
               href="#menu"
-              className="px-3 py-1.5 rounded-xl font-semibold text-sm text-[#284337] hover:bg-[#f3eee4] transition-all cursor-pointer"
+              aria-current="page"
+              className="relative h-20 inline-flex items-center font-semibold text-sm text-[#284337] border-b-2 border-[#214d3d] hover:text-[#214d3d] transition-colors cursor-pointer"
             >
               {isKhmer ? 'ម៉ឺនុយកាហ្វេ' : 'Menu'}
             </a>
             <a
               href="#promos"
-              className="px-3 py-1.5 rounded-xl font-semibold text-sm text-[#284337] hover:bg-[#f3eee4] transition-all cursor-pointer"
+              className="relative h-20 inline-flex items-center font-semibold text-sm text-[#284337] border-b-2 border-transparent hover:border-[#214d3d] hover:text-[#214d3d] transition-colors cursor-pointer"
             >
               {isKhmer ? 'ប្រូម៉ូសិន' : 'Offers'}
             </a>
             <button
               type="button"
               onClick={() => setIsTrackerOpen(true)}
-              className="px-3 py-1.5 rounded-xl font-semibold text-sm text-[#284337] hover:bg-[#f3eee4] transition-all flex items-center gap-1.5 cursor-pointer"
+              className="h-20 inline-flex items-center gap-1.5 font-semibold text-sm text-[#284337] border-b-2 border-transparent hover:border-[#214d3d] hover:text-[#214d3d] transition-colors cursor-pointer"
             >
               <Clock className="w-3.5 h-3.5 text-emerald-600" />
               <span>{isKhmer ? 'តាមដានការកុម្ម៉ង់' : 'Track Order'}</span>
             </button>
             <a
               href="#roastery"
-              className="px-3 py-1.5 rounded-xl font-semibold text-sm text-[#284337] hover:bg-[#f3eee4] transition-all cursor-pointer"
+              className="h-20 inline-flex items-center font-semibold text-sm text-[#284337] border-b-2 border-transparent hover:border-[#214d3d] hover:text-[#214d3d] transition-colors cursor-pointer"
             >
               {isKhmer ? 'រោងកាហ្វេ' : 'Roastery'}
             </a>
             <a
               href="#locations"
-              className="px-3 py-1.5 rounded-xl font-semibold text-sm text-[#284337] hover:bg-[#f3eee4] transition-all cursor-pointer"
+              className="h-20 inline-flex items-center font-semibold text-sm text-[#284337] border-b-2 border-transparent hover:border-[#214d3d] hover:text-[#214d3d] transition-colors cursor-pointer"
             >
               {isKhmer ? 'សាខាហាង' : 'Locations'}
             </a>
@@ -586,8 +598,10 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
             <button
               type="button"
               onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
-              className="xl:hidden p-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 transition cursor-pointer shadow-xs shrink-0"
-              aria-label="Toggle navigation menu"
+              className="xl:hidden min-w-11 min-h-11 inline-flex items-center justify-center border-l border-[#eae5db] dark:border-slate-700 text-[#284337] dark:text-slate-200 hover:text-[#214d3d] transition cursor-pointer shrink-0"
+              aria-label={isMobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isMobileNavOpen}
+              aria-controls="storefront-navigation"
             >
               {isMobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -632,115 +646,123 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
         </div>
       )}
 
-      {/* Mobile Drawer Menu (Clean & Modern Glass Dropdown) */}
+      {/* Mobile text-led storefront navigation */}
       {isMobileNavOpen && (
-        <div className="xl:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200/80 p-5 space-y-4 font-bold text-xs text-slate-700 shadow-xl animate-fade-in">
-          <div className="grid grid-cols-2 gap-2 text-slate-700">
+        <nav
+          id="storefront-navigation"
+          aria-label="Storefront"
+          className="xl:hidden bg-[#fffdf8] dark:bg-slate-900 border-b border-[#eae5db] dark:border-slate-700 px-5 sm:px-8 py-3 pb-[max(1rem,env(safe-area-inset-bottom))] text-[#284337] dark:text-slate-100 animate-fade-in"
+        >
+          <div className="divide-y divide-[#eae5db] dark:divide-slate-800">
             <a
               href="#menu"
               onClick={() => setIsMobileNavOpen(false)}
-              className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
+              aria-current="page"
+              className="min-h-11 flex items-center justify-between text-base font-semibold border-l-2 border-[#214d3d] pl-3 hover:text-[#214d3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#214d3d] focus-visible:ring-offset-2"
             >
-              <Coffee className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'ម៉ឺនុយកាហ្វេ' : 'Explore Menu'}</span>
+              <ChevronRight className="w-4 h-4 text-[#7b8c83]" />
             </a>
             <a
               href="#promos"
               onClick={() => setIsMobileNavOpen(false)}
-              className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
+              className="min-h-11 flex items-center justify-between text-base font-semibold pl-3 hover:text-[#214d3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#214d3d] focus-visible:ring-offset-2"
             >
-              <Tag className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'ប្រូម៉ូសិន' : 'Offers'}</span>
+              <ChevronRight className="w-4 h-4 text-[#7b8c83]" />
             </a>
             <a
               href="#roastery"
               onClick={() => setIsMobileNavOpen(false)}
-              className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
+              className="min-h-11 flex items-center justify-between text-base font-semibold pl-3 hover:text-[#214d3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#214d3d] focus-visible:ring-offset-2"
             >
-              <Sparkles className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'រោងកាហ្វេ' : 'Our Roastery'}</span>
+              <ChevronRight className="w-4 h-4 text-[#7b8c83]" />
             </a>
             <a
               href="#locations"
               onClick={() => setIsMobileNavOpen(false)}
-              className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:text-amber-800 hover:bg-slate-100 transition flex items-center gap-2"
+              className="min-h-11 flex items-center justify-between text-base font-semibold pl-3 hover:text-[#214d3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#214d3d] focus-visible:ring-offset-2"
             >
-              <Store className="w-4 h-4 text-amber-600" />
               <span>{isKhmer ? 'សាខាហាង' : 'Locations'}</span>
+              <ChevronRight className="w-4 h-4 text-[#7b8c83]" />
             </a>
           </div>
 
-          {/* Mobile User Sign In / Profile Fast Action */}
-          {!customerUser ? (
-            <button
-              type="button"
-              onClick={() => {
-                setIsMobileNavOpen(false);
-                setAuthModalPrompt(isKhmer ? 'ចូលគណនីជាមួយ Google / Gmail ដើម្បីទទួលបាន ១០០ ពិន្ទុ & ត្រាកាហ្វេ!' : 'Sign in with Google / Gmail to earn 100 points & rewards!');
-                setIsAuthModalOpen(true);
-              }}
-              className="w-full py-3 px-4 rounded-2xl bg-white border border-slate-200 hover:border-blue-500/50 text-slate-800 flex items-center justify-between font-bold text-xs shadow-sm hover:shadow transition cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="flex items-center -space-x-1">
+          <div className="mt-3 pt-2 border-t border-[#eae5db] dark:border-slate-700 divide-y divide-[#eae5db] dark:divide-slate-800">
+            {!customerUser ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileNavOpen(false);
+                  setAuthModalPrompt(isKhmer ? 'ចូលគណនីជាមួយ Google / Gmail ដើម្បីទទួលបាន ១០០ ពិន្ទុ & ត្រាកាហ្វេ!' : 'Sign in with Google / Gmail to earn 100 points & rewards!');
+                  setIsAuthModalOpen(true);
+                }}
+                className="min-h-11 w-full flex items-center justify-between gap-3 text-sm font-semibold text-left hover:text-[#214d3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#214d3d]"
+              >
+                <span className="flex items-center gap-2">
                   <GoogleLogoSvg className="w-4 h-4" />
-                  <GmailLogoSvg className="w-3.5 h-3.5" />
-                </div>
-                <span>{isKhmer ? 'ចូលជាមួយ Google / Gmail' : 'Sign In with Google / Gmail'}</span>
-              </div>
-              <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                +100 Pts
-              </span>
-            </button>
-          ) : (
+                  {isKhmer ? 'ចូលជាមួយ Google / Gmail' : 'Sign In with Google / Gmail'}
+                </span>
+                <span className="text-xs text-[#885022]">+100 pts</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileNavOpen(false);
+                  setIsAccountModalOpen(true);
+                }}
+                className="min-h-11 w-full flex items-center justify-between gap-3 text-sm font-semibold text-left hover:text-[#214d3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#214d3d]"
+              >
+                <span>{customerUser.name}</span>
+                <span className="text-xs text-[#885022]">⭐ {customerUser.points || 0} pts</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
                 setIsMobileNavOpen(false);
-                setIsAccountModalOpen(true);
+                setIsTrackerOpen(true);
               }}
-              className="w-full py-3 px-4 rounded-2xl bg-white border border-amber-200 text-slate-800 flex items-center justify-between font-bold text-xs shadow-sm transition cursor-pointer"
+              className="min-h-11 w-full flex items-center justify-between gap-3 text-sm font-semibold text-left hover:text-[#214d3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#214d3d]"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-full bg-amber-500 text-white font-black text-xs flex items-center justify-center">
-                  {(customerUser.name || 'U').charAt(0).toUpperCase()}
-                </div>
-                <div className="text-left">
-                  <p className="font-bold text-slate-900 leading-tight">{customerUser.name}</p>
-                  <p className="text-[10px] text-slate-500 font-mono">{customerUser.email || customerUser.phone}</p>
-                </div>
-              </div>
-              <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                ⭐ {customerUser.points || 0} Pts
+              <span className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#214d3d]" />
+                {isKhmer ? 'តាមដានការកុម្ម៉ង់ផ្ទាល់' : 'Live Order Tracking'}
               </span>
+              <ChevronRight className="w-4 h-4 text-[#7b8c83]" />
             </button>
-          )}
+          </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setIsMobileNavOpen(false);
-              setIsTrackerOpen(true);
-            }}
-            className="w-full text-left py-3 px-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-amber-300 text-slate-700 hover:text-amber-800 flex items-center justify-between transition cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-amber-600" />
-              <span>{isKhmer ? 'តាមដានការកុម្ម៉ង់ផ្ទាល់' : 'Live Order Tracking'}</span>
+          <div className="mt-3 pt-3 border-t border-[#eae5db] dark:border-slate-700 flex items-center justify-between gap-3">
+            <span className="text-sm font-medium text-[#66736d] dark:text-slate-400">{isKhmer ? 'រចនាបទ' : 'Theme'}</span>
+            <ThemeSwitcher size="sm" variant="button" showLabels />
+          </div>
+
+          <div className="pt-2 flex items-center justify-between gap-3">
+            <span className="text-sm font-medium text-[#66736d] dark:text-slate-400">{isKhmer ? 'ប្តូរភាសា' : 'Language'}</span>
+            <div className="flex items-center gap-1" role="group" aria-label="Language selection">
+              <button
+                type="button"
+                onClick={() => setLanguage('en')}
+                aria-pressed={language === 'en'}
+                className={`min-h-11 px-3 text-sm font-semibold border-b-2 ${language === 'en' ? 'border-[#214d3d] text-[#214d3d]' : 'border-transparent text-[#66736d] hover:text-[#214d3d]'}`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => setLanguage('km')}
+                aria-pressed={language === 'km'}
+                className={`min-h-11 px-3 text-sm font-khmer font-semibold border-b-2 ${language === 'km' ? 'border-[#214d3d] text-[#214d3d]' : 'border-transparent text-[#66736d] hover:text-[#214d3d]'}`}
+              >
+                ខ្មែរ
+              </button>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-400" />
-          </button>
-
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
-            <span className="text-slate-600">{isKhmer ? 'រចនាបទ:' : 'Theme:'}</span>
-            <ThemeSwitcher size="sm" variant="pill" />
           </div>
-
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
-            <span className="text-slate-600">{isKhmer ? 'ប្តូរភាសា:' : 'Language:'}</span>
-            <LanguageSwitcher />
-          </div>
-        </div>
+        </nav>
       )}
 
 
@@ -1668,6 +1690,8 @@ export const PublicEcommerceHome = ({ onSwitchToPos }) => {
               customerPhone: u.phone,
               carrier: 'Cellcard 4G LTE',
               deliveryAddress: !isPickup ? (u.address ? `${u.address}, ${u.district || 'Boeng Keng Kang'}, Phnom Penh` : currentDeliveryAddress) : null,
+              deliveryLatitude: !isPickup ? deliveryCoordinates?.latitude : null,
+              deliveryLongitude: !isPickup ? deliveryCoordinates?.longitude : null,
               deliveryNotes: '',
               pickupBranch: isPickup ? (branchObj?.name || 'Aroma BKK1 Flagship Roastery') : null,
               cartItems,

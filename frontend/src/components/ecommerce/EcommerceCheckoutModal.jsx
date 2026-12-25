@@ -5,6 +5,7 @@ import { soundService } from '../../services/soundService';
 import { api } from '../../services/api';
 import { downloadInvoice } from '../../utils/invoiceDownloader';
 import confetti from 'canvas-confetti';
+import 'leaflet/dist/leaflet.css';
 import {
   X,
   QrCode,
@@ -26,7 +27,8 @@ import {
   Coffee,
   RotateCcw,
   ChevronRight,
-  AlertCircle
+  AlertCircle,
+  LocateFixed
 } from 'lucide-react';
 
 export const EcommerceCheckoutModal = ({
@@ -49,6 +51,7 @@ export const EcommerceCheckoutModal = ({
 
   // Modal Flow Stages: 'PAYMENT' -> 'PROCESSING' -> 'SUCCESS'
   const [flowState, setFlowState] = useState('PAYMENT');
+  const [checkoutStep, setCheckoutStep] = useState(orderData?.orderType === 'DELIVERY' ? 'LOCATION' : 'PAYMENT');
   const submitting = useRef(false);
   const [processingStep, setProcessingStep] = useState(1);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
@@ -60,27 +63,55 @@ export const EcommerceCheckoutModal = ({
   const [cashChangeNote, setCashChangeNote] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(300); // 5 mins
   const [isCopied, setIsCopied] = useState(false);
+  const [deliveryPoint, setDeliveryPoint] = useState(null);
+  const [pinConfirmed, setPinConfirmed] = useState(false);
+  const [isLocatingPin, setIsLocatingPin] = useState(false);
+  const [locationError, setLocationError] = useState('');
+  const mapContainerRef = useRef(null);
+  const mapRef = useRef(null);
+  const markerRef = useRef(null);
+  const leafletRef = useRef(null);
+
+  const isDelivery = orderData?.orderType === 'DELIVERY';
+  const deliveryPointLatitude = deliveryPoint?.latitude;
+  const deliveryPointLongitude = deliveryPoint?.longitude;
+  const initialDeliveryLatitude = orderData?.deliveryLatitude ?? orderData?.latitude;
+  const initialDeliveryLongitude = orderData?.deliveryLongitude ?? orderData?.longitude;
 
   // Reset or initialize on open
   useEffect(() => {
     if (isOpen) {
       submitting.current = false;
       setFlowState('PAYMENT');
+      setCheckoutStep(orderData?.orderType === 'DELIVERY' ? 'LOCATION' : 'PAYMENT');
       setProcessingStep(1);
       setConfirmedOrder(null);
       setKhqrData(null);
       setKhqrError('');
       setSecondsLeft(300);
       setIsCopied(false);
+      setPinConfirmed(false);
+      setLocationError('');
+      setIsLocatingPin(false);
+      const latitude = Number(initialDeliveryLatitude);
+      const longitude = Number(initialDeliveryLongitude);
+      setDeliveryPoint(Number.isFinite(latitude) && Number.isFinite(longitude)
+        ? { latitude, longitude }
+        : null);
     }
-  }, [isOpen]);
+  }, [
+    isOpen,
+    orderData?.orderType,
+    initialDeliveryLatitude,
+    initialDeliveryLongitude
+  ]);
 
   // Generate the same server-configured KHQR used by POS.
   useEffect(() => {
     let timer = null;
     let isCancelled = false;
 
-    if (isOpen && paymentMethod === 'KHQR' && orderData && flowState === 'PAYMENT') {
+    if (isOpen && paymentMethod === 'KHQR' && orderData && flowState === 'PAYMENT' && checkoutStep === 'PAYMENT') {
       const billNumber = `ONL-${Date.now()}`;
       setKhqrData(null);
       setKhqrError('');
@@ -113,20 +144,21 @@ export const EcommerceCheckoutModal = ({
       isCancelled = true;
       if (timer) clearInterval(timer);
     };
-  }, [isOpen, paymentMethod, orderData, flowState]);
+  }, [isOpen, paymentMethod, orderData, flowState, checkoutStep]);
 
   // Real-time automatic Bakong payment check (checks auto only, no manual confirmation needed)
   useEffect(() => {
     let pollTimer = null;
     let isCancelled = false;
+    let paymentConfirmed = false;
 
-    if (isOpen && paymentMethod === 'KHQR' && khqrData?.md5 && flowState === 'PAYMENT') {
-      pollTimer = setInterval(async () => {
-        if (isCancelled) return;
+    if (isOpen && paymentMethod === 'KHQR' && khqrData?.md5 && flowState === 'PAYMENT' && checkoutStep === 'PAYMENT') {
+      const checkPaymentStatus = async () => {
+        if (isCancelled || paymentConfirmed) return;
         try {
           const res = await api.checkBakongPayment(khqrData.md5);
           if (!isCancelled && res && res.paid) {
-            clearInterval(pollTimer);
+            paymentConfirmed = true;
             completeOrderInstantly('BAKONG_AUTO_CHECK');
           } else if (!isCancelled && ['ERROR', 'EXCEPTION', 'TOKEN_EXPIRED'].includes(res?.status)) {
             setKhqrError(res.message || 'Bakong payment status could not be verified.');
@@ -135,14 +167,163 @@ export const EcommerceCheckoutModal = ({
           console.error('Bakong auto-check error', e);
           if (!isCancelled) setKhqrError(`Payment status check failed: ${e.message}`);
         }
-      }, 1500);
+        if (!isCancelled && !paymentConfirmed) {
+          pollTimer = setTimeout(checkPaymentStatus, 3000);
+        }
+      };
+      pollTimer = setTimeout(checkPaymentStatus, 3000);
     }
 
     return () => {
       isCancelled = true;
-      if (pollTimer) clearInterval(pollTimer);
+      if (pollTimer) clearTimeout(pollTimer);
     };
-  }, [isOpen, paymentMethod, khqrData?.md5, flowState, orderData]);
+  }, [isOpen, paymentMethod, khqrData?.md5, flowState, checkoutStep, orderData]);
+
+  useEffect(() => {
+    if (!isOpen || !isDelivery || checkoutStep !== 'LOCATION' || !mapContainerRef.current) return undefined;
+
+    let cancelled = false;
+    import('leaflet').then((module) => {
+      if (cancelled || !mapContainerRef.current) return;
+      const L = module.default || module;
+      leafletRef.current = L;
+
+      const hasDeliveryPoint = Number.isFinite(deliveryPointLatitude) && Number.isFinite(deliveryPointLongitude);
+      const initialPoint = hasDeliveryPoint
+        ? [deliveryPointLatitude, deliveryPointLongitude]
+        : [11.5564, 104.9282];
+
+      if (!mapRef.current) {
+        const map = L.map(mapContainerRef.current, {
+          scrollWheelZoom: false,
+          zoomControl: true
+        }).setView(initialPoint, 15);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        map.on('click', (event) => {
+          const nextPoint = { latitude: event.latlng.lat, longitude: event.latlng.lng };
+          setDeliveryPoint(nextPoint);
+          setPinConfirmed(false);
+          setLocationError('');
+
+          if (markerRef.current) {
+            markerRef.current.setLatLng(event.latlng);
+          } else {
+            markerRef.current = L.marker(event.latlng, {
+              draggable: true,
+              icon: L.divIcon({
+                className: 'checkout-location-marker',
+                html: '<div style="width:32px;height:32px;border-radius:50%;background:#047857;border:3px solid #fff;box-shadow:0 8px 18px rgba(28,25,23,.28);position:relative"><div style="position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:#047857;transform:translateX(-50%) rotate(45deg);border-right:2px solid #fff;border-bottom:2px solid #fff"></div></div>',
+                iconSize: [32, 32],
+                iconAnchor: [16, 16]
+              })
+            }).addTo(map);
+            markerRef.current.on('dragstart', () => setPinConfirmed(false));
+            markerRef.current.on('dragend', (dragEvent) => {
+              const { lat, lng } = dragEvent.target.getLatLng();
+              setDeliveryPoint({ latitude: lat, longitude: lng });
+              setPinConfirmed(false);
+              setLocationError('');
+            });
+          }
+        });
+
+        mapRef.current = map;
+      }
+
+      if (hasDeliveryPoint && !markerRef.current) {
+        const icon = L.divIcon({
+          className: 'checkout-location-marker',
+          html: '<div style="width:32px;height:32px;border-radius:50%;background:#047857;border:3px solid #fff;box-shadow:0 8px 18px rgba(28,25,23,.28);position:relative"><div style="position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:#047857;transform:translateX(-50%) rotate(45deg);border-right:2px solid #fff;border-bottom:2px solid #fff"></div></div>',
+          iconSize: [32, 32],
+          iconAnchor: [16, 16]
+        });
+        markerRef.current = L.marker(initialPoint, { draggable: true, icon }).addTo(mapRef.current);
+        markerRef.current.on('dragstart', () => setPinConfirmed(false));
+        markerRef.current.on('dragend', (dragEvent) => {
+          const { lat, lng } = dragEvent.target.getLatLng();
+          setDeliveryPoint({ latitude: lat, longitude: lng });
+          setPinConfirmed(false);
+          setLocationError('');
+        });
+      }
+    }).catch((error) => {
+      if (!cancelled) setLocationError(error?.message || 'The map could not be loaded. You can still place a pin once map tiles are available.');
+    });
+
+    return () => {
+      cancelled = true;
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+        markerRef.current = null;
+        leafletRef.current = null;
+      }
+    };
+  }, [
+    isOpen,
+    isDelivery,
+    checkoutStep,
+    deliveryPointLatitude,
+    deliveryPointLongitude
+  ]);
+
+  const handleUsePinLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError(isKhmer ? 'ឧបករណ៍នេះមិនគាំទ្រទីតាំងទេ។ សូមចុចផែនទីដើម្បីជ្រើសរើសទីតាំង។' : 'This device does not support location. Tap the map to place the pin manually.');
+      return;
+    }
+
+    setIsLocatingPin(true);
+    setLocationError('');
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const nextPoint = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude
+        };
+        setDeliveryPoint(nextPoint);
+        setPinConfirmed(false);
+        setIsLocatingPin(false);
+
+        if (mapRef.current && leafletRef.current) {
+          const latLng = leafletRef.current.latLng([nextPoint.latitude, nextPoint.longitude]);
+          mapRef.current.flyTo(latLng, 16);
+          if (markerRef.current) {
+            markerRef.current.setLatLng(latLng);
+          } else {
+            markerRef.current = leafletRef.current.marker(latLng, {
+              draggable: true,
+              icon: leafletRef.current.divIcon({
+                className: 'checkout-location-marker',
+                html: '<div style="width:32px;height:32px;border-radius:50%;background:#047857;border:3px solid #fff;box-shadow:0 8px 18px rgba(28,25,23,.28)"></div>',
+                iconSize: [32, 32],
+                iconAnchor: [16, 16]
+              })
+            }).addTo(mapRef.current);
+            markerRef.current.on('dragstart', () => setPinConfirmed(false));
+            markerRef.current.on('dragend', (event) => {
+              const { lat, lng } = event.target.getLatLng();
+              setDeliveryPoint({ latitude: lat, longitude: lng });
+              setPinConfirmed(false);
+            });
+          }
+        }
+      },
+      (error) => {
+        setIsLocatingPin(false);
+        setLocationError(error?.code === 1
+          ? (isKhmer ? 'សិទ្ធិទីតាំងត្រូវបានបដិសេធ។ សូមជ្រើសរើសទីតាំងដោយផ្ទាល់លើផែនទី។' : 'Location permission was denied. Place the pin directly on the map instead.')
+          : (isKhmer ? 'រកទីតាំងមិនបានទេ។ សូមផ្លាស់ទីម្គុំដោយផ្ទាល់លើផែនទី។' : 'Current location is unavailable. Place or adjust the pin directly on the map.'));
+      },
+      { enableHighAccuracy: true, timeout: 9000, maximumAge: 5000 }
+    );
+  };
 
   if (!isOpen || !orderData) return null;
 
@@ -162,6 +343,13 @@ export const EcommerceCheckoutModal = ({
 
   // Instant order completion without manual confirmation steps for scan
   const completeOrderInstantly = async (verificationSource = 'AUTO') => {
+    if (isDelivery && (!pinConfirmed || !deliveryPoint)) {
+      setCheckoutStep('LOCATION');
+      setLocationError(isKhmer
+        ? 'សូមផ្លាស់ទី និងបញ្ជាក់ម្គុំនៅលើផែនទី មុនពេលទូទាត់។'
+        : 'Place and confirm your delivery pin before continuing to payment.');
+      return;
+    }
     if (submitting.current) return;
     submitting.current = true;
     setFlowState('PROCESSING');
@@ -183,6 +371,8 @@ export const EcommerceCheckoutModal = ({
       customerPhone: orderData.customerPhone,
       carrier: orderData.carrier || 'Cellcard 4G LTE',
       deliveryAddress: orderData.deliveryAddress,
+      deliveryLatitude: isDelivery && deliveryPoint ? deliveryPoint.latitude : null,
+      deliveryLongitude: isDelivery && deliveryPoint ? deliveryPoint.longitude : null,
       deliveryNotes: orderData.deliveryNotes,
       pickupBranch: orderData.pickupBranch,
       items: (orderData.cartItems || []).map((item) => ({
@@ -458,6 +648,112 @@ export const EcommerceCheckoutModal = ({
         )}
         {flowState === 'PAYMENT' && (
           <>
+            {isDelivery && checkoutStep === 'LOCATION' && (
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-slate-800 bg-white">
+                <div className="grid grid-cols-3 gap-2" aria-label="Checkout progress">
+                  <div className="border-b-2 border-emerald-600 pb-2 text-xs font-black text-emerald-800">
+                    1 · {isKhmer ? 'ការដឹកជញ្ជូន' : 'Delivery'}
+                  </div>
+                  <div className="border-b-2 border-slate-200 pb-2 text-xs font-bold text-slate-400">
+                    2 · {isKhmer ? 'ទូទាត់' : 'Payment'}
+                  </div>
+                  <div className="border-b-2 border-slate-200 pb-2 text-xs font-bold text-slate-400">
+                    3 · {isKhmer ? 'បញ្ជាក់' : 'Confirmation'}
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <h4 className="text-lg font-black text-slate-900">
+                    {isKhmer ? 'បញ្ជាក់ទីតាំងដឹកជញ្ជូន' : 'Confirm delivery location'}
+                  </h4>
+                  <p className="text-xs text-slate-600">
+                    {isKhmer
+                      ? 'ចុចផែនទី ឬអូសម្គុំទៅកន្លែងច្បាស់លាស់ រួចបញ្ជាក់មុនពេលទៅទូទាត់។'
+                      : 'Tap the map or drag the pin to the exact drop-off point, then confirm it before payment.'}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="flex items-start gap-2 text-sm">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        {isKhmer ? 'អាសយដ្ឋាន' : 'Delivery address'}
+                      </p>
+                      <p className="break-words font-semibold text-slate-900">{orderData.deliveryAddress}</p>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  ref={mapContainerRef}
+                  className="h-64 w-full overflow-hidden rounded-2xl border border-slate-300 bg-slate-100"
+                  aria-label={isKhmer ? 'ផែនទីជ្រើសរើសទីតាំងដឹកជញ្ជូន' : 'Delivery location map'}
+                />
+                {locationError && (
+                  <p role="alert" className="flex items-start gap-2 text-xs font-semibold text-rose-700">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{locationError}</span>
+                  </p>
+                )}
+                {deliveryPoint && (
+                  <p className="text-[11px] font-mono text-slate-500">
+                    {deliveryPoint.latitude.toFixed(6)}, {deliveryPoint.longitude.toFixed(6)}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={handleUsePinLocation}
+                  disabled={isLocatingPin}
+                  className="w-full min-h-11 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-wait disabled:opacity-60"
+                >
+                  <span className="flex items-center justify-center gap-2">
+                    <LocateFixed className={`h-4 w-4 ${isLocatingPin ? 'animate-pulse' : ''}`} />
+                    {isLocatingPin
+                      ? (isKhmer ? 'កំពុងរកទីតាំង…' : 'Finding location…')
+                      : (isKhmer ? 'ប្រើទីតាំងបច្ចុប្បន្ន' : 'Use my current location')}
+                  </span>
+                </button>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!deliveryPoint) {
+                        setLocationError(isKhmer
+                          ? 'សូមចុចផែនទីដើម្បីដាក់ម្គុំមុនពេលបញ្ជាក់។'
+                          : 'Tap the map to place a pin before confirming.');
+                        return;
+                      }
+                      setPinConfirmed(true);
+                      setLocationError('');
+                    }}
+                    disabled={pinConfirmed || !deliveryPoint}
+                    className="min-h-12 rounded-2xl border border-slate-300 bg-white px-4 text-sm font-black text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {pinConfirmed
+                      ? (isKhmer ? '✓ បានបញ្ជាក់ម្គុំ' : '✓ Pin confirmed')
+                      : (isKhmer ? 'បញ្ជាក់ម្គុំ' : 'Confirm pin')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCheckoutStep('PAYMENT')}
+                    disabled={!pinConfirmed}
+                    className="min-h-12 rounded-2xl bg-emerald-700 px-4 text-sm font-black text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+                  >
+                    <span className="flex items-center justify-center gap-2">
+                      {isKhmer ? 'បន្តទៅការទូទាត់' : 'Continue to payment'}
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </button>
+                </div>
+                {!pinConfirmed && (
+                  <p className="text-center text-xs font-semibold text-slate-500">
+                    {isKhmer
+                      ? 'ត្រូវបញ្ជាក់ម្គុំមុនពេលបន្តទៅការទូទាត់'
+                      : 'A confirmed pin is required before continuing'}
+                  </p>
+                )}
+              </div>
+            )}
+            {(!isDelivery || checkoutStep === 'PAYMENT') && (
+            <div className="contents">
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-slate-800 bg-white">
               {/* Customer & Destination Summary Pill */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
@@ -731,6 +1027,8 @@ export const EcommerceCheckoutModal = ({
                 </>
               )}
             </div>
+            </div>
+            )}
           </>
         )}
 

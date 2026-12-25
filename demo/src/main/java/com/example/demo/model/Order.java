@@ -28,6 +28,8 @@ public class Order {
     private LocalDateTime createdAt;
     private String channel; // IN_STORE, ONLINE_ECOMMERCE
     private String deliveryAddress;
+    private Double deliveryLatitude;
+    private Double deliveryLongitude;
     private String notes;
     private String buzzerNumber; // e.g. "Table 04", "VIP 02", "Buzzer #12"
     private String driverName;
@@ -228,6 +230,22 @@ public class Order {
 
     public void setDeliveryAddress(String deliveryAddress) {
         this.deliveryAddress = deliveryAddress;
+    }
+
+    public Double getDeliveryLatitude() {
+        return deliveryLatitude;
+    }
+
+    public void setDeliveryLatitude(Double deliveryLatitude) {
+        this.deliveryLatitude = deliveryLatitude;
+    }
+
+    public Double getDeliveryLongitude() {
+        return deliveryLongitude;
+    }
+
+    public void setDeliveryLongitude(Double deliveryLongitude) {
+        this.deliveryLongitude = deliveryLongitude;
     }
 
     public String getNotes() {

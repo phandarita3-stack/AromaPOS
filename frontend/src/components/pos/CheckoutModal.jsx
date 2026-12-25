@@ -101,8 +101,9 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
   // Real-time KHQR generation and live NBC Bakong payment polling
   useEffect(() => {
-    let pollInterval = null;
+    let pollTimeout = null;
     let isCancelled = false;
+    let paymentConfirmed = false;
 
     if (isOpen && (paymentMethod === 'KHQR' || paymentMethod === 'QR_CODE')) {
       setIsKhqrLoading(true);
@@ -127,14 +128,14 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
               });
             }
 
-            // Start live verification polling against NBC Bakong API
-            pollInterval = setInterval(async () => {
-              if (isCancelled) return;
+            // Wait for each NBC inquiry to finish before starting the next one.
+            const checkPaymentStatus = async () => {
+              if (isCancelled || paymentConfirmed) return;
               setKhqrPollCount((prev) => prev + 1);
               try {
                 const checkRes = await api.checkBakongPayment(data.md5);
                 if (checkRes && checkRes.paid) {
-                  clearInterval(pollInterval);
+                  paymentConfirmed = true;
                   setIsKhqrPaid(true);
                   const displayNotice = formatKhmerDisplayAnnouncement(total, 'USD');
                   setStatusMessage({ type: 'success', text: isKhmer ? `✅ ${displayNotice} (NBC Bakong)` : `Payment Confirmed: $${total.toFixed(2)} USD by NBC Bakong Gateway!` });
@@ -151,7 +152,11 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
                   setStatusMessage({ type: 'error', text: e.message || 'Unable to check Bakong payment status.' });
                 }
               }
-            }, 1500);
+              if (!isCancelled && !paymentConfirmed) {
+                pollTimeout = setTimeout(checkPaymentStatus, 3000);
+              }
+            };
+            pollTimeout = setTimeout(checkPaymentStatus, 3000);
           }
           else {
             const message = data?.message || data?.error || 'Bakong did not return a valid QR code.';
@@ -175,7 +180,7 @@ export const CheckoutModal = ({ isOpen, onClose }) => {
 
     return () => {
       isCancelled = true;
-      if (pollInterval) clearInterval(pollInterval);
+      if (pollTimeout) clearTimeout(pollTimeout);
     };
   }, [isOpen, paymentMethod, total]);
 
