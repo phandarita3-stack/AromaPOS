@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bike, CheckCircle2, Navigation, MapPin, ExternalLink } from 'lucide-react';
 import { getStoredToken } from '../../services/api';
-import { watchDriver } from './watchDriver.js';
+import { isFreshDriverSnapshot, watchDriver } from './watchDriver.js';
 import { useLanguage } from '../../context/LanguageContext';
 import 'leaflet/dist/leaflet.css';
 
@@ -34,7 +34,7 @@ export function DeliveryPage({ driver = false }) {
   );
 }
 
-function PositionMap({ latitude, longitude, accuracy }) {
+function PositionMap({ latitude, longitude, accuracy, destinationLatitude, destinationLongitude }) {
   const container = useRef(null);
   const view = useRef(null);
   const [failed, setFailed] = useState(false);
@@ -42,16 +42,19 @@ function PositionMap({ latitude, longitude, accuracy }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
 
     import('leaflet').then(module => {
       if (cancelled) return;
       const L = module.default || module;
-      const point = [latitude, longitude];
+      const point = Number.isFinite(latitude) && Number.isFinite(longitude)
+        ? [latitude, longitude] : null;
+      const destination = Number.isFinite(destinationLatitude) && Number.isFinite(destinationLongitude)
+        && Math.abs(destinationLatitude) <= 90 && Math.abs(destinationLongitude) <= 180
+        ? [destinationLatitude, destinationLongitude] : null;
 
       if (!view.current) {
         try {
-          const map = L.map(container.current, { scrollWheelZoom: false }).setView(point, 16);
+          const map = L.map(container.current, { scrollWheelZoom: false });
 
           // Try multiple tile providers as fallbacks
           const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -72,32 +75,90 @@ function PositionMap({ latitude, longitude, accuracy }) {
           tileLayer.on('loading', () => setLoading(true));
           tileLayer.on('load', () => setLoading(false));
 
-          const ring = L.circle(point, {
+          const ring = point ? L.circle(point, {
             color: '#047857',
             weight: 2,
             fillOpacity: 0.1,
             radius: accuracy || 50
-          }).addTo(map);
+          }).addTo(map) : null;
 
-          const dot = L.circleMarker(point, {
+          const dot = point ? L.circleMarker(point, {
             radius: 10,
             color: '#fff',
             weight: 3,
             fillColor: '#047857',
             fillOpacity: 1
-          }).addTo(map);
+          }).addTo(map) : null;
 
-          view.current = { map, ring, dot };
+          const destinationMarker = destination ? L.circleMarker(destination, {
+            radius: 9,
+            color: '#fff',
+            weight: 3,
+            fillColor: '#b45309',
+            fillOpacity: 1
+          }).addTo(map).bindTooltip('Destination', { permanent: false, direction: 'top' }) : null;
+
+          if (point && destination) {
+            map.fitBounds(L.latLngBounds([point, destination]), { padding: [28, 28], maxZoom: 16 });
+          } else if (point) {
+            map.setView(point, 16);
+          } else if (destination) {
+            map.setView(destination, 15);
+          }
+
+          view.current = { map, ring, dot, destinationMarker };
         } catch (error) {
           console.error('Map initialization failed:', error);
           setFailed(true);
           setLoading(false);
         }
       } else {
-        const { map, ring, dot } = view.current;
-        ring.setLatLng(point).setRadius(accuracy || 50);
-        dot.setLatLng(point);
-        if (!map.getBounds().pad(-0.15).contains(point)) map.panTo(point);
+        const state = view.current;
+        const { map, destinationMarker } = state;
+
+        if (point) {
+          if (!state.ring) {
+            state.ring = L.circle(point, {
+              color: '#047857',
+              weight: 2,
+              fillOpacity: 0.1,
+              radius: accuracy || 50
+            }).addTo(map);
+          } else {
+            state.ring.setLatLng(point).setRadius(accuracy || 50);
+          }
+          if (!state.dot) {
+            state.dot = L.circleMarker(point, {
+              radius: 10,
+              color: '#fff',
+              weight: 3,
+              fillColor: '#047857',
+              fillOpacity: 1
+            }).addTo(map);
+          } else {
+            state.dot.setLatLng(point);
+          }
+        } else {
+          if (state.ring) {
+            map.removeLayer(state.ring);
+            state.ring = null;
+          }
+          if (state.dot) {
+            map.removeLayer(state.dot);
+            state.dot = null;
+          }
+        }
+
+        if (destinationMarker && destination) {
+          destinationMarker.setLatLng(destination);
+        }
+        if (point && destination) {
+          map.fitBounds(L.latLngBounds([point, destination]), { padding: [28, 28], maxZoom: 16 });
+        } else if (destinationMarker && destination) {
+          map.setView(destination, 15);
+        } else if (point) {
+          map.setView(point, 16);
+        }
       }
       setLoading(false);
     }).catch((error) => {
@@ -109,7 +170,7 @@ function PositionMap({ latitude, longitude, accuracy }) {
     });
 
     return () => { cancelled = true; };
-  }, [latitude, longitude, accuracy]);
+  }, [latitude, longitude, accuracy, destinationLatitude, destinationLongitude]);
 
   useEffect(() => () => {
     view.current?.map.remove();
@@ -132,19 +193,31 @@ function PositionMap({ latitude, longitude, accuracy }) {
           <div className="flex items-start gap-3">
             <MapPin className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-emerald-900 mb-1">Driver Location</p>
-              <p className="text-sm text-emerald-700 font-mono">
-                {latitude.toFixed(6)}, {longitude.toFixed(6)}
-              </p>
-              <a
-                href={`https://www.google.com/maps?q=${latitude},${longitude}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 mt-2 text-sm text-emerald-600 hover:text-emerald-700 font-semibold"
-              >
-                <ExternalLink className="w-4 h-4" />
-                Open in Google Maps
-              </a>
+              <p className="font-semibold text-emerald-900 mb-1">{Number.isFinite(latitude) ? 'Driver Location' : 'Delivery Destination'}</p>
+              {Number.isFinite(latitude) ? <>
+                <p className="text-sm text-emerald-700 font-mono">
+                  {latitude.toFixed(6)}, {longitude.toFixed(6)}
+                </p>
+                <a
+                  href={`https://www.google.com/maps?q=${latitude},${longitude}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 mt-2 text-sm text-emerald-600 hover:text-emerald-700 font-semibold"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  Open in Google Maps
+                </a>
+              </> : Number.isFinite(destinationLatitude) && Number.isFinite(destinationLongitude) && (
+                <a
+                  href={`https://www.google.com/maps?q=${destinationLatitude},${destinationLongitude}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 mt-2 text-sm text-emerald-600 hover:text-emerald-700 font-semibold"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  Open destination in Google Maps
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -317,8 +390,11 @@ function Session({ orderId, accessKey, admin, driver, onSnapshot, fallback }) {
     CANCELLED: t('Cancelled', 'បានបោះបង់')
   };
   if (invalid) return fallback ?? <p role="alert">{messages.invalid}</p>;
-  const located = !done && Number.isFinite(snapshot?.latitude) && Number.isFinite(snapshot?.longitude);
-  const stale = located && (now - snapshot.updatedAt > 45000 || error === 'offline');
+  const located = isFreshDriverSnapshot(snapshot, now, error);
+  const destinationValid = Number.isFinite(snapshot?.destinationLatitude)
+    && Number.isFinite(snapshot?.destinationLongitude)
+    && Math.abs(snapshot.destinationLatitude) <= 90
+    && Math.abs(snapshot.destinationLongitude) <= 180;
   const action = 'w-full rounded-xl p-3 font-semibold disabled:opacity-50';
   return (
     <section className="space-y-4 text-sm">
@@ -331,11 +407,30 @@ function Session({ orderId, accessKey, admin, driver, onSnapshot, fallback }) {
         </div>
         {snapshot.driverName && <p>{t('Driver', 'អ្នកដឹក')} · {snapshot.driverName}</p>}
         {driver && snapshot.deliveryAddress && <p className="break-words font-semibold">{snapshot.deliveryAddress}</p>}
-        {located && <>
-          <PositionMap {...snapshot} />
-          <p className="text-slate-600">{stale ? t('Last known location', 'ទីតាំងចុងក្រោយ') : t('GPS update', 'ទីតាំង GPS')} · {new Date(snapshot.updatedAt).toLocaleTimeString()} · ±{Math.round(snapshot.accuracy)} m</p>
-        </>}
-        {!located && !done && <p className="rounded-xl bg-slate-50 p-4 text-slate-600">{status === 'OUT_FOR_DELIVERY' ? t('Location sharing paused', 'ផ្អាកការផ្ញើទីតាំង') : t('Waiting for driver GPS', 'រង់ចាំទីតាំងអ្នកដឹក')}</p>}
+        {destinationValid ? <>
+          <PositionMap
+            {...snapshot}
+            latitude={located ? snapshot.latitude : undefined}
+            longitude={located ? snapshot.longitude : undefined}
+          />
+          {!located && (
+            <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-slate-700">
+              <strong className="block">{t('Waiting for driver location', 'រង់ចាំទីតាំងអ្នកដឹក')}</strong>
+              {t('The map will update when your courier starts sharing.', 'ផែនទីនឹងបន្ទាន់សម័យពេលអ្នកដឹកចាប់ផ្ដើមផ្ញើទីតាំង។')}
+            </p>
+          )}
+          {located && <>
+            <p className="text-slate-600">{t('GPS update', 'ទីតាំង GPS')} · {new Date(snapshot.updatedAt).toLocaleTimeString()} · ±{Math.round(snapshot.accuracy)} m</p>
+          </>}
+          <div className="flex flex-wrap gap-3 text-xs text-slate-600" aria-label={t('Map legend', 'សញ្ញាផែនទី')}>
+            {located && <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border-2 border-white bg-emerald-700 ring-1 ring-emerald-700" />{t('Live driver', 'អ្នកដឹកផ្ទាល់')}</span>}
+            <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border-2 border-white bg-amber-700 ring-1 ring-amber-700" />{t('Destination', 'ទីតាំងទិសដៅ')}</span>
+          </div>
+        </> : (
+          <p role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-600">
+            {t('Delivery location unavailable for this older order. Status and private tracking remain available.', 'ទីតាំងសម្រាប់ការកុម្ម៉ង់ចាស់នេះមិនមានទេ។ ស្ថានភាព និងតំណតាមដានឯកជននៅតែមាន។')}
+          </p>
+        )}
         {driver && !done && <>
           <p>{t('Share this phone’s location with the store and customer during delivery. Keep this page open. Stop sharing at any time.', 'ផ្ញើទីតាំងទៅហាង និងអតិថិជនពេលដឹកជញ្ជូន។ សូមបើកទំព័រនេះ។ អាចបញ្ឈប់គ្រប់ពេល។')}</p>
           {sharing ? <button className={action + ' border border-slate-300'} onClick={() => stop(false)}>{t('Stop sharing', 'ឈប់ផ្ញើទីតាំង')}</button> :

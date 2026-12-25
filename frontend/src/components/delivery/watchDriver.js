@@ -1,4 +1,13 @@
 // A stationary device may produce no watch events before the server's 45s expiry.
+export function isFreshDriverSnapshot(snapshot, now, error) {
+  return !['DELIVERED', 'CANCELLED'].includes(snapshot?.status)
+    && Number.isFinite(snapshot?.latitude)
+    && Number.isFinite(snapshot?.longitude)
+    && Number.isFinite(snapshot?.updatedAt)
+    && now - snapshot.updatedAt <= 45000
+    && error !== 'offline';
+}
+
 export function watchDriver(geo, send, fail) {
   const options = { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 };
   let active = true;

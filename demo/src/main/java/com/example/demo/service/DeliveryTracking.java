@@ -120,6 +120,15 @@ public class DeliveryTracking {
         result.put("orderNumber", order.getOrderNumber());
         result.put("status", status(order));
         result.put("driverName", order.getDriverName());
+        if (manager || viewer || driver) {
+            if (order.getDeliveryLatitude() != null && order.getDeliveryLongitude() != null
+                    && Double.isFinite(order.getDeliveryLatitude()) && Double.isFinite(order.getDeliveryLongitude())
+                    && Math.abs(order.getDeliveryLatitude()) <= 90
+                    && Math.abs(order.getDeliveryLongitude()) <= 180) {
+                result.put("destinationLatitude", order.getDeliveryLatitude());
+                result.put("destinationLongitude", order.getDeliveryLongitude());
+            }
+        }
         if (driver && !finished(order)) result.put("deliveryAddress", order.getDeliveryAddress());
         if (s != null && System.currentTimeMillis() - s.updated > 45000) s.position = null;
         if (s != null && s.position != null) {

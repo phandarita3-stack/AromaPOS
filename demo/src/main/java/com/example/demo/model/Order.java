@@ -1,5 +1,7 @@
 package com.example.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +30,9 @@ public class Order {
     private LocalDateTime createdAt;
     private String channel; // IN_STORE, ONLINE_ECOMMERCE
     private String deliveryAddress;
+    @JsonIgnore
     private Double deliveryLatitude;
+    @JsonIgnore
     private Double deliveryLongitude;
     private String notes;
     private String buzzerNumber; // e.g. "Table 04", "VIP 02", "Buzzer #12"

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { watchDriver } from './watchDriver.js';
+import { isFreshDriverSnapshot, watchDriver } from './watchDriver.js';
 
 function setup(t) {
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100000 });
@@ -60,4 +60,17 @@ test('ignore duplicate and outdated fixes and stop on permission loss', t => {
   assert.equal(s.requests, 2);
   assert.deepEqual(s.sent, [100000]);
   assert.equal(s.cleared, 0);
+});
+
+test('customer map considers destination-only, fresh, and stale snapshots separately', () => {
+  const destinationOnly = { status: 'ASSIGNED', destinationLatitude: 11.5525, destinationLongitude: 104.9228 };
+  assert.equal(isFreshDriverSnapshot(destinationOnly, 100000, ''), false);
+
+  const fresh = { ...destinationOnly, status: 'OUT_FOR_DELIVERY', latitude: 11.553, longitude: 104.923, updatedAt: 99000, accuracy: 12 };
+  assert.equal(isFreshDriverSnapshot(fresh, 100000, ''), true);
+
+  const stale = { ...fresh, updatedAt: 54001 };
+  assert.equal(isFreshDriverSnapshot(stale, 100000, ''), false);
+  assert.equal(isFreshDriverSnapshot(fresh, 145001, ''), false);
+  assert.equal(isFreshDriverSnapshot(fresh, 100000, 'offline'), false);
 });
